@@ -1,0 +1,47 @@
+{
+  "name": "blockchain-data-dashboard",
+  "version": "1.2.0",
+  "description": "Real-time blockchain data ingestion monitoring dashboard with pagination and live updates - Built with Next.js 16, ClickHouse, and Turbopack",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "keywords": [
+    "blockchain",
+    "bitcoin",
+    "solana",
+    "clickhouse",
+    "nextjs",
+    "real-time",
+    "data-engineering",
+    "big-data",
+    "dashboard",
+    "monitoring",
+    "analytics",
+    "pagination"
+  ],
+  "author": "Blockchain Data Ingestion Project Contributors",
+  "license": "MIT",
+  "dependencies": {
+    "@clickhouse/client": "^1.16.0",
+    "@tailwindcss/postcss": "^4.1.18",
+    "@types/node": "^25.0.3",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "autoprefixer": "^10.4.23",
+    "clsx": "^2.1.1",
+    "next": "^16.1.1",
+    "postcss": "^8.5.6",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "recharts": "^3.6.0",
+    "swr": "^2.3.8",
+    "tailwind-merge": "^3.4.0",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.9.3",
+    "zod": "^4.3.5"
+  }
+}

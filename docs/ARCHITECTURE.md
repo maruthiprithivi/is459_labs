@@ -1,0 +1,233 @@
+# How the labs fit together
+
+Diagrams for every lab in this repository. GitHub draws them from the Mermaid source; in an editor without Mermaid, read the arrows as "feeds". Each weekly lab README carries its own copy next to the steps.
+
+## The weekly lab platform
+
+One image, started twice by `docker-compose.yml`, plus two optional services behind profiles. Your laptop's `labs/` and `data/` folders are mounted into the container, so code updates arrive with `git pull` and outputs survive restarts.
+
+```mermaid
+flowchart LR
+  you(["You: browser + Terminal / PowerShell"])
+  subgraph docker["Docker Desktop · compose project is459"]
+    lab["lab · JupyterLab + Python + Spark<br/>127.0.0.1:8888 (and :4040 for the Spark UI)"]
+    sim["sim · FastAPI simulator<br/>127.0.0.1:8000"]
+    mongo[("mongo · MongoDB 8<br/>profile week03 · :27017")]
+    kafka[("kafka · Apache Kafka 4.1 KRaft<br/>profile week07 · :29092")]
+  end
+  subgraph disk["Your laptop's folders"]
+    labs["labs/ (code, read-write)"]
+    data[("data/ (outputs)")]
+    simsrc["sim/ (read-only)"]
+  end
+  you -- "lab.sh / lab.ps1 → docker compose exec lab python …" --> lab
+  you -- http --> lab & sim
+  lab -- "SIM_URL=http://sim:8000" --> sim
+  lab -. week 3 .-> mongo
+  lab -. "week 7, optional" .-> kafka
+  labs --- lab
+  data --- lab
+  simsrc --- sim
+  sim -. "Week 2 step 1 only" .-> net[("Coinbase public API")]
+```
+
+| Simulator route | Week | What it serves |
+| --- | --- | --- |
+| `/shoplah/products.json`, `/shoplah/stream` | 1 | Products and a bursty server-sent event stream |
+| `/cb/...` | 2 | Replay of the Coinbase Exchange public API, with its paging and rate limit |
+| `/shoplah/orders`, `/rival/api/products` | 3 | The orders topic after the sale; a competitor API with keys, cursors and 429s |
+| `/robots.txt`, `/rival/catalogue`, `/rival/product/...` | lecture demo | A small shop website for crawling examples |
+| `/kafka/...` | 7 | A three-broker mini Kafka cluster |
+
+## Week 1: The 5Vs of a flash sale
+
+Steps and questions: [labs/lesson01](../labs/lesson01/README.md)
+
+```mermaid
+flowchart LR
+  subgraph laptop["Your laptop (Docker)"]
+    subgraph lab["lab container"]
+      s1["1 · Generate the sale<br/>seeded generator"]
+      s2["2 · Explore three shapes<br/>(homework)"]
+      s3["3 · Collect the live stream<br/>(homework)"]
+      s4["4 · Compare formats<br/>pandas + DuckDB"]
+      s5["5 · Check quality"]
+      s6["6 · Make the decision"]
+    end
+    subgraph sim["sim container :8000"]
+      st[["ShopLah event stream<br/>/shoplah/stream"]]
+    end
+    subgraph data["data/lesson01/ (on your laptop)"]
+      f1[("events.csv · reviews.jsonl · app.log")]
+      f2[("live/ batches")]
+      f3[("events.parquet")]
+      f4[("events_clean.parquet")]
+    end
+  end
+  s1 --> f1
+  f1 --> s2
+  st -- "server-sent events" --> s3 --> f2
+  f1 --> s4 --> f3
+  f3 --> s5 --> f4 --> s6
+  s6 --> out(["restock decision at 00:15"])
+```
+
+## Week 2: Collecting data from a real API
+
+Steps and questions: [labs/lesson02](../labs/lesson02/README.md)
+
+```mermaid
+flowchart LR
+  subgraph lab["lab container"]
+    direction TB
+    s1["1 · Call a real API"]
+    s2["2 · Pull 24 h of candles<br/>3 calls, 300 per call"]
+    s3["3 · Pages and rate limits<br/>CB-AFTER cursor, 429"]
+    s4["4 · Poll for new trades"]
+    s5["5 · Value: one decision"]
+  end
+  cb[("Coinbase Exchange public API<br/>internet · no key")]
+  rp[["sim container :8000<br/>/cb replay: same paths, recorded data"]]
+  subgraph data["data/lesson02/"]
+    c[("candles.parquet")]
+    t[("trades.parquet")]
+  end
+  s1 -- "live (replay if offline)" --> cb
+  s2 -- "replay by default<br/>(--live: real API)" --> rp
+  s3 --> rp
+  s4 --> rp
+  s2 --> c
+  s3 --> t
+  c --> s5
+  s5 --> out(["is a 15-minute price hold safe?"])
+```
+
+## Week 3: Queues, documents and a landing zone
+
+Steps and questions: [labs/lesson03](../labs/lesson03/README.md)
+
+```mermaid
+flowchart LR
+  subgraph laptop["Your laptop (Docker)"]
+    subgraph sim["sim container :8000"]
+      q[["ShopLah orders queue<br/>/shoplah/orders (4,635 messages)"]]
+      api[["RivalMart API<br/>/rival/api/products"]]
+    end
+    subgraph lab["lab container"]
+      s1["1 · Consume the queue<br/>by offset"]
+      s2["2 · Store documents"]
+      s3["3 · Land in the lake"]
+    end
+    mongo[("mongo container :27017<br/>profile week03")]
+    subgraph data["data/lesson03/"]
+      o1[("orders_clean / dlq / late .jsonl")]
+      o3[("lake/loading/source=shoplah_orders/<br/>hourly folders")]
+    end
+  end
+  q --> s1 --> o1
+  api --> s2 --> mongo
+  s2 -. "no MongoDB running" .-> mm[("in-memory stand-in<br/>mongomock")]
+  o1 --> s3 --> o3
+```
+
+## Week 4: From a data lake to a star schema
+
+Steps and questions: [labs/lesson04](../labs/lesson04/README.md)
+
+```mermaid
+flowchart LR
+  subgraph laptop["Your laptop: lab container only (the lake is a folder)"]
+    s1["1 · Land raw data<br/>(AWS: S3 loading zone)"]
+    s2["2 · Crawl and catalogue<br/>(AWS: Glue crawler + Data Catalog)"]
+    s3["3 · ETL to a star schema<br/>(AWS: Glue ETL · here DuckDB)"]
+    s4["4 · Query and chart<br/>(AWS: Athena + QuickSight)"]
+    l1[("lake/loading/<br/>orders CSV · customers JSON · catalogue")]
+    l2[("lake/catalog.json")]
+    l3[("lake/curated/<br/>fact + dimension tables")]
+    l4[("revenue_by_region.png")]
+  end
+  s1 --> l1 --> s2 --> l2
+  l1 & l2 --> s3 --> l3 --> s4 --> l4
+```
+
+## Week 5: Spark on your laptop
+
+Steps and questions: [labs/lesson05](../labs/lesson05/README.md)
+
+```mermaid
+flowchart LR
+  w1[("data/lesson01/events.parquet<br/>(from Week 1)")]
+  subgraph laptop["Your laptop: lab container"]
+    subgraph spark["Spark in local mode · UI at localhost:4040"]
+      drv["driver"] --> ex["executors<br/>(your CPU cores)"]
+    end
+    s1["1 · Partitions and lazy evaluation"]
+    s2["2 · Run a Spark job<br/>revenue per 10-min slot"]
+    s3["3 · Spark vs pandas vs DuckDB"]
+    o1[("events_split/")]
+    o2[("revenue_by_slot/ part files")]
+  end
+  w1 --> s1 --> o1
+  s1 & s2 -.-> spark
+  o1 --> s2 --> o2
+  w1 --> s3 --> out(["timings on screen"])
+```
+
+## Week 6: HDFS and MapReduce
+
+Steps and questions: [labs/lesson06](../labs/lesson06/README.md)
+
+```mermaid
+flowchart LR
+  w1[("Week 1 click log")]
+  subgraph laptop["Your laptop: lab container"]
+    subgraph hdfs["Mini HDFS (Python model of HDFS rules)"]
+      nn["NameNode<br/>hdfs/namenode/fsimage.json"]
+      dn1[("dn1")]
+      dn2[("dn2")]
+      dn3[("dn3")]
+      dn4[("dn4")]
+      nn --- dn1 & dn2 & dn3 & dn4
+    end
+    s1["1 · Put the click log<br/>16 MB blocks × 3 replicas"]
+    s2["2 · A DataNode dies<br/>fsck, re-replicate"]
+    s3["3 · MapReduce<br/>mapper.py → reducer.py"]
+  end
+  w1 --> s1 --> hdfs
+  s2 -- "kill / revive" --> hdfs
+  hdfs --> s3 --> out(["revenue per device"])
+```
+
+## Week 7: Kafka topics, groups and failures
+
+Steps and questions: [labs/lesson07](../labs/lesson07/README.md)
+
+```mermaid
+flowchart LR
+  subgraph lab["lab container · kafka-python style client"]
+    direction TB
+    s1["1 · Produce orders<br/>with and without a key"]
+    s2["2 · Consumer groups<br/>warehouse + analytics"]
+    s3["3 · Break things<br/>crash a consumer, stop a broker"]
+  end
+  subgraph sim["sim container · mini Kafka at :8000/kafka"]
+    direction TB
+    t1[["orders · orders_nokey<br/>3 partitions each"]]
+    t2[["payments_rf3 · payments_rf1"]]
+    br[("brokers 1 · 2 · 3<br/>leaders + in-sync replicas")]
+    t1 & t2 --- br
+  end
+  real[("optional real Kafka broker<br/>profile week07 · kafka:9092")]
+  s1 -- produce --> t1
+  t1 -- "poll + commit offsets" --> s2
+  s3 -- "produce, then stop broker 1" --> t2
+  s1 -. "real_kafka.py" .-> real
+```
+
+## Standalone projects
+
+| Project | Diagram |
+| --- | --- |
+| Velocity Showdown | [projects/velocity-showdown/README.md#architecture](../projects/velocity-showdown/README.md#architecture) |
+| Blockchain ingestion | [projects/blockchain-ingestion/README.md#architecture-diagram](../projects/blockchain-ingestion/README.md#architecture-diagram) |
+| CampusStream agent lab | [projects/campusstream-agent-lab/ARCHITECTURE.md](../projects/campusstream-agent-lab/ARCHITECTURE.md) (production and local-lab SVGs) |

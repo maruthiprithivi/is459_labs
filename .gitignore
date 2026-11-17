@@ -1,0 +1,29 @@
+# Student outputs (kept on the laptop, never committed)
+data/*
+!data/.gitkeep
+**/results/
+
+# Instructor-only material stays out of this public repository
+instructor/
+*ANSWERS*.md
+
+# Secrets and local settings
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# Node (projects/blockchain-ingestion/dashboard)
+node_modules/
+.next/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

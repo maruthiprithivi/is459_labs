@@ -1,0 +1,65 @@
+name: Check the repository
+
+# Fast checks on every push and pull request. The heavy image build and the full lab
+# self-test live in image.yml.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Markdown links resolve
+        run: python3 tools/check_links.py
+      - name: Python files compile
+        run: python3 -m compileall -q labs sim tools projects
+      - name: Generated lab docs are up to date
+        run: |
+          python3 tools/lab_docs.py
+          git diff --exit-code -- labs docs || { echo "Run: python3 tools/lab_docs.py and commit the result"; exit 1; }
+      - name: Compose files are valid
+        run: |
+          docker compose config -q
+          docker compose --profile week03 --profile week07 config -q
+          for d in projects/*/; do echo "== $d"; (cd "$d" && docker compose config -q); done
+      - name: Shell scripts pass shellcheck
+        run: shellcheck -S warning lab.sh projects/velocity-showdown/*.sh projects/blockchain-ingestion/scripts/*.sh projects/campusstream-agent-lab/lab.sh
+      - name: PowerShell scripts parse and pass PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Recurse -Filter *.ps1 | Where-Object { $_.FullName -notmatch 'node_modules' }
+          foreach ($f in $files) {
+            $errs = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errs) | Out-Null
+            if ($errs) { $errs | ForEach-Object { Write-Error "$($f.Name): $_" }; exit 1 }
+          }
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $issues = Invoke-ScriptAnalyzer -Path lab.ps1 -Severity Error
+          if ($issues) { $issues | Format-Table -AutoSize; exit 1 }
+
+  launchers:
+    # The launchers must at least start and print help on each student platform:
+    # macOS's bash 3.2, Windows PowerShell 5.1 and PowerShell 7.
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: lab.sh help (macOS /bin/bash 3.2)
+        if: runner.os == 'macOS'
+        run: /bin/bash --version | head -1 && /bin/bash lab.sh help && /bin/bash -n lab.sh
+      - name: lab.ps1 help (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\lab.ps1 help
+      - name: lab.ps1 help (PowerShell 7)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: pwsh -NoProfile -File .\lab.ps1 help

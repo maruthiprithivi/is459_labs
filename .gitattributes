@@ -1,0 +1,14 @@
+# Shell scripts must keep LF endings, or they fail inside Linux containers and on macOS.
+*.sh   text eol=lf
+*.py   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.sql  text eol=lf
+Dockerfile text eol=lf
+# Windows scripts work either way; CRLF keeps Notepad happy.
+*.ps1  text eol=crlf
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.woff2 binary
+*.png  binary
+*.ipynb text eol=lf

@@ -1,0 +1,24 @@
+# One environment for every IS459 lab. Add packages for later weeks here,
+# rebuild, and publish a new image tag. Never remove a package a past lab uses.
+jupyterlab==4.6.6
+nbformat==5.11.1
+pandas==3.1.1
+pyarrow==26.0.1
+polars==2.1.0
+duckdb==2.0.0
+requests==2.34.2
+httpx==0.28.1
+parsel==1.12.1
+Scrapy==2.20.0
+fastapi==0.162.2
+uvicorn==0.54.0
+sse-starlette==3.7.0
+# Lesson 3: document database (MongoDB) client, plus an in-memory stand-in
+pymongo==4.19.0
+mongomock==4.3.0
+# Lesson 4: charts
+matplotlib==3.11.2
+# Lesson 5: Spark (needs the Java runtime installed in the Dockerfile)
+pyspark==4.3.0
+# Lesson 7 (optional real-broker script): Kafka client
+kafka-python==2.2.15
