@@ -76,7 +76,7 @@ Avoid changing versions mid-term unless a lab needs it. Each new version is anot
 
 - **Supported versions.** Debian 13, Python 3.12 and Java 21 all still get security fixes. The build installs Debian's latest ones.
 - **Exact versions.** Every Python package is pinned, including the indirect ones. `tools/pin_packages.py` skips anything published in the last 7 days, because most hijacked packages are found within days. GitHub Actions are pinned to a commit.
-- **Scanned before publishing.** `tools/scan_images.py` checks every image the labs use, MongoDB and Kafka included. A high or critical vulnerability that has a fix stops the release. The exceptions, each with a reason, are in `tools/grype.yaml`.
+- **Scanned before publishing.** `tools/scan_images.py` checks every image the labs use, MongoDB and Kafka included. In an image we build, a high or critical vulnerability that has a fix stops the release. In images others publish it is a warning, because only a newer tag can fix it. The exceptions, each with a reason, are in `tools/grype.yaml`.
 - **Checked every Monday.** Both workflows test and scan again, and GitHub emails you if one fails. If the lab image needs a fix, open **Actions › Test and publish the lab image › Run workflow** on `main`, then tell students to run `update`.
 - **Reachable only from the laptop.** Ports bind to 127.0.0.1, and Jupyter refuses any name other than `localhost`. Jupyter has no password and runs as root inside its container, so never publish its port to a network.
 

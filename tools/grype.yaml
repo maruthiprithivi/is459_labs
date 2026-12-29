@@ -1,2 +1,7 @@
 # Findings that tools/scan_images.py accepts. Every entry needs a reason and is checked again each term.
-ignore: []
+ignore:
+  # Java libraries bundled inside the pyspark package (Week 5). pyspark 4.3.0 is the newest release, and
+  # swapping single jars can break Spark. The lab runs Spark in local mode on the course's own data, and
+  # its only port is bound to 127.0.0.1. Try removing this entry whenever pyspark is upgraded.
+  - package:
+      location: "/usr/local/lib/python3.12/site-packages/pyspark/jars/**"

@@ -112,7 +112,7 @@ jobs:
       # The public blockchain APIs sometimes refuse cloud servers, so this one may fail without failing the build.
       - name: Live data from the public APIs
         continue-on-error: true
-        run: ./scripts/verify.sh
+        run: ./scripts/verify.sh || { docker compose logs collector --tail 40; exit 1; }
       - if: failure()
         run: docker compose ps -a && docker compose logs --tail 60
       - name: No known serious vulnerability with a fix

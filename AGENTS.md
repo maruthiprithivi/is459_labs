@@ -91,7 +91,7 @@ python3 tools/test_launchers.py                                # lab.sh and lab.
 python3 -m compileall -q labs sim tools                        # Python parses
 pip install -r site/requirements.txt && python3 tools/build_site.py   # the website builds and its links work
 python3 tools/pin_packages.py --check                          # indirect Python packages are pinned (needs uv)
-python3 tools/scan_images.py                                   # no known serious vulnerability with a fix (needs Docker)
+python3 tools/scan_images.py                                   # no fixable serious vulnerability in our images (needs Docker)
 docker compose config -q                                       # weekly compose file is valid
 for d in projects/*/; do (cd "$d" && docker compose config -q); done
 ./lab.sh check                                                 # every weekly step runs (needs Docker)
