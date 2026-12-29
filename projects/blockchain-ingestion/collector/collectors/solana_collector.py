@@ -59,9 +59,26 @@ from datetime import datetime
 import aiohttp
 import json
 
+from .clickhouse_utils import insert_row
 from .data_validator import DataValidator, log_quality_issue
 
 logger = logging.getLogger(__name__)
+
+# Solana RPC error codes that mean "this slot will never have a block": move on.
+# -32007: slot was skipped, or missing due to a ledger jump
+# -32009: slot was skipped, or missing in long-term storage
+SKIPPED_SLOT_CODES = {-32007, -32009}
+BLOCK_NOT_AVAILABLE_YET = -32004
+BLOCK_CLEANED_UP = -32001          # too old: this node no longer keeps it
+MAX_SKIPS_PER_CYCLE = 10
+
+
+class SolanaRpcError(Exception):
+    """The RPC node answered with an error object instead of a result."""
+
+    def __init__(self, code, message):
+        super().__init__(f"Solana RPC error {code}: {message}")
+        self.code = code
 
 
 class SolanaCollector:
@@ -133,7 +150,10 @@ class SolanaCollector:
             params: List of parameters for the method
 
         Returns:
-            The 'result' field from the response, or None if there was an error
+            The 'result' field from the response
+
+        Raises:
+            SolanaRpcError: if the node answers with an error object
         """
         payload = {
             "jsonrpc": "2.0",
@@ -141,9 +161,44 @@ class SolanaCollector:
             "method": method,
             "params": params
         }
-        async with session.post(self.rpc_url, json=payload) as resp:
-            result = await resp.json()
+        timeout = aiohttp.ClientTimeout(total=20)
+        async with session.post(self.rpc_url, json=payload, timeout=timeout) as resp:
+            result = await resp.json(content_type=None)
+            if result.get('error'):
+                raise SolanaRpcError(result['error'].get('code'), result['error'].get('message'))
             return result.get('result')
+
+    async def next_block(self, session, latest_slot: int, params: dict):
+        """
+        Fetch the next block after last_slot, stepping over skipped slots.
+
+        EDUCATIONAL NOTE - Skipped Slots:
+        A few percent of slots never get a block, because their leader was offline
+        or too slow. The node answers getBlock for those with an error, not a block.
+        A collector that waits for a skipped slot waits forever, so we step over it.
+
+        Returns:
+            (slot, block), or (slot, None) when there is nothing to collect yet
+        """
+        slot = self.last_slot
+        for _ in range(MAX_SKIPS_PER_CYCLE):
+            if self.last_slot >= latest_slot:
+                break
+            slot = self.last_slot + 1
+            try:
+                return slot, await self.rpc_call(session, "getBlock", [slot, params])
+            except SolanaRpcError as e:
+                if e.code in SKIPPED_SLOT_CODES:
+                    logger.info(f"Solana slot {slot} was skipped by its leader, moving on")
+                    self.last_slot = slot
+                elif e.code == BLOCK_NOT_AVAILABLE_YET:
+                    break
+                elif e.code == BLOCK_CLEANED_UP:
+                    logger.info(f"Solana slot {slot} is no longer available, jumping to the latest slot")
+                    self.last_slot = latest_slot - 1
+                else:
+                    raise
+        return slot, None
 
     async def collect(self, client):
         """
@@ -176,8 +231,6 @@ class SolanaCollector:
 
                 # Only collect if there's a new slot
                 if self.last_slot < latest_slot:
-                    slot = self.last_slot + 1
-
                     # EDUCATIONAL NOTE - getBlock Parameters:
                     #
                     # encoding: "json" returns human-readable format
@@ -190,18 +243,17 @@ class SolanaCollector:
                     # rewards: Include staking rewards in response (we skip for simplicity)
                     #
                     # maxSupportedTransactionVersion: Solana has versioned transactions
-                    #   - Version 0: Original transaction format
-                    #   - Version 1+: Support address lookup tables (more accounts per tx)
-                    #   Setting to 0 ensures we can parse all transaction versions
-                    block = await self.rpc_call(session, "getBlock", [
-                        slot,
-                        {
-                            "encoding": "json",
-                            "transactionDetails": "full",
-                            "rewards": False,
-                            "maxSupportedTransactionVersion": 0
-                        }
-                    ])
+                    #   - "legacy": the original transaction format
+                    #   - Version 0: adds address lookup tables (more accounts per tx)
+                    #   - Version 1: a newer format, now in use on the network
+                    #   The node refuses a whole block (error -32015) if it holds one transaction
+                    #   newer than the number we send. If Solana adds a version 2, raise this.
+                    slot, block = await self.next_block(session, latest_slot, {
+                        "encoding": "json",
+                        "transactionDetails": "full",
+                        "rewards": False,
+                        "maxSupportedTransactionVersion": 1
+                    })
 
                     if block:
                         # EDUCATIONAL NOTE - Solana Block Structure:
@@ -246,13 +298,15 @@ class SolanaCollector:
                                 f"[VERACITY] Solana slot {slot} has quality issues: "
                                 f"{block_validation.issues}"
                             )
-                            log_quality_issue(
-                                source='solana',
-                                record_type='block',
-                                record_id=str(slot),
-                                result=block_validation,
-                                client=client
-                            )
+
+                        # Keep every issue and warning in the data_quality table for analysis
+                        log_quality_issue(
+                            source='solana',
+                            record_type='block',
+                            record_id=str(slot),
+                            result=block_validation,
+                            client=client
+                        )
 
                         if block_validation.warnings:
                             # Skipped slots are common on Solana, log at debug level
@@ -330,6 +384,8 @@ class SolanaCollector:
                                         f"{tx_validation.issues}"
                                     )
 
+                                log_quality_issue(source='solana', record_type='transaction', record_id=signature,
+                                                  result=tx_validation, client=client)
                                 tx_data.append(tx_record)
                             except Exception as e:
                                 # Log but continue - individual transaction errors shouldn't stop collection
@@ -346,9 +402,7 @@ class SolanaCollector:
                         self.last_slot = slot
                         logger.info(f"Collected Solana slot {slot} with {len(tx_data)} transactions")
                     else:
-                        # Block not available - slot might be skipped or not yet confirmed
-                        # EDUCATIONAL NOTE: This is normal on Solana! Not every slot has a block.
-                        # The leader for that slot might have been offline or too slow.
+                        # Nothing new yet: we try the same slot again in the next cycle
                         logger.debug(f"Solana slot {slot} not available yet")
 
         except Exception as e:
@@ -358,11 +412,11 @@ class SolanaCollector:
         finally:
             # Record collection metrics for monitoring dashboard
             duration_ms = int((datetime.now() - start_time).total_seconds() * 1000)
-            client.insert('collection_metrics', [{
+            insert_row(client, 'collection_metrics', {
                 'metric_time': start_time,
                 'source': 'solana',
                 'records_collected': records_collected,
                 'collection_duration_ms': duration_ms,
                 'error_count': 1 if error_msg else 0,
                 'error_message': error_msg
-            }])
+            })

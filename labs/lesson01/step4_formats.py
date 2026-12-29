@@ -14,6 +14,8 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
+from labs.needs import need
+
 D = Path("data/lesson01")
 
 
@@ -37,11 +39,12 @@ def with_duckdb():
         FROM '{D / "events.parquet"}'
         WHERE event_type = 'purchase'
           AND event_time < TIMESTAMPTZ '2026-12-12 00:10:00+08:00'
-        GROUP BY product_id ORDER BY units DESC LIMIT 5
+        GROUP BY product_id ORDER BY units DESC, product_id LIMIT 5
     """).df()
 
 
 def main():
+    need(D / "events.parquet", 1, 1)
     csv_mb = (D / "events.csv").stat().st_size / 1e6
     pq_mb = (D / "events.parquet").stat().st_size / 1e6
     print(f"Same data on disk:  CSV {csv_mb:.0f} MB   Parquet {pq_mb:.0f} MB   ({csv_mb / pq_mb:.1f}x smaller)\n")

@@ -30,10 +30,15 @@ _bucket = defaultdict(lambda: [BURST, time.monotonic()])   # client -> [tokens, 
 
 
 def _limited(request: Request):
-    """Token bucket: 10 requests a second, burst of 15, per client address."""
+    """Token bucket: 10 requests a second, burst of 15, per client address.
+
+    The bucket refills only after a pause of a tenth of a second (the time one token takes).
+    So a client that never pauses is refused at the same request on a fast and on a slow laptop.
+    """
     b = _bucket[request.client.host if request.client else "?"]
     now = time.monotonic()
-    b[0] = min(BURST, b[0] + (now - b[1]) * RATE)
+    if now - b[1] >= 1 / RATE:
+        b[0] = min(BURST, b[0] + (now - b[1]) * RATE)
     b[1] = now
     if b[0] < 1:
         return JSONResponse({"message": "Public rate limit exceeded"}, status_code=429,
@@ -104,7 +109,10 @@ def candles(pid: str, request: Request, granularity: int = 900, start: str = "",
     rows = SNAP["candles"][pid]                        # newest first
     asked = len(rows)
     if start and end:
-        a, b = _epoch(start), _epoch(end)
+        try:
+            a, b = _epoch(start), _epoch(end)
+        except ValueError:
+            return JSONResponse({"message": "start and end must be ISO 8601 times"}, status_code=400)
         asked = (b - a) // granularity
         rows = [r for r in rows if a <= r[0] <= b]
     if asked > 300:

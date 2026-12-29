@@ -26,6 +26,11 @@ def main():
     for i in range(POLLS):
         params = {"tick": i} if src == "replay" else None
         r, used, _ = get("/products/BTC-USD/ticker", params, source=src)
+        if used != src:                                # live stopped answering: do not mix two sources
+            if i > 0:
+                raise SystemExit("   The live API stopped answering part way. Run again without --live.")
+            src = used
+            r, used, _ = get("/products/BTC-USD/ticker", {"tick": i}, source=src)
         t = r.json()
         changed = t["trade_id"] != last_id
         new, same = new + changed, same + (not changed)

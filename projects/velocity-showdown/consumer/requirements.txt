@@ -1,2 +1,2 @@
-aiokafka==0.11.0
-clickhouse-connect==0.7.16
+aiokafka==0.15.0
+clickhouse-connect==1.14.0

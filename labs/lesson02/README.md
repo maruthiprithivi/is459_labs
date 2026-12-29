@@ -13,6 +13,18 @@ The replay holds real 15-minute candles for BTC, ETH and SOL from 16 Nov 05:00 t
 Web scraping (XPath and Scrapy) is practised in the AWS session that follows, not in this lab.
 
 <!-- generated:arch -->
+## How this week connects
+
+| | |
+| --- | --- |
+| **You need** | Nothing from Week 1. The replay runs inside the lab. |
+| **Ideas it builds on** | Week 1 step 3 received a live stream. This week you have to ask for data yourself |
+| **Leads to** | Week 3 reads another API with pages, a key and a rate limit<br>Week 7 polls again, but from Kafka |
+
+**Connect the weeks (optional).** Compare step 4 with Week 1 step 3. In which one can you miss an event, and why?
+
+The whole route is in [the learning path](../../docs/LEARNING-PATH.md).
+
 ## How the lab fits together
 
 ```mermaid
@@ -20,7 +32,7 @@ flowchart LR
   subgraph lab["lab container"]
     direction TB
     s1["1 · Call a real API"]
-    s2["2 · Pull 24 h of candles<br/>3 calls, 300 per call"]
+    s2["2 · Pull 24 h of candles<br/>one call per coin"]
     s3["3 · Pages and rate limits<br/>CB-AFTER cursor, 429"]
     s4["4 · Poll for new trades"]
     s5["5 · Value: one decision"]
@@ -53,6 +65,7 @@ Open the `is459_labs` folder in Terminal (macOS) or PowerShell (Windows). The la
 | Step 3 | `./lab.sh step 2 3` | `.\lab.ps1 step 2 3` |
 | Step 4 | `./lab.sh step 2 4` | `.\lab.ps1 step 2 4` |
 | Step 5 | `./lab.sh step 2 5` | `.\lab.ps1 step 2 5` |
+| All steps in order | `./lab.sh week 2` | `.\lab.ps1 week 2` |
 | Something wrong? | `./lab.sh doctor` | `.\lab.ps1 doctor` |
 
 The longer `docker compose exec lab python labs/...` commands below do exactly the same thing and also work in both shells. If PowerShell blocks the script, see [Windows: scripts are disabled](../../docs/TROUBLESHOOTING.md#windows-running-scripts-is-disabled).
@@ -86,10 +99,10 @@ Answer these from your own output, then we discuss them together in class.
 docker compose exec lab python labs/lesson02/step1_explore.py
 ```
 
-One GET request lists the markets; three more fetch the latest price of BTC, ETH and SOL. Look at the status code, the content type, the field names and the types before you use the data. Try the same call from a terminal:
+One GET request lists the markets; three more fetch the latest price of BTC, ETH and SOL. Look at the status code, the content type, the field names and the types before you use the data. Try the same call without Python:
 
 ```bash
-curl -s https://api.exchange.coinbase.com/products/BTC-USD/ticker
+docker compose exec lab curl -s https://api.exchange.coinbase.com/products/BTC-USD/ticker
 ```
 
 ## Step 2 · Pull 24 hours of prices

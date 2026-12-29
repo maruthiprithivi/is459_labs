@@ -31,7 +31,7 @@ The **scale** or **amount** of data being processed.
 | **Challenges** | Storage costs, query performance, backup/recovery |
 | **Solutions** | Distributed storage, compression, partitioning |
 
-**In This Project:** Bitcoin's full blockchain is ~500GB+. We use ClickHouse's columnar storage with compression (80-95% reduction) and monthly partitioning to manage volume.
+**In This Project:** Bitcoin's full blockchain is ~500GB+. We use ClickHouse's columnar storage with compression and monthly partitioning to manage volume.
 
 ### Velocity
 
@@ -347,7 +347,7 @@ How much data is reduced by compression.
 
 **Example:** 1GB uncompressed → 100MB compressed = 90% compression ratio
 
-ClickHouse typically achieves 80-95% compression on blockchain data.
+How well data compresses depends on the column: random hashes hardly compress, while timestamps, heights and status values compress very well. Exercise 8 measures it on your own data.
 
 ### Data Part
 ClickHouse's unit of storage. Each INSERT creates a new part.

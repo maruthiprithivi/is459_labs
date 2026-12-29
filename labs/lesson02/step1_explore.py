@@ -38,8 +38,8 @@ def main():
     print(f"   ticker['trade_id'] arrived as {type(t['trade_id']).__name__}: {t['trade_id']!r}")
     print("   Prices are text, so '9' + '1' gives '91'. Convert with float() or Decimal() first.")
 
-    print("\n   The same request from a terminal:")
-    print(f"   curl -s {LIVE}/products/BTC-USD/ticker")
+    print("\n   The same request without Python:")
+    print(f"   docker compose exec lab curl -s {LIVE}/products/BTC-USD/ticker")
     if used == "live":
         print("\n   These are live prices: your numbers differ from your neighbour's.")
 

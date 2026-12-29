@@ -7,6 +7,19 @@ The cluster is a mini Kafka inside the simulator (`sim/kafka.py`): 3 brokers, pa
 **Time:** about 30 minutes in class: 15 to 20 minutes to run and explore, then 10 to 15 minutes of discussion. **You need:** the lab container running.
 
 <!-- generated:arch -->
+## How this week connects
+
+| | |
+| --- | --- |
+| **You need** | Nothing. Step 1 creates the messages. |
+| **Data it reuses** | The same order log as Week 3 (`sim/orders.py`) |
+| **Ideas it builds on** | Week 3's queue and offsets<br>Week 6's replication and failures<br>Week 2's polling |
+| **Leads to** | The velocity-showdown project runs a real Kafka broker with three live streams |
+
+**Connect the weeks (optional).** Step 1 says some messages had no order_id. Find the same number in the output of Week 3 step 1. What did Week 3 do with those messages, and what happens to them here?
+
+The whole route is in [the learning path](../../docs/LEARNING-PATH.md).
+
 ## How the lab fits together
 
 ```mermaid
@@ -41,6 +54,7 @@ Open the `is459_labs` folder in Terminal (macOS) or PowerShell (Windows). The la
 | Step 1 | `./lab.sh step 7 1` | `.\lab.ps1 step 7 1` |
 | Step 2 | `./lab.sh step 7 2` | `.\lab.ps1 step 7 2` |
 | Step 3 | `./lab.sh step 7 3` | `.\lab.ps1 step 7 3` |
+| All steps in order | `./lab.sh week 7` | `.\lab.ps1 week 7` |
 | Something wrong? | `./lab.sh doctor` | `.\lab.ps1 doctor` |
 
 The longer `docker compose exec lab python labs/...` commands below do exactly the same thing and also work in both shells. If PowerShell blocks the script, see [Windows: scripts are disabled](../../docs/TROUBLESHOOTING.md#windows-running-scripts-is-disabled).
@@ -69,16 +83,15 @@ Answer these from your own output, then we discuss them in class (10 to 15 minut
 ## Going further
 
 - Run `step3_failures.py` with broker 2 instead of 1 (edit `stop_broker(1)`). Which partitions move now?
-- **A real broker (optional, about 400 MB to download):**
+- **A real broker (optional, about 320 MB to download, built once on your laptop):**
 
   ```bash
   docker compose --profile week07 up -d
   docker compose exec lab python labs/lesson07/real_kafka.py
   docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
-  docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 \
-      --topic orders_real --from-beginning --max-messages 5
+  docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders_real --from-beginning --max-messages 5
   ```
 
-  Kafka's default partitioner uses the same murmur2 hash, so the per-partition counts match step 1.
-- **Challenge from the original deck:** send Week 2's Scrapy items to a Kafka topic instead of a JSON file.
+  Kafka's default partitioner uses the same murmur2 hash as the mini cluster, so each order lands in the same partition as in step 1. The counts can differ by a few: messages without an order_id have no key, and each Kafka client spreads those in its own way.
+- **Challenge from the original deck:** send Week 2's Scrapy items (from the AWS session), or the trades in `data/lesson02/trades.parquet`, to a Kafka topic instead of a file.
 - Original AWS version (Kafka installed on EC2 with ZooKeeper, console producer and consumer, topic commands): see the original Kafka slides (the AWS hands-on section).

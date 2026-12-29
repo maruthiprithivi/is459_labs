@@ -5,6 +5,19 @@
 **Time:** about 30 minutes in class: 15 to 20 minutes to run and explore, then 10 to 15 minutes of discussion. **You need:** the lab container running. The first run reuses Lesson 1's events (or generates them in about 20 seconds).
 
 <!-- generated:arch -->
+## How this week connects
+
+| | |
+| --- | --- |
+| **You need** | Week 1 step 1. If you skipped it, step 1 here makes the data for you. |
+| **Data it reuses** | Week 1's `events.parquet` and `products.csv` |
+| **Ideas it builds on** | Week 1's CSV and Parquet race, now with Spark in it<br>Week 4's partitioned folders |
+| **Leads to** | Week 6 does the shuffle from step 2 by hand |
+
+**Connect the weeks (optional).** Week 1 step 4 ranks products by units sold in the first 10 minutes. Step 3 here ranks them by revenue over the whole hour. Is the winner the same? Why could it differ?
+
+The whole route is in [the learning path](../../docs/LEARNING-PATH.md).
+
 ## How the lab fits together
 
 ```mermaid
@@ -36,6 +49,7 @@ Open the `is459_labs` folder in Terminal (macOS) or PowerShell (Windows). The la
 | Step 1 | `./lab.sh step 5 1` | `.\lab.ps1 step 5 1` |
 | Step 2 | `./lab.sh step 5 2` | `.\lab.ps1 step 5 2` |
 | Step 3 | `./lab.sh step 5 3` | `.\lab.ps1 step 5 3` |
+| All steps in order | `./lab.sh week 5` | `.\lab.ps1 week 5` |
 | Something wrong? | `./lab.sh doctor` | `.\lab.ps1 doctor` |
 
 The longer `docker compose exec lab python labs/...` commands below do exactly the same thing and also work in both shells. If PowerShell blocks the script, see [Windows: scripts are disabled](../../docs/TROUBLESHOOTING.md#windows-running-scripts-is-disabled).
@@ -49,7 +63,7 @@ The longer `docker compose exec lab python labs/...` commands below do exactly t
 | 2 · Run a Spark job | `docker compose exec lab python labs/lesson05/step2_job.py` | 5 |
 | 3 · Spark, pandas or DuckDB? | `docker compose exec lab python labs/lesson05/step3_compare.py` | 3 |
 
-While a step runs, open the Spark UI at http://localhost:4040. For a longer look: `step1_spark_basics.py --hold`.
+While a step runs, open the Spark UI at http://localhost:4040. For a longer look, keep step 1 open until you press Enter: `docker compose exec lab python labs/lesson05/step1_spark_basics.py --hold`
 
 ## Lab questions
 

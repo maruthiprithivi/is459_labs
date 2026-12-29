@@ -21,4 +21,4 @@ matplotlib==3.11.2
 # Lesson 5: Spark (needs the Java runtime installed in the Dockerfile)
 pyspark==4.3.0
 # Lesson 7 (optional real-broker script): Kafka client
-kafka-python==2.2.15
+kafka-python==2.3.3

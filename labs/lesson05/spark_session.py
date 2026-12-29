@@ -11,8 +11,10 @@ SPLIT = Path("data/lesson05/events_split")
 
 def events_path():
     """Lesson 1's events, rewritten as 8 Parquet files so Spark can read them in parallel."""
-    stale = SPLIT.exists() and EVENTS.exists() and EVENTS.stat().st_mtime > min(p.stat().st_mtime for p in SPLIT.glob("*.parquet"))
-    if not SPLIT.exists() or stale:
+    parts = list(SPLIT.glob("*.parquet"))
+    complete = len(parts) == 8                     # fewer means an earlier run was interrupted
+    stale = complete and EVENTS.exists() and EVENTS.stat().st_mtime > min(p.stat().st_mtime for p in parts)
+    if not complete or stale:
         if not EVENTS.exists():
             print("Lesson 1 data not found: generating it (about 20 seconds)...")
             subprocess.run([sys.executable, "labs/lesson01/step1_generate.py"], check=True)
@@ -32,6 +34,7 @@ def get_spark(name):
     from pyspark.sql import SparkSession
     spark = (SparkSession.builder.master("local[*]").appName(name)
              .config("spark.ui.port", "4040")
+             .config("spark.ui.showConsoleProgress", "false")   # it overwrites our own output lines
              .config("spark.sql.shuffle.partitions", "8")
              .config("spark.sql.session.timeZone", "Asia/Singapore")
              .getOrCreate())

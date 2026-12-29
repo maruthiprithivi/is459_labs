@@ -4,7 +4,8 @@ LIVE   https://api.exchange.coinbase.com   the real thing: no key, 10 requests a
 REPLAY http://sim:8000/cb                  a recorded copy inside the lab, same paths and shapes
 
 `get()` tries the source you ask for. If the live API cannot be reached (no Wi-Fi,
-a firewall, a 5xx), it tells you and uses the replay, so the lab never stops.
+a firewall, a 5xx) or refuses (403, 451, or 429 because the whole class shares one
+campus IP address), it tells you and uses the replay, so the lab never stops.
 """
 import os
 import time
@@ -25,13 +26,14 @@ def get(path, params=None, source="live"):
         try:
             t0 = time.perf_counter()
             r = requests.get(LIVE + path, params=params, headers=HEADERS, timeout=6)
-            if r.status_code < 500:
+            is_json = "json" in r.headers.get("content-type", "")      # a Wi-Fi login page is HTML
+            if r.status_code < 500 and r.status_code not in (403, 429, 451) and is_json:
                 return r, "live", time.perf_counter() - t0
-            reason = f"HTTP {r.status_code}"
+            reason = f"HTTP {r.status_code}" if r.status_code != 200 else "the answer was not JSON"
         except requests.RequestException as e:
             reason = type(e).__name__
         if not _warned:
-            print(f"   (live API not reachable: {reason}. Using the recorded replay instead.)")
+            print(f"   (live API not available: {reason}. Using the recorded replay instead.)")
             _warned = True
     t0 = time.perf_counter()
     r = requests.get(REPLAY + path, params=params, headers=HEADERS, timeout=10)

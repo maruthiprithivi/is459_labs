@@ -13,7 +13,7 @@ flowchart LR
     lab["lab · JupyterLab + Python + Spark<br/>127.0.0.1:8888 (and :4040 for the Spark UI)"]
     sim["sim · FastAPI simulator<br/>127.0.0.1:8000"]
     mongo[("mongo · MongoDB 8<br/>profile week03 · :27017")]
-    kafka[("kafka · Apache Kafka 4.1 KRaft<br/>profile week07 · :29092")]
+    kafka[("kafka · Apache Kafka 4.4 KRaft<br/>profile week07 · :29092")]
   end
   subgraph disk["Your laptop's folders"]
     labs["labs/ (code, read-write)"]
@@ -58,16 +58,16 @@ flowchart LR
       st[["ShopLah event stream<br/>/shoplah/stream"]]
     end
     subgraph data["data/lesson01/ (on your laptop)"]
-      f1[("events.csv · reviews.jsonl · app.log")]
+      f1[("reviews.jsonl · app.log")]
       f2[("live/ batches")]
-      f3[("events.parquet")]
+      f3[("events.csv · events.parquet<br/>same rows, two formats")]
       f4[("events_clean.parquet")]
     end
   end
-  s1 --> f1
-  f1 --> s2
+  s1 --> f1 & f3
+  f1 & f3 --> s2
   st -- "server-sent events" --> s3 --> f2
-  f1 --> s4 --> f3
+  f3 --> s4
   f3 --> s5 --> f4 --> s6
   s6 --> out(["restock decision at 00:15"])
 ```
@@ -81,7 +81,7 @@ flowchart LR
   subgraph lab["lab container"]
     direction TB
     s1["1 · Call a real API"]
-    s2["2 · Pull 24 h of candles<br/>3 calls, 300 per call"]
+    s2["2 · Pull 24 h of candles<br/>one call per coin"]
     s3["3 · Pages and rate limits<br/>CB-AFTER cursor, 429"]
     s4["4 · Poll for new trades"]
     s5["5 · Value: one decision"]

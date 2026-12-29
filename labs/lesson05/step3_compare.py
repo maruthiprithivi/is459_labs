@@ -1,7 +1,6 @@
 """Step 3 · Spark, pandas or DuckDB? (about 3 minutes)
-The same question three ways: revenue per category from a million events.
-On one laptop with this much data, Spark is often NOT the fastest. Spark pays
-off when data no longer fits on one machine and you add more machines.
+The same question three ways: revenue per product from a million events.
+Before you run it, write down your guess: which one wins on one laptop?
 
 Run:  python labs/lesson05/step3_compare.py
 """

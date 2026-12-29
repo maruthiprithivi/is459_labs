@@ -89,10 +89,16 @@ Check the containers are up: `docker compose ps` should show `is459-lab` and `is
 ## Images and downloads
 
 **`manifest unknown` / `denied` / `not found` when pulling `ghcr.io/maruthiprithivi/is459-lab`**
-The published image isn't reachable. `setup` then builds the same image on your laptop automatically (about 5 minutes). To do it by hand: `docker compose build lab && docker compose up -d`.
+The published image isn't reachable. `setup` then builds the same image on your laptop automatically (about 5 minutes). To do it by hand: `docker compose build lab`, then `docker compose up -d`.
+
+**`Package 'openjdk-17-jre-headless' has no installation candidate` / `Build failed` during setup**
+Your copy of the labs is from before this was fixed. Run `git pull` in the `is459_labs` folder (or download a fresh ZIP), then run `setup` again.
+
+**`toomanyrequests: You have reached your unauthenticated pull rate limit`**
+Docker Hub limits downloads per network, and the whole class shares the campus network. Sign in to Docker Desktop with a free Docker account, or use a phone hotspot for this one download. It affects MongoDB (Week 3), Kafka (Week 7) and the projects, so download them at home before class.
 
 **Download stalls on campus Wi-Fi**
-Try again later or on another network; Docker resumes partial downloads. `setup` downloads about 1.5 GB once.
+Try again later or on another network; Docker resumes partial downloads. `setup` downloads about 800 MB once.
 
 **`no space left on device`**
 Free some disk, then clean old Docker data: `docker system prune` (removes stopped containers and unused images; your `data/` folder is not touched).
@@ -108,23 +114,30 @@ Same: `./lab.sh start`. If it was running and stopped, `docker compose logs lab 
 **`ModuleNotFoundError` inside the container**
 Your image is older than the labs. Run `./lab.sh update` (it runs `git pull` and pulls the new image), then `./lab.sh start`.
 
+**`This step reads data/..., which Week 1 step 1 makes`**
+Steps build on each other. Run the command the message shows, then your step again. To run a whole week in order: `./lab.sh week 1` (Windows: `.\lab.ps1 week 1`).
+
 **`Connection refused` to `http://sim:8000`**
 The simulator isn't healthy yet, or crashed. `docker compose logs sim --tail 40`, then `./lab.sh start`.
 
+**Linux: `Permission denied` when you change or delete files in `data/`**
+The container writes them as root. Take them over with `sudo chown -R $USER data`. macOS and Windows don't have this problem.
+
 **My numbers don't match my neighbour's**
-Every dataset is seeded, so they should, apart from Week 2 step 1 (live prices) and Week 5 timings (your CPU). Rerun the earlier steps of that week in order: later steps read files the earlier ones wrote in `data/`.
+You may have made the data with a different `--events` value. Run Week 1 step 1 again without options. Every dataset is seeded, so the numbers should match, apart from Week 2 step 1 (live prices) and Week 5 timings (your CPU). Rerun the earlier steps of that week in order: later steps read files the earlier ones wrote in `data/`.
 
 ## Week-specific
 
 | Week | Symptom | Fix |
 | --- | --- | --- |
 | 1 | Step 1 slow or killed | `./lab.sh step 1 1 --events 200000` |
-| 2 | Step 1 prints "using the replay" | The real Coinbase API wasn't reachable (Wi-Fi, firewall). The lab still works; your step 1 numbers come from the recording. |
+| 2 | Step 1 prints `live API not available` | The real Coinbase API wasn't reachable (Wi-Fi, firewall). The lab still works; your step 1 numbers come from the recording. |
 | 2 | `429 Too Many Requests` | Expected in step 3: it's the lesson. Elsewhere, wait a second and rerun. |
-| 3 | Step 2 says MongoDB is not running | Start with `./lab.sh start 3`. Without MongoDB the step uses an in-memory stand-in, which is fine for class. |
-| 5 | Spark UI at :4040 is blank | It only exists while a Spark step runs. |
+| 3 | Step 2 prints `Could not reach MongoDB` | Start with `./lab.sh start 3` (Windows: `.\lab.ps1 start 3`). Without MongoDB the step uses an in-memory stand-in, which is fine for class. |
+| 5 | http://localhost:4040 (the Spark UI) doesn't open | It only exists while a Spark step runs. Run `./lab.sh step 5 1 --hold` (Windows: `.\lab.ps1 step 5 1 --hold`) and open it before you press Enter. |
 | 5 | `Java gateway process exited` | Not enough memory for Spark: give Docker 4 GB or more, close other apps, rerun. |
 | 6 | A DataNode stays dead | Step 2 kills one on purpose. Rerun step 1 to rebuild the cluster, or revive it: `docker compose exec lab python labs/lesson06/hdfs.py revive dn2` (use the name step 2 printed). |
+| 7 | `The mini cluster has no 'orders' topic yet` | The mini cluster lives in memory, so `stop`, a restart or `check` empties it. Run step 1 again. |
 | 7 | Results differ after rerunning step 2 or 3 | The mini cluster keeps state between runs. Run steps 1, 2 and 3 again in order: step 1 resets the cluster. |
 | 7 | Real broker: `NoBrokersAvailable` | Start it first: `docker compose --profile week07 up -d`, wait 20 seconds. |
 

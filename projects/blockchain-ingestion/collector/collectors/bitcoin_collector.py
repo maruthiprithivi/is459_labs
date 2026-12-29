@@ -55,6 +55,7 @@ from datetime import datetime
 import aiohttp
 import asyncio
 
+from .clickhouse_utils import insert_row
 from .data_validator import DataValidator, log_quality_issue
 
 logger = logging.getLogger(__name__)
@@ -286,14 +287,15 @@ class BitcoinCollector:
                             f"[VERACITY] Bitcoin block {block_height} has quality issues: "
                             f"{block_validation.issues}"
                         )
-                        # Log quality issue for tracking and analysis
-                        log_quality_issue(
-                            source='bitcoin',
-                            record_type='block',
-                            record_id=str(block_height),
-                            result=block_validation,
-                            client=client
-                        )
+
+                    # Keep every issue and warning in the data_quality table for analysis
+                    log_quality_issue(
+                        source='bitcoin',
+                        record_type='block',
+                        record_id=str(block_height),
+                        result=block_validation,
+                        client=client
+                    )
 
                     if block_validation.warnings:
                         logger.info(
@@ -375,6 +377,8 @@ class BitcoinCollector:
                                     f"{tx_validation.issues}"
                                 )
 
+                            log_quality_issue(source='bitcoin', record_type='transaction', record_id=tx['txid'],
+                                              result=tx_validation, client=client)
                             tx_data.append(tx_record)
                         except Exception as e:
                             # Log but continue - don't let one bad transaction stop collection
@@ -403,11 +407,11 @@ class BitcoinCollector:
         finally:
             # Record collection metrics for monitoring and analysis
             duration_ms = int((datetime.now() - start_time).total_seconds() * 1000)
-            client.insert('collection_metrics', [{
+            insert_row(client, 'collection_metrics', {
                 'metric_time': start_time,
                 'source': 'bitcoin',
                 'records_collected': records_collected,
                 'collection_duration_ms': duration_ms,
                 'error_count': 1 if error_msg else 0,
                 'error_message': error_msg
-            }])
+            })

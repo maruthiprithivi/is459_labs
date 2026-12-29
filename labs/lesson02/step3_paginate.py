@@ -49,10 +49,13 @@ def main():
     reset_replay_limit()
     codes = [get("/products/BTC-USD/trades", {"limit": 100}, source="replay")[0] for _ in range(30)]
     status = [r.status_code for r in codes]
-    first = status.index(429) + 1 if 429 in status else None
     print("   " + " ".join("ok " if s == 200 else "429" for s in status[:20]) + " ...")
+    if 429 not in status:
+        raise SystemExit("   No call was refused: this laptop is busy, so the calls were not fast enough. "
+                         "Close other programs and run the step again.")
+    first = status.index(429) + 1
     print(f"   {status.count(200)} answered, {status.count(429)} refused. The first 429 was request number {first}.")
-    refused = next(r for r in codes if r.status_code == 429)
+    refused = codes[first - 1]
     print(f"   the 429 said: {refused.json()['message']!r} with header Retry-After: {refused.headers.get('Retry-After')}")
 
     print("\n3. Back off and try again")

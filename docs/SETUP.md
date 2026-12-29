@@ -65,7 +65,7 @@ PASS  Lab is ready
   Simulators   http://localhost:8000
 ```
 
-Open both links in your browser. Then run the full check (about 2 minutes):
+Open both links in your browser. Then run the full check (a few minutes; it uses its own test data):
 
 | macOS | Windows |
 | --- | --- |
@@ -81,6 +81,8 @@ It should end with `All lab steps passed.` If anything fails, run `doctor` and s
 3. Run the week's steps:       ./lab.sh step <week> <step>
 4. When you're done:           ./lab.sh stop
 ```
+
+Missed a week? `./lab.sh week 3` (Windows: `.\lab.ps1 week 3`) runs all its steps in order. [LEARNING-PATH.md](LEARNING-PATH.md) shows which weeks build on which.
 
 Week 3 needs MongoDB (about 300 MB more): start with `./lab.sh start 3`. Week 7's real Kafka broker is optional; the lab works without it.
 

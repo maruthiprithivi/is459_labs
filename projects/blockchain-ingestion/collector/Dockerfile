@@ -1,9 +1,10 @@
-FROM python:3.11-slim
+FROM python:3.12-slim-trixie
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt constraints.txt ./
+RUN pip install --no-cache-dir --upgrade pip==26.3.1 && pip install --no-cache-dir -r requirements.txt -c constraints.txt
 
 COPY . .
 

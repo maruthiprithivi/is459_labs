@@ -1,5 +1,7 @@
 # Quick Start Reference
 
+> **Windows (PowerShell):** where a command says `curl`, type `curl.exe`. Plain `curl` is a different command in PowerShell.
+
 One-page command reference for the blockchain data ingestion system.
 
 ## Initial Setup
@@ -9,19 +11,16 @@ One-page command reference for the blockchain data ingestion system.
 git clone https://github.com/maruthiprithivi/is459_labs.git
 cd is459_labs/projects/blockchain-ingestion
 
-# Copy environment template
-cp .env.example .env
+# Start all services (macOS / Linux). Creates .env for you and builds the images the first time.
+./scripts/start.sh
 
-# Start all services
-docker compose up -d
+# Windows PowerShell instead:
+# powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1
 
-# Wait 30 seconds for services to initialize
-sleep 30
+# Check everything works end to end (about 1 minute, optional)
+./scripts/verify.sh          # Windows: .\scripts\verify.ps1
 
-# Open dashboard
-open http://localhost:3001  # Mac
-# OR
-start http://localhost:3001  # Windows
+# Then open http://localhost:3001 in your browser
 ```
 
 ## Essential Commands
@@ -60,28 +59,27 @@ docker compose up -d
 # Go to http://localhost:3001 and click "Start Collection"
 
 # OR via API
-curl -X POST http://localhost:8000/api/start
+curl -X POST http://localhost:8000/start
 
 # Stop collection
-curl -X POST http://localhost:8000/api/stop
+curl -X POST http://localhost:8000/stop
 
 # Check status
-curl http://localhost:8000/api/status
+curl http://localhost:8000/status
 ```
 
 ### Database Queries
 
 ```bash
 # Connect to ClickHouse client
-docker compose exec clickhouse clickhouse-client --password clickhouse_password
+docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data
 
 # Run single query
-docker compose exec clickhouse clickhouse-client --password clickhouse_password \
-  --query "SELECT count() FROM bitcoin_blocks"
+docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SELECT count() FROM bitcoin_blocks"
 
-# Query via HTTP
+# Check the HTTP interface, then query from the command line
 curl http://localhost:8123/ping   # prints Ok.
-docker compose exec clickhouse sh -c 'clickhouse-client --password "$CLICKHOUSE_PASSWORD" --query "SELECT count() FROM bitcoin_blocks"'
+docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SELECT count() FROM bitcoin_blocks"
 ```
 
 ### Common Queries
@@ -111,7 +109,7 @@ SELECT
     sum(rows) as rows,
     formatReadableSize(sum(bytes_on_disk)) as size
 FROM system.parts
-WHERE database = 'default'
+WHERE database = 'blockchain_data' AND active = 1
 GROUP BY table;
 ```
 
@@ -130,7 +128,7 @@ GROUP BY table;
 ### Status Endpoint
 
 ```bash
-curl http://localhost:8000/api/status
+curl http://localhost:8000/status
 ```
 
 **Response:**
@@ -141,7 +139,9 @@ curl http://localhost:8000/api/status
   "stopped_at": null,
   "total_records": 15432,
   "total_size_bytes": 2147483648,
-  "records_per_second": 12.45
+  "records_per_second": 12.45,
+  "max_collection_time_minutes": 10,
+  "max_data_size_gb": 5
 }
 ```
 
@@ -152,6 +152,9 @@ curl http://localhost:8000/api/status
 - `total_records`: Total count across all blockchain tables
 - `total_size_bytes`: Compressed storage size in ClickHouse
 - `records_per_second`: Average ingestion rate since collection started
+- `max_collection_time_minutes`, `max_data_size_gb`: the safety limits from `.env`
+
+The numbers above show the format only.
 
 ## Ports Reference
 
@@ -166,8 +169,8 @@ curl http://localhost:8000/api/status
 
 ```bash
 # Problem: Port already in use
-lsof -i :3001  # Find process
-kill -9 <PID>  # Kill process
+lsof -i :3001                  # Find the program. Windows: netstat -ano | findstr :3001
+kill <PID>                     # Stop it. Windows: taskkill /PID <PID> /F
 
 # Problem: Service won't start
 docker compose logs <service-name>
@@ -176,14 +179,13 @@ docker compose logs <service-name>
 docker stats  # Check resource usage
 # Increase Docker memory: Docker Desktop → Preferences → Resources
 
-# Problem: Database won't start
-docker compose down
-sudo rm -rf data/clickhouse/*
-docker compose up -d
+# Problem: Database won't start (this DELETES all collected data)
+./scripts/cleanup.sh          # Windows: .\scripts\cleanup.ps1
+./scripts/start.sh
 
 # Problem: No data collecting
 # 1. Check logs: docker compose logs collector
-# 2. Verify status: curl http://localhost:8000/api/status
+# 2. Verify status: curl http://localhost:8000/status
 # 3. Start collection: Click "Start" in dashboard
 ```
 
@@ -218,15 +220,15 @@ Key variables in `.env`:
 # Database
 CLICKHOUSE_USER=default
 CLICKHOUSE_PASSWORD=clickhouse_password
-CLICKHOUSE_DB=default
+CLICKHOUSE_DB=blockchain_data
 
 # Collection Settings
-COLLECTION_INTERVAL_SECONDS=60
+COLLECTION_INTERVAL_SECONDS=5
 MAX_COLLECTION_TIME_MINUTES=10
 MAX_DATA_SIZE_GB=5
 
 # RPC Endpoints (optional - has defaults)
-BITCOIN_RPC_URL=https://blockchain.info
+BITCOIN_RPC_URL=https://blockstream.info/api
 SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
 ```
 
@@ -246,8 +248,8 @@ docker compose up -d collector
 docker compose logs -f collector
 
 # Test changes
-curl http://localhost:8000/api/status
-open http://localhost:3001
+curl http://localhost:8000/status
+# Then open http://localhost:3001 in your browser
 ```
 
 ## Data Management
@@ -259,11 +261,8 @@ du -sh data/clickhouse/
 # Backup database
 tar -czf clickhouse-backup-$(date +%Y%m%d).tar.gz data/clickhouse/
 
-# Complete cleanup (removes all data)
-docker compose down
+# Complete cleanup (DELETES all collected data)
 ./scripts/cleanup.sh
-# OR manually:
-sudo rm -rf data/clickhouse/*
 
 # Start fresh
 docker compose up -d
@@ -273,10 +272,9 @@ docker compose up -d
 
 ```bash
 # Use ClickHouse client
-docker compose exec clickhouse clickhouse-client --password clickhouse_password
+docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data
 
 # Inside client (clickhouse-client>)
-USE default;                                    # Select database
 SHOW TABLES;                                    # List tables
 DESCRIBE bitcoin_blocks;                        # Show schema
 SELECT count() FROM bitcoin_blocks;             # Count records
@@ -291,11 +289,7 @@ SELECT * FROM bitcoin_blocks LIMIT 5;           # Preview data
 docker stats
 
 # Database queries
-docker compose exec clickhouse clickhouse-client --password clickhouse_password \
-  --query "SELECT query, elapsed, formatReadableSize(memory_usage) as memory \
-           FROM system.query_log \
-           WHERE type = 'QueryFinish' \
-           ORDER BY event_time DESC LIMIT 10"
+docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SELECT query, query_duration_ms, formatReadableSize(memory_usage) AS memory FROM system.query_log WHERE type = 'QueryFinish' ORDER BY event_time DESC LIMIT 10"
 
 # Disk usage
 docker compose exec clickhouse du -sh /var/lib/clickhouse/
@@ -316,11 +310,11 @@ alias dclogs='docker compose logs -f'
 alias dcps='docker compose ps'
 
 # ClickHouse client
-alias ch='docker compose exec clickhouse clickhouse-client --password clickhouse_password'
+alias ch='docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data'
 
 # Quick queries
-alias btccount='docker compose exec clickhouse clickhouse-client --password clickhouse_password --query "SELECT count() FROM bitcoin_blocks"'
-alias solcount='docker compose exec clickhouse clickhouse-client --password clickhouse_password --query "SELECT count() FROM solana_blocks"'
+alias btccount='docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SELECT count() FROM bitcoin_blocks"'
+alias solcount='docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SELECT count() FROM solana_blocks"'
 ```
 
 ## Next Steps

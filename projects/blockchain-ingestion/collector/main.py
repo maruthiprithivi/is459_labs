@@ -62,6 +62,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 import logging
+import time
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
@@ -98,6 +99,17 @@ app = FastAPI(title="Blockchain Data Collector")
 # - Proper shutdown handling with signals
 collection_task: Optional[asyncio.Task] = None
 is_collecting = False
+
+
+def as_utc(value: datetime) -> datetime:
+    """ClickHouse DateTime values arrive without a timezone; ours are always UTC."""
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+
+
+def safety_limits() -> tuple[int, float]:
+    """The limits from the environment: (minutes, gigabytes)."""
+    return (int(os.getenv('MAX_COLLECTION_TIME_MINUTES', 10)),
+            float(os.getenv('MAX_DATA_SIZE_GB', 5)))
 
 
 def validate_timestamp(timestamp: Optional[datetime], max_age_hours: int = 24) -> bool:
@@ -214,22 +226,24 @@ async def check_safety_limits(client) -> tuple[bool, str]:
         If within_limits is False, reason explains why
     """
     try:
-        # Get collection state from database
-        result = client.query("SELECT started_at, total_records, total_size_bytes FROM collection_state WHERE id = 1")
+        # Get collection state from database.
+        # EDUCATIONAL NOTE - FINAL: collection_state is a ReplacingMergeTree. Every update
+        # inserts a new row, and older versions only disappear when ClickHouse merges parts.
+        # FINAL gives us the newest version now, without waiting for a merge.
+        result = client.query("SELECT started_at, total_records, total_size_bytes FROM collection_state FINAL WHERE id = 1")
         if not result.result_rows:
             return True, ""
 
         started_at, total_records, total_size_bytes = result.result_rows[0]
 
         # Check time limit
-        max_time = int(os.getenv('MAX_COLLECTION_TIME_MINUTES', 10))
+        max_time, max_size_gb = safety_limits()
         if started_at:
-            elapsed = datetime.now(timezone.utc) - started_at
+            elapsed = datetime.now(timezone.utc) - as_utc(started_at)
             if elapsed > timedelta(minutes=max_time):
                 return False, f"Time limit exceeded ({max_time} minutes)"
 
         # Check data size limit
-        max_size_gb = float(os.getenv('MAX_DATA_SIZE_GB', 5))
         size_gb = total_size_bytes / (1024**3)
         if size_gb >= max_size_gb:
             return False, f"Data size limit exceeded ({max_size_gb} GB)"
@@ -294,6 +308,7 @@ async def collect_data():
 
     # Capture started_at timestamp to preserve in subsequent updates
     started_at = datetime.now(timezone.utc)
+    total_records, total_size = 0, 0
 
     try:
         while is_collecting:
@@ -340,7 +355,10 @@ async def collect_data():
             # return_exceptions=True prevents one collector's error from crashing others
             # Errors are returned as exception objects in the results list
             if tasks:
-                await asyncio.gather(*tasks, return_exceptions=True)
+                results = await asyncio.gather(*tasks, return_exceptions=True)
+                for result in results:
+                    if isinstance(result, Exception):
+                        logger.error(f"Collector failed: {result}")
 
             # EDUCATIONAL NOTE - UNION ALL for Multi-Table Counting:
             # We use UNION ALL to combine counts from all tables in a single query.
@@ -402,18 +420,13 @@ async def collect_data():
     except Exception as e:
         logger.error(f"Error in collection loop: {e}")
     finally:
-        # Always update state to stopped when exiting, regardless of how we exit
-        # Preserve started_at if available
-        if 'started_at' in locals():
-            client.command(f"""
-                INSERT INTO collection_state (id, is_running, started_at, stopped_at, updated_at)
-                VALUES (1, false, '{started_at.strftime('%Y-%m-%d %H:%M:%S')}', now(), now())
-            """)
-        else:
-            client.command("""
-                INSERT INTO collection_state (id, is_running, stopped_at, updated_at)
-                VALUES (1, false, now(), now())
-            """)
+        # Always update state to stopped when exiting, regardless of how we exit.
+        # Keep the totals: a new row replaces the whole old one, so a column left out goes back to 0.
+        is_collecting = False
+        client.command(f"""
+            INSERT INTO collection_state (id, is_running, started_at, stopped_at, total_records, total_size_bytes, updated_at)
+            VALUES (1, false, '{started_at.strftime('%Y-%m-%d %H:%M:%S')}', now(), {total_records}, {total_size}, now())
+        """)
         logger.info("Data collection stopped")
 
 
@@ -452,6 +465,12 @@ async def start_collection():
 
     if is_collecting:
         raise HTTPException(status_code=400, detail="Collection already running")
+
+    try:
+        get_clickhouse_client()
+    except Exception as e:
+        logger.error(f"Cannot start, ClickHouse is not reachable: {e}")
+        raise HTTPException(status_code=503, detail="ClickHouse is not ready yet. Wait a few seconds and try again.")
 
     is_collecting = True
     collection_task = asyncio.create_task(collect_data())
@@ -494,15 +513,15 @@ async def get_status():
     Returns information about whether collection is running, when it started/stopped,
     totals for records and data size, and the average ingestion rate in records per second.
     """
-    client = get_clickhouse_client()
+    max_minutes, max_gb = safety_limits()
+    limits = {"max_collection_time_minutes": max_minutes, "max_data_size_gb": max_gb}
 
     try:
+        client = get_clickhouse_client()
         result = client.query("""
-            SELECT is_running, started_at, stopped_at, total_records, total_size_bytes
-            FROM collection_state
+            SELECT started_at, stopped_at, total_records, total_size_bytes
+            FROM collection_state FINAL
             WHERE id = 1
-            ORDER BY updated_at DESC
-            LIMIT 1
         """)
 
         if not result.result_rows:
@@ -512,15 +531,15 @@ async def get_status():
                 "stopped_at": None,
                 "total_records": 0,
                 "total_size_bytes": 0,
-                "records_per_second": 0.0
+                "records_per_second": 0.0,
+                **limits
             }
 
         row = result.result_rows[0]
-        is_running = bool(row[0])
-        started_at = row[1]
-        stopped_at = row[2]
-        total_records = row[3]
-        total_size_bytes = row[4]
+        # This process does the collecting, so its own flag is the truth. After a restart the
+        # table can still say "running" although nothing is.
+        is_running = is_collecting
+        started_at, stopped_at, total_records, total_size_bytes = row
 
         # Calculate records per second
         records_per_second = 0.0
@@ -561,17 +580,19 @@ async def get_status():
             "stopped_at": str(stopped_at).replace(' ', 'T') + 'Z' if stopped_at else None,
             "total_records": total_records,
             "total_size_bytes": total_size_bytes,
-            "records_per_second": records_per_second
+            "records_per_second": records_per_second,
+            **limits
         }
     except Exception as e:
         logger.error(f"Error getting status: {e}", exc_info=True)
         return {
-            "is_running": False,
+            "is_running": is_collecting,
             "started_at": None,
             "stopped_at": None,
             "total_records": 0,
             "total_size_bytes": 0,
-            "records_per_second": 0.0
+            "records_per_second": 0.0,
+            **limits
         }
 
 
@@ -599,7 +620,9 @@ async def health_check():
         client = get_clickhouse_client()
 
         # Test database connectivity
+        t0 = time.perf_counter()
         client.query("SELECT 1")
+        latency_ms = round((time.perf_counter() - t0) * 1000, 1)
 
         # Get collection metrics for last 5 minutes
         metrics_query = """
@@ -622,14 +645,14 @@ async def health_check():
             source, last_collect, total_records, total_errors, avg_duration = row
 
             # Calculate time since last collection
-            time_since_collect = (datetime.now(timezone.utc) - last_collect).total_seconds() if last_collect else None
+            time_since_collect = (datetime.now(timezone.utc) - as_utc(last_collect)).total_seconds() if last_collect else None
 
             # Determine health: healthy if collected in last 60 seconds and no errors
             is_healthy = time_since_collect is not None and time_since_collect < 60 and total_errors == 0
 
             collectors[source] = {
                 'healthy': is_healthy,
-                'last_collect': last_collect.isoformat() if last_collect else None,
+                'last_collect': as_utc(last_collect).isoformat() if last_collect else None,
                 'seconds_since_collect': round(time_since_collect, 1) if time_since_collect else None,
                 'records_collected_5min': int(total_records),
                 'errors_5min': int(total_errors),
@@ -656,7 +679,7 @@ async def health_check():
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "database": {
                 "clickhouse": "connected",
-                "query_latency_ms": "< 10"
+                "query_latency_ms": latency_ms
             },
             "collection": {
                 "active": is_collecting,

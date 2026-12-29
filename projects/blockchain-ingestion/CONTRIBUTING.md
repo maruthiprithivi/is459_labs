@@ -50,11 +50,11 @@ docker compose up -d
 # Check logs
 docker compose logs -f
 
-# Run collector tests (if added)
-docker exec -it blockchain-collector pytest
+# Run the collector tests (they use a fake Bitcoin and Solana API and don't touch your data)
+docker compose exec collector python -m unittest discover -s tests -v
 
 # Verify dashboard builds
-cd dashboard && npm run build
+npm --prefix dashboard run build
 ```
 
 ### 5. Submit Pull Request

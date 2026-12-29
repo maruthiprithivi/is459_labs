@@ -7,6 +7,8 @@ from pathlib import Path
 
 import duckdb
 
+from labs.needs import need
+
 D = Path("data/lesson01")
 EV = f"'{D / 'events.parquet'}'"
 PR = f"'{D / 'products.csv'}'"
@@ -31,6 +33,7 @@ def one(sql):
 
 
 def main():
+    need(D / "events.parquet", 1, 1)
     total = one(f"SELECT count(*) FROM {EV}")
     print(f"Checked {total:,} events\n")
     bad_total = 0

@@ -1,0 +1,13 @@
+# Findings that tools/scan_images.py accepts. Every entry needs a reason. Check them again each term.
+ignore:
+  # Copies of Jackson, Guava, Jetty and JLine that are built into Spark's own jar files. Only a new Spark
+  # release can update them, and pyspark 4.3.0 is the newest. In the labs, Spark reads the student's own
+  # files, starts none of Hadoop's web servers or shells, and opens one port: its UI, on 127.0.0.1.
+  - reason: "Built into Hadoop's client library"
+    package: { location: "/usr/local/lib/python3.12/site-packages/pyspark/jars/hadoop-client-runtime-*.jar" }
+  - reason: "Built into Parquet's own JSON reader"
+    package: { location: "/usr/local/lib/python3.12/site-packages/pyspark/jars/parquet-jackson-*.jar" }
+  - reason: "Built into Spark: Jetty's login module, which no lab uses"
+    package: { location: "/usr/local/lib/python3.12/site-packages/pyspark/jars/spark-core_*.jar" }
+  - reason: "Built into Spark's network library"
+    package: { location: "/usr/local/lib/python3.12/site-packages/pyspark/jars/spark-network-common_*.jar" }

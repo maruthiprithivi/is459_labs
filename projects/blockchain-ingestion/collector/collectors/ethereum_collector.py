@@ -38,6 +38,8 @@
 # from datetime import datetime
 # import aiohttp
 #
+# from .clickhouse_utils import insert_row
+#
 # logger = logging.getLogger(__name__)
 #
 #
@@ -260,11 +262,11 @@
 #             # 3. Throughput analysis (records per second)
 #             # This is a common pattern in data engineering pipelines.
 #             duration_ms = int((datetime.now() - start_time).total_seconds() * 1000)
-#             client.insert('collection_metrics', [{
+#             insert_row(client, 'collection_metrics', {
 #                 'metric_time': start_time,
 #                 'source': 'ethereum',
 #                 'records_collected': records_collected,
 #                 'collection_duration_ms': duration_ms,
 #                 'error_count': 1 if error_msg else 0,
 #                 'error_message': error_msg
-#             }])
+#             })

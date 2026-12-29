@@ -1,23 +1,11 @@
 #!/usr/bin/env bash
-set -e
-echo "==> Velocity Showdown — Cleanup"
-echo "This will stop all containers and DELETE all stored data."
+# Remove Velocity Showdown's containers, collected data and built images.
+# It touches only this project. Your other Docker containers, volumes and images stay.
+set -euo pipefail
+cd -- "$(dirname -- "$0")"
+echo "==> Velocity Showdown: cleanup"
+echo "This stops the lab and DELETES all collected events."
 read -rp "Continue? [y/N] " confirm
-[[ "$confirm" =~ ^[Yy]$ ]] || { echo "Aborted."; exit 0; }
-
-# Stop containers, remove volumes (ClickHouse data) and networks
-docker compose down --volumes --remove-orphans
-
-# Remove locally-built images
-docker compose down --rmi local 2>/dev/null || true
-
-# Optional: remove pulled base images
-read -rp "Also remove downloaded images (Kafka, ClickHouse, Kafka-UI)? [y/N] " pull_confirm
-if [[ "$pull_confirm" =~ ^[Yy]$ ]]; then
-    docker rmi apache/kafka:4.1.0 clickhouse/clickhouse-server:26.2 \
-                provectuslabs/kafka-ui:latest 2>/dev/null || true
-fi
-
-docker image prune -f
-echo ""
+[[ "$confirm" =~ ^[Yy]$ ]] || { echo "Cancelled."; exit 0; }
+docker compose down --volumes --remove-orphans --rmi local
 echo "==> Done. Run ./quickstart.sh to start fresh."

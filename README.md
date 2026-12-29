@@ -6,6 +6,7 @@ All the hands-on code for IS459 at SMU in one place. Every lab runs on your own 
 | --- | --- |
 | Set up your laptop (do this before Week 1) | [docs/SETUP.md](docs/SETUP.md) |
 | Run this week's lab | [The weekly labs](#the-weekly-labs) below |
+| See how the weeks build on each other, or catch up | [docs/LEARNING-PATH.md](docs/LEARNING-PATH.md) |
 | Fix an error | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
 | See how each lab fits together | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Try the bigger standalone labs | [projects/](projects/README.md) |
@@ -31,7 +32,7 @@ cd is459_labs
 powershell -NoProfile -ExecutionPolicy Bypass -File .\lab.ps1 setup
 ```
 
-`setup` checks Docker, downloads the lab image (about 1.5 GB, once), starts it and waits until it's ready. Then open **http://localhost:8888** (JupyterLab) and **http://localhost:8000** (the simulators).
+`setup` checks Docker, downloads the lab image (about 800 MB, once), starts it and waits until it's ready. Then open **http://localhost:8888** (JupyterLab) and **http://localhost:8000** (the simulators).
 
 No Git? Use **Code › Download ZIP** on GitHub, unzip it, and open the `is459_labs` folder in Terminal or PowerShell.
 
@@ -56,14 +57,17 @@ Run a step with the launcher. The same command works on both systems; only the s
 | Start the lab | `./lab.sh start` | `.\lab.ps1 start` |
 | Week 3 (adds MongoDB) | `./lab.sh start 3` | `.\lab.ps1 start 3` |
 | Run week 7, step 1 | `./lab.sh step 7 1` | `.\lab.ps1 step 7 1` |
-| Check every lab works | `./lab.sh check` | `.\lab.ps1 check` |
+| Run a whole week in order (to catch up) | `./lab.sh week 7` | `.\lab.ps1 week 7` |
+| Check every lab works (your `data/` is not touched) | `./lab.sh check` | `.\lab.ps1 check` |
 | Something's wrong | `./lab.sh doctor` | `.\lab.ps1 doctor` |
 | Stop (your `data/` stays) | `./lab.sh stop` | `.\lab.ps1 stop` |
 | Get next week's lab | `./lab.sh update` | `.\lab.ps1 update` |
 
 Prefer plain Docker? `docker compose exec lab python labs/lesson07/step1_produce.py` does the same as `./lab.sh step 7 1`, in either shell. Or open JupyterLab, choose **File › New › Terminal**, and run `python labs/lesson07/step1_produce.py`.
 
-Your outputs go to `data/` on your laptop, so they survive restarts.
+After each step, the launcher prints the next command. If a step needs an earlier one, it tells you which.
+
+Your outputs go to `data/` on your laptop, so they survive restarts, and later weeks use them: Weeks 5 and 6 read Week 1's sale, and Week 4 finds the orders you landed in Week 3.
 
 ## Standalone projects
 
@@ -86,9 +90,10 @@ is459_labs/
 ├── image/               the one lab image for the term (Dockerfile, pinned requirements)
 ├── sim/                 FastAPI simulator: ShopLah stream and orders, RivalMart, Coinbase replay, mini Kafka
 ├── labs/lessonNN/       one folder per week: README with steps and questions, step scripts, notebook
-├── labs/selftest.py     runs every weekly step with small data (CI runs it too)
+├── labs/selftest.py     runs every weekly step with small data, in a temporary folder (CI runs it too)
+├── tools/               generates the lab docs, checks links, tests the launchers
 ├── data/                your outputs (git ignores it)
-├── docs/                setup, troubleshooting, architecture, container and teaching guides
+├── docs/                setup, learning path, troubleshooting, architecture, container and teaching guides
 └── projects/            standalone labs, each runnable on its own
 ```
 

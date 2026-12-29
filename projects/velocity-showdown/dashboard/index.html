@@ -26,7 +26,7 @@ button{padding:8px 18px;border-radius:6px;border:none;font-family:'DM Sans',sans
 #btn-stop:disabled{opacity:.35;cursor:not-allowed}
 .kafka-btn{background:rgba(232,168,124,.12);color:var(--amber);border:1px solid rgba(232,168,124,.35);text-decoration:none;padding:8px 14px;border-radius:6px;font-size:0.78em;font-weight:600;display:flex;align-items:center;gap:6px}
 .kafka-btn:hover{background:rgba(232,168,124,.22)}
-main{padding:20px 28px}
+main{padding:20px 28px;overflow-x:clip}
 .meters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px}
 .meter{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden}
 .meter::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
@@ -79,8 +79,8 @@ main{padding:20px 28px}
 .feed-item{font-size:0.57em;font-family:var(--mono);color:var(--mu);padding:4px 0;border-bottom:1px solid rgba(42,63,85,.4);line-height:1.5;word-break:break-word;transition:color .3s}
 .feed-item.slide-in{animation:slideIn 0.28s ease-out forwards}
 .feed-item.fresh{color:var(--txt)}
-.feed-item .feed-ts{color:var(--bdr);font-size:0.85em;margin-right:4px}
-.feed-empty{font-size:0.58em;color:var(--bdr);font-family:var(--mono);padding:7px 0}
+.feed-item .feed-ts{color:var(--mu);font-size:0.85em;margin-right:4px}
+.feed-empty{font-size:0.58em;color:var(--mu);font-family:var(--mono);padding:7px 0}
 
 /* ── Storage warning badge ──────────────────────────────────── */
 #storage-warn{display:none;background:rgba(218,74,74,.15);color:#DA4A4A;border:1px solid rgba(218,74,74,.4);border-radius:6px;padding:5px 12px;font-size:0.7em;font-family:var(--mono);font-weight:600}
@@ -134,7 +134,7 @@ main{padding:20px 28px}
 .ch-arrow{font-family:var(--mono);font-size:0.56em;color:var(--mu);display:flex;align-items:center;gap:8px;padding:8px 0 0}
 .ch-arrow span{color:var(--sage)}
 
-footer{text-align:center;padding:14px;font-size:0.58em;color:var(--bdr);font-family:var(--mono);letter-spacing:.06em}
+footer{text-align:center;padding:14px;font-size:0.58em;color:var(--mu);font-family:var(--mono);letter-spacing:.06em}
 /* ── Kafka Anatomy section ──────────────────────────────────── */
 .anatomy{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:16px 18px;margin-bottom:18px}
 .anatomy-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -389,7 +389,7 @@ footer{text-align:center;padding:14px;font-size:0.58em;color:var(--bdr);font-fam
     <div class="kafka-card">
       <h3>Open Kafka UI to see the anatomy →</h3>
       <div class="kafka-links">
-        <a href="http://localhost:8080/ui/clusters/velocity-showdown/topics" target="_blank" class="klink">
+        <a href="http://localhost:8080/ui/clusters/velocity-showdown/all-topics" target="_blank" class="klink">
           <div class="klink-left"><span class="klink-name">Topics</span><span class="klink-desc">velocity.solana · velocity.bluesky · velocity.wikipedia</span></div>
           <span class="klink-arrow">→</span>
         </a>
@@ -398,7 +398,7 @@ footer{text-align:center;padding:14px;font-size:0.58em;color:var(--bdr);font-fam
           <span class="klink-arrow">→</span>
         </a>
         <a href="http://localhost:8080/ui/clusters/velocity-showdown/consumer-groups/clickhouse-sink" target="_blank" class="klink">
-          <div class="klink-left"><span class="klink-name">Consumer Groups</span><span class="klink-desc">clickhouse-sink · see partition lag</span></div>
+          <div class="klink-left"><span class="klink-name">Consumers</span><span class="klink-desc">clickhouse-sink · see partition lag</span></div>
           <span class="klink-arrow">→</span>
         </a>
       </div>
@@ -485,7 +485,7 @@ footer{text-align:center;padding:14px;font-size:0.58em;color:var(--bdr);font-fam
           <div class="scenario-icon">⚡</div>
           <div class="scenario-content">
             <div class="scenario-title">Kafka as a Rate Buffer <span class="scenario-src cross-src">All sources</span></div>
-            <div class="scenario-body">Bluesky produces 20 events/sec but ClickHouse batch-inserts every 2 seconds. Without Kafka, the consumer must match producer speed exactly. Use the controls above to stop Bluesky, then restart it — watch lag spike in the Kafka Anatomy panel then drain as the consumer catches up.</div>
+            <div class="scenario-body">Bluesky produces tens of events/sec but ClickHouse batch-inserts every 2 seconds. Without Kafka, the consumer must match producer speed exactly. Use the controls above to stop Bluesky, then restart it — watch lag spike in the Kafka Anatomy panel then drain as the consumer catches up.</div>
             <button class="scenario-q-btn" onclick="runQuery(&quot;SELECT source, count() AS total, round(count()/dateDiff('second',min(collected_at),max(collected_at)),2) AS avg_eps, formatDateTime(max(collected_at),'%H:%M:%S') AS last_seen FROM velocity_lab.events GROUP BY source ORDER BY avg_eps DESC&quot;)">Run: Throughput by source →</button>
           </div>
         </div>
@@ -534,22 +534,40 @@ async function checkKafkaReady() {
     updateAnatomy(meta);
     if (!kafkaReady && meta.broker && meta.broker.status === 'ready') {
       kafkaReady = true;
-      enableStartButton();
+      if (!document.getElementById('dot').classList.contains('live')) enableStartButton();
       clearInterval(readyPoller);
     }
   } catch(e) {}
 }
 
+function showLive() {
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('btn-stop').disabled = false;
+  document.getElementById('dot').classList.add('live');
+  document.getElementById('status-lbl').textContent = 'Live';
+  clearInterval(polling); clearInterval(chPolling);
+  polling   = setInterval(fetchStatus, 1000);
+  chPolling = setInterval(fetchChStats, 2000);
+  fetchChStats();
+}
+function showStopped() {
+  clearInterval(polling); clearInterval(chPolling);
+  document.getElementById('dot').classList.remove('live');
+  document.getElementById('status-lbl').textContent = 'Stopped';
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('btn-stop').disabled = true;
+  setTimeout(fetchChStats, 3000);          // the consumer's last micro-batch
+}
 async function startCollection() {
   document.getElementById('btn-start').disabled = true;
   try {
-    await fetch(`${API}/start`, {method:'POST'});
-    document.getElementById('btn-stop').disabled = false;
-    document.getElementById('dot').classList.add('live');
-    document.getElementById('status-lbl').textContent = 'Live';
-    polling   = setInterval(fetchStatus, 1000);
-    chPolling = setInterval(fetchChStats, 2000);
-    fetchChStats();
+    const r = await fetch(`${API}/start`, {method:'POST'});
+    if (!r.ok) {
+      document.getElementById('btn-start').disabled = false;
+      alert((await r.json()).detail || 'Could not start. Try again in a few seconds.');
+      return;
+    }
+    showLive();
   } catch(e) {
     document.getElementById('btn-start').disabled = false;
     alert('Cannot reach collector at localhost:8000. Is docker compose running?');
@@ -557,12 +575,7 @@ async function startCollection() {
 }
 async function stopCollection() {
   await fetch(`${API}/stop`, {method:'POST'});
-  clearInterval(polling);
-  clearInterval(chPolling);
-  document.getElementById('dot').classList.remove('live');
-  document.getElementById('status-lbl').textContent = 'Stopped';
-  document.getElementById('btn-start').disabled = false;
-  document.getElementById('btn-stop').disabled = true;
+  showStopped();
 }
 async function fetchStatus() {
   try {
@@ -570,7 +583,11 @@ async function fetchStatus() {
       fetch(`${API}/status`),
       fetch(`${API}/kafka-meta`),
     ]);
-    update(await sr.json());
+    const status = await sr.json();
+    const live = document.getElementById('dot').classList.contains('live');
+    if (status.is_running && !live) showLive();        // page reloaded during a run
+    if (!status.is_running && live) showStopped();     // stopped by the storage limit or from another tab
+    update(status);
     updateAnatomy(await mr.json());
   } catch(e) {}
 }
@@ -648,8 +665,9 @@ function fmtOffset(n) {
   return n >= 1e6 ? (n/1e6).toFixed(2)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
 }
 function lagClass(n) {
-  if (n <= 5)  return 'lag-ok';
-  if (n <= 20) return 'lag-warn';
+  // The consumer inserts in 2-second batches, so a lag of about 2 seconds of events is normal
+  if (n <= 250)  return 'lag-ok';
+  if (n <= 1000) return 'lag-warn';
   return 'lag-hot';
 }
 function updateAnatomy(meta) {
@@ -757,7 +775,8 @@ async function toggleSource(source) {
   const running = _srcRunning[source];
   try {
     const endpoint = running ? `/stop/${source}` : `/start/${source}`;
-    await fetch(`${API}${endpoint}`, { method: 'POST' });
+    const r = await (await fetch(`${API}${endpoint}`, { method: 'POST' })).json();
+    if (r.error || r.detail) { alert(r.error || r.detail); return; }
     _srcRunning[source] = !running;
     updateSourceBtn(source);
   } catch(e) {}
@@ -784,7 +803,8 @@ async function runQuery(sql) {
   if (!resultEl) return;
   resultEl.innerHTML = '<div style="font-family:var(--mono);font-size:0.62em;color:var(--mu);padding:8px 0">Running query…</div>';
   try {
-    const url = `http://localhost:8123/?query=${encodeURIComponent(sql)}&default_format=JSON&user=default&password=velocity_pass`;
+    // add_http_cors_header lets this page (port 3001) read an answer from ClickHouse (port 8123)
+    const url = `http://localhost:8123/?query=${encodeURIComponent(sql)}&default_format=JSON&user=default&password=velocity_pass&add_http_cors_header=1`;
     const r = await fetch(url);
     if (!r.ok) { resultEl.innerHTML = `<div class="q-error">ClickHouse error: ${r.status}</div>`; return; }
     const d = await r.json();
@@ -806,7 +826,7 @@ function renderTable(el, rows, meta) {
 function syncSourceButtons(data) {
   if (!data || !data.sources) return;
   for (const [src, info] of Object.entries(data.sources)) {
-    _srcRunning[src] = info.running !== undefined ? info.running : _srcRunning[src];
+    if (data.is_running) _srcRunning[src] = info.running;
     updateSourceBtn(src);
   }
   // Also check paused_reason for storage warning fallback

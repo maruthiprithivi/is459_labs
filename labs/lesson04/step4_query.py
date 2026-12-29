@@ -17,6 +17,8 @@ from pathlib import Path
 import duckdb
 import pyarrow.parquet as pq
 
+from labs.needs import need
+
 RAW = Path("data/lake/loading/source=shop_orders")
 CUR = Path("data/lake/curated")
 OUT = Path("data/lesson04")
@@ -37,14 +39,15 @@ def parquet_bytes(files, cols):
 
 
 def main():
+    need(CUR / "dim_customer.parquet", 4, 3)
     OUT.mkdir(parents=True, exist_ok=True)
     dims = [CUR / "dim_customer.parquet"]
     a = sum(p.stat().st_size for p in RAW.rglob("orders.csv")) + RAW.parent.joinpath("source=app_customers/customers.jsonl").stat().st_size
     fact_all = sorted((CUR / "fact_sales").rglob("*.parquet"))
     fact_13 = sorted((CUR / "fact_sales" / "dt=2026-12-13").rglob("*.parquet"))
-    need = {"customer_key", "revenue"}
-    b = parquet_bytes(fact_all, need) + parquet_bytes(dims, {"customer_key", "region"})
-    c = parquet_bytes(fact_13, need) + parquet_bytes(dims, {"customer_key", "region"})
+    fact_columns = {"customer_key", "revenue"}
+    b = parquet_bytes(fact_all, fact_columns) + parquet_bytes(dims, {"customer_key", "region"})
+    c = parquet_bytes(fact_13, fact_columns) + parquet_bytes(dims, {"customer_key", "region"})
 
     rows = duckdb.sql(f"""
         SELECT d.region, round(sum(f.revenue)) AS revenue

@@ -5,9 +5,9 @@ Connects to three live, free public data streams and produces
 events to Kafka topics so students can see the anatomy live.
 
 Topics produced:
-  velocity.solana    → ~2.5 events/sec   [HIGH velocity]
-  velocity.bluesky   → ~20-30 events/sec [VERY HIGH velocity]
-  velocity.wikipedia → ~0.3 events/sec   [LOW velocity]
+  velocity.solana    → a few events/sec  [HIGH velocity]
+  velocity.bluesky   → tens of events/sec [VERY HIGH velocity]
+  velocity.wikipedia → 1 or 2 events/sec [LOW velocity]
 
 No API keys required. All sources are publicly accessible.
 Streaming protocols used:
@@ -25,7 +25,7 @@ import aiohttp
 from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
 from aiokafka.admin import AIOKafkaAdminClient
 from aiokafka.structs import TopicPartition
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 # ── Config ─────────────────────────────────────────────────────
@@ -34,15 +34,15 @@ SOLANA_ENABLED    = os.getenv("SOLANA_ENABLED",    "true").lower() == "true"
 BLUESKY_ENABLED   = os.getenv("BLUESKY_ENABLED",   "true").lower() == "true"
 WIKIPEDIA_ENABLED = os.getenv("WIKIPEDIA_ENABLED", "true").lower() == "true"
 
-SOLANA_RPC         = "https://api.mainnet-beta.solana.com"
-BLUESKY_JETSTREAM  = "wss://jetstream2.us-east.bsky.network/subscribe?wantedCollections=app.bsky.feed.post"
-WIKI_SSE           = "https://stream.wikimedia.org/v2/stream/recentchange"
+SOLANA_RPC         = os.getenv("SOLANA_RPC_URL", "https://api.mainnet-beta.solana.com")
+BLUESKY_JETSTREAM  = os.getenv("BLUESKY_URL", "wss://jetstream2.us-east.bsky.network/subscribe?wantedCollections=app.bsky.feed.post")
+WIKI_SSE           = os.getenv("WIKIPEDIA_URL", "https://stream.wikimedia.org/v2/stream/recentchange")
 
 # ClickHouse HTTP interface for stats queries
 CH_HOST = os.getenv("CLICKHOUSE_HOST",    "clickhouse")
 CH_PASS = os.getenv("CLICKHOUSE_PASSWORD","velocity_pass")
 CH_HTTP = f"http://{CH_HOST}:8123/"
-STORAGE_LIMIT_BYTES = int(os.getenv("STORAGE_LIMIT_GB", "5")) * 1024 ** 3
+STORAGE_LIMIT_BYTES = int(float(os.getenv("STORAGE_LIMIT_GB", "5")) * 1024 ** 3)
 
 TOPICS = {
     "solana":    "velocity.solana",
@@ -52,15 +52,19 @@ TOPICS = {
 
 UA = "VelocityShowdown/1.0 (IS459 Big Data Architecture; Educational)"
 
+# Enough timestamps for 500 events/sec over the 10-second window eps() looks at.
+# Too few would cap the meter: 200 could never show more than 20 events/sec.
+EPS_BUFFER = 5000
+
 # ── State ───────────────────────────────────────────────────────
 state = {
     "is_running": False,
     "paused_reason": None,
     "start_time": None,
     "sources": {
-        "solana":    {"total": 0, "ts": deque(maxlen=200), "recent": deque(maxlen=15), "running": False},
-        "bluesky":   {"total": 0, "ts": deque(maxlen=200), "recent": deque(maxlen=15), "running": False},
-        "wikipedia": {"total": 0, "ts": deque(maxlen=200), "recent": deque(maxlen=15), "running": False},
+        "solana":    {"total": 0, "ts": deque(maxlen=EPS_BUFFER), "recent": deque(maxlen=15), "running": False},
+        "bluesky":   {"total": 0, "ts": deque(maxlen=EPS_BUFFER), "recent": deque(maxlen=15), "running": False},
+        "wikipedia": {"total": 0, "ts": deque(maxlen=EPS_BUFFER), "recent": deque(maxlen=15), "running": False},
     }
 }
 _producer: AIOKafkaProducer | None = None
@@ -105,11 +109,9 @@ async def storage_watchdog():
         try:
             used = await get_storage_bytes()
             if used >= STORAGE_LIMIT_BYTES:
-                state["is_running"] = False
+                stop_all()
                 state["paused_reason"] = "storage_limit"
-                for s in state["sources"].values():
-                    s["running"] = False
-                print(f"[watchdog] 5 GB limit reached — auto-paused.")
+                print(f"[watchdog] {STORAGE_LIMIT_BYTES / 1024 ** 3:g} GB limit reached — auto-paused.")
         except Exception:
             pass
 
@@ -120,6 +122,7 @@ async def lifespan(app: FastAPI):
     _wdog = asyncio.create_task(storage_watchdog())
     yield
     _wdog.cancel()
+    stop_all()
     global _producer, _meta_consumer
     async with _meta_consumer_lock:
         if _meta_consumer is not None:
@@ -138,12 +141,17 @@ async def get_producer():
     global _producer
     async with _producer_lock:
         if _producer is None:
-            _producer = AIOKafkaProducer(
+            p = AIOKafkaProducer(
                 bootstrap_servers=KAFKA_BOOTSTRAP,
                 value_serializer=lambda v: json.dumps(v).encode(),
                 key_serializer=lambda k: k.encode() if k else None,
             )
-            await _producer.start()
+            try:
+                await p.start()
+            except Exception:
+                await p.stop()
+                raise
+            _producer = p          # keep it only once it is connected
     return _producer
 
 
@@ -163,7 +171,7 @@ def record(src: str, summary: str):
 # ── [VELOCITY HIGH] Solana ─────────────────────────────────────
 async def collect_solana(session: aiohttp.ClientSession, producer: AIOKafkaProducer):
     """
-    [VELOCITY] Solana produces ~2.5 slots/sec.
+    [VELOCITY] Solana produces a few slots/sec.
     We poll getSlot every 400ms and produce each new slot as a Kafka event.
     Kafka topic: velocity.solana
     """
@@ -204,7 +212,7 @@ async def collect_solana(session: aiohttp.ClientSession, producer: AIOKafkaProdu
 # ── [VELOCITY VERY HIGH] Bluesky Jetstream WebSocket ──────────
 async def collect_bluesky(session: aiohttp.ClientSession, producer: AIOKafkaProducer):
     """
-    [VELOCITY] Bluesky public post firehose: ~20-30 posts/sec.
+    [VELOCITY] Bluesky public post firehose: tens of posts/sec.
     Uses Jetstream WebSocket — no API key required, purpose-built for public consumption.
     Protocol: WebSocket (a third streaming pattern alongside SSE and RPC polling).
     Kafka topic: velocity.bluesky
@@ -263,7 +271,7 @@ async def collect_bluesky(session: aiohttp.ClientSession, producer: AIOKafkaProd
 # ── [VELOCITY LOW] Wikipedia SSE ───────────────────────────────
 async def collect_wikipedia(session: aiohttp.ClientSession, producer: AIOKafkaProducer):
     """
-    [VELOCITY] Wikipedia English edits: ~0.3/sec.
+    [VELOCITY] Wikipedia English edits: 1 or 2 a second.
     Uses Wikimedia EventStreams SSE — no API key required.
     User-Agent is required by Wikimedia bot policy (403 without it).
     Kafka topic: velocity.wikipedia
@@ -316,39 +324,58 @@ async def collect_wikipedia(session: aiohttp.ClientSession, producer: AIOKafkaPr
 
 
 # ── Background runner ───────────────────────────────────────────
-async def run_collectors():
-    producer = await get_producer()
-    state["start_time"] = datetime.now(timezone.utc).isoformat()
-    timeout = aiohttp.ClientTimeout(total=None, connect=10)
+ENABLED = {"solana": SOLANA_ENABLED, "bluesky": BLUESKY_ENABLED, "wikipedia": WIKIPEDIA_ENABLED}
+COLLECTORS = {"solana": collect_solana, "bluesky": collect_bluesky, "wikipedia": collect_wikipedia}
+_tasks: dict[str, asyncio.Task] = {}      # one running task per source, never two
 
+
+async def run_source(name: str, producer: AIOKafkaProducer):
+    timeout = aiohttp.ClientTimeout(total=None, connect=10)
     async with aiohttp.ClientSession(timeout=timeout) as session:
-        tasks = []
-        if SOLANA_ENABLED:
-            state["sources"]["solana"]["running"] = True
-            tasks.append(collect_solana(session, producer))
-        if BLUESKY_ENABLED:
-            state["sources"]["bluesky"]["running"] = True
-            tasks.append(collect_bluesky(session, producer))
-        if WIKIPEDIA_ENABLED:
-            state["sources"]["wikipedia"]["running"] = True
-            tasks.append(collect_wikipedia(session, producer))
-        await asyncio.gather(*tasks, return_exceptions=True)
+        await COLLECTORS[name](session, producer)
+
+
+def start_task(name: str, producer: AIOKafkaProducer):
+    stop_task(name)
+    state["sources"][name]["running"] = True
+    _tasks[name] = asyncio.create_task(run_source(name, producer))
+
+
+def stop_task(name: str):
+    state["sources"][name]["running"] = False
+    task = _tasks.pop(name, None)
+    if task:
+        task.cancel()
+
+
+def stop_all():
+    state["is_running"] = False
+    for name in state["sources"]:
+        stop_task(name)
+
+
+async def producer_or_503() -> AIOKafkaProducer:
+    try:
+        return await get_producer()
+    except Exception as e:
+        raise HTTPException(503, f"Kafka is not ready yet. Wait a few seconds and try again. ({e})")
 
 
 # ── REST API ────────────────────────────────────────────────────
 @app.post("/start")
 async def start():
     if state["is_running"]: return {"status": "already_running"}
-    state["is_running"] = True
-    asyncio.create_task(run_collectors())
+    producer = await producer_or_503()
+    state.update(is_running=True, paused_reason=None, start_time=datetime.now(timezone.utc).isoformat())
+    for name, enabled in ENABLED.items():
+        if enabled:
+            start_task(name, producer)
     return {"status": "started"}
 
 
 @app.post("/stop")
 async def stop():
-    state["is_running"] = False
-    for s in state["sources"].values():
-        s["running"] = False
+    stop_all()
     return {"status": "stopped"}
 
 
@@ -358,15 +385,9 @@ async def start_source(source: str):
         return {"error": f"unknown source: {source}"}
     if not state["is_running"]:
         return {"error": "collection is not running — use POST /start first"}
-    src = state["sources"][source]
-    if src["running"]:
+    if state["sources"][source]["running"]:
         return {"status": "already_running", "source": source}
-    src["running"] = True
-    producer = await get_producer()
-    timeout = aiohttp.ClientTimeout(total=None, connect=10)
-    session = aiohttp.ClientSession(timeout=timeout)
-    fn = {"solana": collect_solana, "bluesky": collect_bluesky, "wikipedia": collect_wikipedia}[source]
-    asyncio.create_task(fn(session, producer))
+    start_task(source, await producer_or_503())
     return {"status": "started", "source": source}
 
 
@@ -374,7 +395,7 @@ async def start_source(source: str):
 async def stop_source(source: str):
     if source not in state["sources"]:
         return {"error": f"unknown source: {source}"}
-    state["sources"][source]["running"] = False
+    stop_task(source)
     return {"status": "stopped", "source": source}
 
 
@@ -409,11 +430,8 @@ async def status():
                 "eps": eps(name),
                 "recent": list(s["recent"]),
                 "topic": TOPICS[name],
-                "enabled": (
-                    (name == "solana"    and SOLANA_ENABLED)    or
-                    (name == "bluesky"   and BLUESKY_ENABLED)   or
-                    (name == "wikipedia" and WIKIPEDIA_ENABLED)
-                )
+                "running": s["running"],
+                "enabled": ENABLED[name],
             }
             for name, s in state["sources"].items()
         }

@@ -14,14 +14,18 @@ This repository holds **code only**: lab scripts, the simulator, the Docker setu
 | `README.md` | Student entry point | Keep it short; link out |
 | `lab.sh`, `lab.ps1` | Launchers for the weekly labs (macOS/Linux, Windows) | Same subcommands in both. `lab.sh` must run on macOS's bash 3.2; `lab.ps1` on Windows PowerShell 5.1 |
 | `docker-compose.yml` | Weekly lab services: `lab`, `sim`; `mongo` (profile `week03`), `kafka` (profile `week07`) | Compose project name `is459`; containers `is459-*` |
-| `image/` | The one lab image (Python 3.12, JupyterLab, pandas, DuckDB, Polars, PySpark + Java 17, kafka-python…) | Library change = new image tag (see docs/CONTAINER.md) |
+| `image/` | The one lab image (Python 3.12, JupyterLab, pandas, DuckDB, Polars, PySpark + Java 21, kafka-python…) | Library change = new image tag (see docs/CONTAINER.md) |
 | `sim/` | FastAPI simulator on :8000: ShopLah stream/orders, RivalMart site/API, Coinbase replay (`/cb`), mini Kafka (`/kafka`) | Mounted read-only into the containers |
 | `labs/lessonNN/` | Week N lab: `README.md` (steps, 5 questions), `stepN_*.py`, notebook | Steps write only to `data/lessonNN/` |
 | `labs/selftest.py` | Runs every weekly step with small data | The definitive "does it work" check |
 | `data/` | Student outputs, on the laptop | Git-ignored. Never delete it without asking |
-| `docs/` | SETUP, TROUBLESHOOTING, ARCHITECTURE, CONTAINER, TEACHING-GUIDE | |
-| `tools/lab_docs.py` | Regenerates the diagram + command table in each lab README and `docs/ARCHITECTURE.md` | Edit diagrams there, not in the READMEs |
+| `labs/needs.py` | `need(path, week, step)`: the "run that step first" message | Use it in every step that reads another step's file |
+| `docs/` | SETUP, LEARNING-PATH (generated), TROUBLESHOOTING, ARCHITECTURE, CONTAINER, TEACHING-GUIDE | |
+| `tools/lab_docs.py` | Regenerates the connections, diagram and command table in each lab README, `docs/ARCHITECTURE.md` and `docs/LEARNING-PATH.md` | Edit them there, not in the READMEs |
+| `tools/test_launchers.py` | Tests `lab.sh` and `lab.ps1` with a fake `docker` | Run after changing either launcher |
 | `tools/check_links.py` | Checks every relative link in the Markdown files | Run before committing docs |
+| `tools/pin_packages.py` | Writes `constraints.txt` (exact versions of the indirect Python packages) next to each `requirements.txt` | Run after changing a `requirements.txt` |
+| `tools/scan_images.py` | Scans every Docker image for known vulnerabilities | Exceptions need a reason in `tools/grype.yaml` |
 | `projects/` | Three standalone Docker labs, independent of the weekly labs | See [projects/AGENTS.md](projects/AGENTS.md) |
 
 Week numbers and folders match: Week 7 is `labs/lesson07/`. The launcher takes the week number: `./lab.sh step 7 1` runs `labs/lesson07/step1_*.py` inside the `lab` container.
@@ -37,10 +41,11 @@ Work out three things first: their **operating system**, the **week**, and wheth
 | Week 3 (needs MongoDB) | `./lab.sh start 3` | `.\lab.ps1 start 3` |
 | Week 7 real broker (optional) | `docker compose --profile week07 up -d` | same |
 | Run a step | `./lab.sh step <week> <n> [options]` | `.\lab.ps1 step <week> <n> [options]` |
-| Verify everything | `./lab.sh check` | `.\lab.ps1 check` |
+| Catch up on a missed week | `./lab.sh week <week>` | `.\lab.ps1 week <week>` |
+| Verify everything (own test data) | `./lab.sh check` | `.\lab.ps1 check` |
 | Diagnose | `./lab.sh doctor` | `.\lab.ps1 doctor` |
 
-Order matters inside a week: later steps read files earlier steps wrote (for example Week 5 reads Week 1's `data/lesson01/events.parquet`, so Week 1 step 1 must have run). Each step's docstring says what it reads.
+Order matters inside a week: later steps read files earlier steps wrote (for example Week 5 reads Week 1's `data/lesson01/events.parquet`, so Week 1 step 1 must have run). Each step's docstring says what it reads, a step that is missing its input names the step to run first, and [docs/LEARNING-PATH.md](docs/LEARNING-PATH.md) shows the links between weeks.
 
 Standalone projects start from their own folder (`cd projects/<name>`), with their own scripts. They share ports with the weekly labs, so stop one before starting another.
 
@@ -71,21 +76,25 @@ Prefer fixes that don't touch files in the repo. If a student must edit `docker-
 - **Don't add slides, lecture decks or instructor material** here.
 - **Keep both platforms working.** A change to `lab.sh` needs the same change in `lab.ps1`. In docs, give the macOS and Windows command side by side. Paths inside the container always use forward slashes.
 - **Commands must be one line.** No `\` or backtick continuations in student-facing commands: they break when pasted into the other shell.
+- **Windows scripts (`.ps1`, `.bat`) are plain ASCII.** Windows PowerShell 5.1 misreads other characters, and a long dash can stop the script from running.
 - **Ports bind to `127.0.0.1`** in every compose file.
 - **Don't delete `data/` or Docker volumes** without telling the student exactly what will be lost and getting a yes.
-- **Pinned versions stay pinned** (images by tag or digest, Python packages by exact version).
+- **Pinned versions stay pinned** (images by tag or digest, Python packages by exact version, GitHub Actions by commit). Move a pin only for a security fix or a feature a lab needs, and run every check afterwards.
 
 ## Verifying a change
 
 ```bash
 python3 tools/check_links.py                                   # Markdown links resolve
+python3 tools/test_launchers.py                                # lab.sh and lab.ps1 (no Docker needed)
 python3 -m compileall -q labs sim tools                        # Python parses
+python3 tools/pin_packages.py --check                          # indirect Python packages are pinned (needs uv)
+python3 tools/scan_images.py                                   # no fixable serious vulnerability in our images (needs Docker)
 docker compose config -q                                       # weekly compose file is valid
 for d in projects/*/; do (cd "$d" && docker compose config -q); done
 ./lab.sh check                                                 # every weekly step runs (needs Docker)
 python3 tools/lab_docs.py && git diff --stat                   # regenerated docs are committed
 ```
 
-Without Docker, the weekly steps also run natively: install `image/requirements.txt` (plus Java 17 for Week 5), start the simulator with `uvicorn sim.app:app --port 8000`, and run `SIM_URL=http://127.0.0.1:8000 python labs/selftest.py`.
+Without Docker, the weekly steps also run natively: install `image/requirements.txt` (plus Java 21 for Week 5), start the simulator with `uvicorn sim.app:app --port 8000`, and run `SIM_URL=http://127.0.0.1:8000 python labs/selftest.py`.
 
-CI (`.github/workflows/ci.yml`) runs the first four checks on every push; `.github/workflows/image.yml` builds the image, runs the self-test inside it and publishes it to GHCR when `image/` or `sim/` change.
+CI runs on every pull request, on `main`, and every Monday. `.github/workflows/ci.yml` checks the files, tests the launchers on macOS and Windows, and builds, starts, verifies and scans the standalone projects. `.github/workflows/image.yml` builds the lab image on an Intel/AMD and an ARM machine, walks the student path in it (every step, Week 3 with MongoDB, a real Kafka broker) and scans it. Only `main` publishes to GHCR, and only when `image/` changed: each new image is an 800 MB download for every student.

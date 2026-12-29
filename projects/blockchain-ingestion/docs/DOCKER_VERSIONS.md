@@ -1,110 +1,45 @@
-# Docker Version Management
+# Docker image versions
 
-## Current Versions
+| Service | Image | Why this version |
+|---|---|---|
+| ClickHouse | `clickhouse/clickhouse-server:26.8-alpine` | Long-term support (LTS) release. The tag follows its security fixes |
+| Collector | `python:3.12-slim-trixie` | Same base as the weekly lab image, so there is less to download |
+| Dashboard | `node:24-alpine` | Long-term support (LTS) release |
 
-- **ClickHouse**: 25.10-alpine
-- **Python**: 3.11-slim
-- **Node**: 22-alpine
+Python packages are pinned in `collector/requirements.txt`, and the packages they need in `collector/constraints.txt`. Node packages are pinned in `dashboard/package-lock.json`.
 
-## Version Pinning Policy
+## Why we pin versions
 
-All production Docker images MUST be pinned to specific versions (not `latest`).
+1. **It keeps working.** With `latest`, a lab that worked on Monday can break on Tuesday because someone else released a new version.
+2. **Everyone sees the same thing.** The same build runs on every laptop.
+3. **Updates are a decision.** You change one version, test it, then commit it.
 
-### Why We Pin Versions
+Pinning has a cost: a pinned version also keeps its security holes. So the images are scanned every week, and a pin moves when a serious fix comes out.
 
-1. **Reproducibility**: Same build works on any machine at any time
-2. **Stability**: Prevents unexpected breaking changes from automatic updates
-3. **Security**: Controlled upgrade path with proper testing before deployment
+## How to update a version
 
-### When to Update Versions
-
-Update Docker image versions when:
-
-1. **Security vulnerabilities** are discovered in current versions
-2. **Required features** are only available in newer versions
-3. **Quarterly review cycle** identifies maintenance benefits
-4. **Compatibility issues** require a specific version upgrade
-
-### How to Update Versions
-
-Follow these steps when updating any Docker image version:
-
-1. **Update `docker-compose.yml`** with the new version tag
-2. **Test locally**:
+1. Change the tag in `docker-compose.yml` or in the `Dockerfile`. For a Python package, edit `collector/requirements.txt`, then run `python3 tools/pin_packages.py` from the repository root.
+2. Rebuild and check the whole pipeline (Windows: `start.ps1` and `verify.ps1`):
    ```bash
-   docker compose down -v
-   docker compose up --build
+   docker compose build --pull
+   ./scripts/start.sh
+   ./scripts/verify.sh
    ```
-3. **Verify all services start successfully** and health checks pass
-4. **Run integration tests** to ensure no regressions
-5. **Document the change** in this file's Version History table
-6. **Commit with descriptive message**:
-   ```
-   chore: Update [service] from X.Y.Z to A.B.C
+3. Scan the result from the repository root: `python3 tools/scan_images.py projects/blockchain-ingestion`
+4. Add a line to the history below.
 
-   Reason: [security fix|feature requirement|compatibility]
-   Breaking changes: [yes/no]
-   ```
+Your collected data in `data/clickhouse/` stays when ClickHouse moves to a newer version. Going back to an older version may not work: start again with `cleanup`, which deletes the data.
 
-## Version Verification
+## History
 
-The `scripts/start.sh` script includes automated version verification to catch mismatches early. If you see a version warning, check this file to confirm the expected version.
+| Date | Change | Reason |
+|---|---|---|
+| 2026-12-29 | ClickHouse 25.10 → 26.8 LTS, Python 3.11 → 3.12, Node 22 → 24, all Python packages | The old versions no longer got security fixes. Two unused packages (`web3`, `solana`) removed |
+| 2026-01-12 | ClickHouse 24.1.8 → 25.10 | API compatibility and a different JSON response format |
+| 2025 | ClickHouse `latest` → 24.1.8 | First pinned version |
 
-## Version History
+## If something breaks after an update
 
-| Date | Service | From | To | Reason | Commit |
-|------|---------|------|----|----|--------|
-| 2026-01-12 | ClickHouse | 24.1.8-alpine | 25.10-alpine | Fix API compatibility issues and JSON response format differences | [current] |
-| 2025-XX-XX | ClickHouse | latest | 24.1.8-alpine | Pin for reproducibility in production | 83c54da |
-
-## ClickHouse Version Notes
-
-### Version 25.10 (Current)
-
-- **Stability**: Stable release with better JSON response handling
-- **Compatibility**: Full compatibility with `@clickhouse/client` 1.16.0+
-- **JSON Format**: Consistent `JSONEachRow` format returns arrays as expected
-- **Known Issues**: None
-
-### Version 24.1.8 (Previous)
-
-- **Issues**:
-  - Inconsistent JSON response formats (sometimes returned objects instead of arrays)
-  - Incompatibility with newer client libraries
-  - API 500 errors due to type mismatches
-- **Deprecated**: Should not be used going forward
-
-## Troubleshooting
-
-### Build Fails After Version Update
-
-1. Clear all Docker caches:
-   ```bash
-   docker compose down -v
-   docker system prune -a
-   ```
-2. Rebuild from scratch:
-   ```bash
-   docker compose up --build
-   ```
-
-### Version Mismatch Warnings
-
-If `start.sh` reports a version mismatch:
-
-1. Check `docker-compose.yml` for the actual version
-2. Verify this document reflects the correct expected version
-3. Update either the config or documentation to match
-
-### Services Won't Start After Upgrade
-
-1. Check Docker logs: `docker compose logs [service]`
-2. Verify volume compatibility (may need to delete old volumes)
-3. Check for breaking changes in release notes
-4. Rollback if needed and investigate before retrying
-
-## References
-
-- [ClickHouse Release Notes](https://clickhouse.com/docs/en/whats-new/changelog)
-- [Node.js Release Schedule](https://nodejs.org/en/about/previous-releases)
-- [Python Release Status](https://devguide.python.org/versions/)
+- Rebuild without the cache: `docker compose build --no-cache`, then `docker compose up -d`. This leaves your other Docker projects alone.
+- Read the logs: `docker compose logs clickhouse --tail 40`.
+- Look for breaking changes in the [ClickHouse changelog](https://clickhouse.com/docs/whats-new/changelog) and the [Node.js release schedule](https://nodejs.org/en/about/previous-releases).

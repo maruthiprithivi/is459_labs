@@ -39,6 +39,7 @@ def show(consumers):
 
 def main():
     admin = KafkaAdminClient()
+    admin.require_topic("orders")
     for g in ("warehouse", "analytics"):
         admin.delete_group(g)                         # start clean if you run this step twice
     w = [KafkaConsumer("orders", group_id="warehouse", client_id=f"packer-{i}") for i in (1, 2)]

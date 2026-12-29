@@ -1,5 +1,7 @@
 # Troubleshooting Guide
 
+> **Windows (PowerShell):** where a command says `curl`, type `curl.exe`. Plain `curl` is a different command in PowerShell.
+
 This guide helps resolve common issues when running the blockchain data ingestion system.
 
 ## Quick Diagnostic Commands
@@ -39,7 +41,6 @@ docker: 'compose' is not a docker command.
 
 **Solution:**
 - Update Docker Desktop to version 4.0+ (includes Compose V2)
-- Or use legacy command: `docker-compose` (with hyphen)
 
 **Verify Docker Version:**
 ```bash
@@ -51,7 +52,7 @@ docker compose version  # Should be 2.0+
 
 **Error:**
 ```
-Error starting userland proxy: listen tcp4 0.0.0.0:3001: bind: address already in use
+Error starting userland proxy: listen tcp4 127.0.0.1:3001: bind: address already in use
 ```
 
 **Solution 1:** Stop conflicting service
@@ -61,15 +62,17 @@ lsof -i :3001
 # OR on Windows
 netstat -ano | findstr :3001
 
-# Kill the process
-kill -9 <PID>
+# Stop that program
+kill <PID>
+# OR on Windows
+taskkill /PID <PID> /F
 ```
 
 **Solution 2:** Change port in docker-compose.yml
 ```yaml
 dashboard:
   ports:
-    - "3002:3000"  # Change 3001 to 3002
+    - "127.0.0.1:3002:3000"  # Change 3001 to 3002
 ```
 
 #### Problem: Not enough memory
@@ -83,12 +86,12 @@ collector exited with code 137
 **Solution:**
 1. Increase Docker memory allocation:
    - Docker Desktop → Preferences → Resources
-   - Set memory to at least 8GB (16GB recommended)
+   - Set memory to at least 4GB (Windows: see "Windows memory" in the main docs/SETUP.md)
 
 2. Reduce collection interval:
    ```bash
    # In .env file
-   COLLECTION_INTERVAL_SECONDS=120  # Change from 60 to 120
+   COLLECTION_INTERVAL_SECONDS=30  # Change from 5 to 30
    ```
 
 3. Limit collection time:
@@ -106,11 +109,10 @@ clickhouse-1  | DB::Exception: Cannot create database
 ```
 
 **Solution:**
-1. **Clean database files:**
+1. **Clean database files.** This deletes all collected data:
    ```bash
-   docker compose down
-   sudo rm -rf data/clickhouse/*
-   docker compose up -d
+   ./scripts/cleanup.sh      # Windows: .\scripts\cleanup.ps1
+   ./scripts/start.sh        # Windows: .\scripts\start.ps1
    ```
 
 2. **Check disk space:**
@@ -141,7 +143,6 @@ Connection refused (localhost:8123)
 2. **Test connection:**
    ```bash
    curl http://localhost:8123/ping   # prints Ok.
-   # Should return: 1
    ```
 
 3. **Check logs:**
@@ -157,12 +158,15 @@ Connection refused (localhost:8123)
 
 **Solution:**
 ```bash
-# Restart ClickHouse to run init scripts
-docker compose restart clickhouse
+# ClickHouse creates the tables only when data/clickhouse is empty, so a restart is not enough.
+# This deletes any collected data and starts again:
+./scripts/cleanup.sh      # Windows: .\scripts\cleanup.ps1
+./scripts/start.sh        # Windows: .\scripts\start.ps1
 
-# Wait 10 seconds, then verify tables exist
-docker compose exec clickhouse clickhouse-client --password clickhouse_password --query "SHOW TABLES"
-# Should show: bitcoin_blocks, bitcoin_transactions, solana_blocks, solana_transactions, data_quality
+# Verify tables exist
+docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SHOW TABLES"
+# Should show 7 tables: bitcoin_blocks, bitcoin_transactions, collection_metrics,
+# collection_state, data_quality, solana_blocks, solana_transactions
 ```
 
 ### 3. Collector Issues
@@ -192,33 +196,36 @@ Error fetching Bitcoin block: Connection timeout
 
 1. **Check internet connection:**
    ```bash
-   ping blockchain.info  # Bitcoin RPC
-   ping api.mainnet-beta.solana.com  # Solana RPC
+   curl https://blockstream.info/api/blocks/tip/height   # Bitcoin: prints the latest block height
+   curl https://api.mainnet-beta.solana.com/health       # Solana: prints ok
    ```
 
-2. **Use alternative RPC:**
+2. **Use another endpoint.** For Bitcoin, any Esplora-compatible API works, for example:
    ```bash
-   # In .env file
-   BITCOIN_RPC_URL=https://blockstream.info/api
-   SOLANA_RPC_URL=https://solana-api.projectserum.com
+   # In .env file, then: docker compose up -d
+   BITCOIN_RPC_URL=https://mempool.space/api
    ```
+   For Solana, use the URL from a free account at an RPC provider.
 
 3. **Increase timeout:**
    ```bash
-   # In collector/main.py, increase timeout
-   response = requests.get(url, timeout=30)  # Changed from 10 to 30
+   # In collector/collectors/bitcoin_collector.py, _api_call_with_retry()
+   timeout = aiohttp.ClientTimeout(total=30)  # Changed from 10 to 30
    ```
 
 #### Problem: Collection stops unexpectedly
 
 **Symptoms:**
-- "is_running" shows true but no new data
-- Collector logs show no activity
+- The dashboard goes back to "Stopped" by itself
+
+**Most likely:** a safety limit was reached (10 minutes or 5 GB by default). `docker compose logs collector --tail=20` then shows `Safety limit reached`. Click Start again, or raise the limits in `.env`.
+
+**If the log shows errors instead:**
 
 **Solution:**
 ```bash
 # Manually stop collection
-curl -X POST http://localhost:8000/api/stop
+curl -X POST http://localhost:8000/stop
 
 # Restart collector
 docker compose restart collector
@@ -303,7 +310,7 @@ docker compose up -d dashboard
 **Diagnostic Steps:**
 1. **Check collection status:**
    ```bash
-   curl http://localhost:8000/api/status
+   curl http://localhost:8000/status
    # is_running should be true
    ```
 
@@ -315,7 +322,7 @@ docker compose up -d dashboard
 
 3. **Verify database tables:**
    ```bash
-   docker compose exec clickhouse clickhouse-client --password clickhouse_password --query "SELECT count() FROM bitcoin_blocks"
+   docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SELECT count() FROM bitcoin_blocks"
    # Should be > 0 after a few minutes
    ```
 
@@ -350,10 +357,10 @@ docker compose up -d
 - Record counts don't match blockchain
 
 **Solution:**
-1. **Check data quality table:**
+1. **Look for duplicates:**
    ```sql
-   SELECT * FROM data_quality WHERE status = 'ERROR'
-   ORDER BY check_time DESC LIMIT 10;
+   SELECT block_height, count() AS copies FROM bitcoin_blocks
+   GROUP BY block_height HAVING copies > 1;
    ```
 
 2. **Stop and clean:**
@@ -389,7 +396,7 @@ docker compose up -d
 
 2. **Verify collection is actually running:**
    ```bash
-   curl http://localhost:8000/api/status
+   curl http://localhost:8000/status
    # Check "is_running": true
    ```
 
@@ -401,7 +408,7 @@ docker compose up -d
 
 4. **Verify database connection:**
    ```bash
-   docker compose exec clickhouse clickhouse-client --password clickhouse_password --query "SELECT count() FROM collection_state"
+   docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SELECT count() FROM collection_state FINAL"
    # Should return: 1
    ```
 
@@ -418,13 +425,13 @@ docker compose up -d
        total_records,
        dateDiff('second', started_at, now()) as elapsed,
        round(total_records / dateDiff('second', started_at, now()), 2) as manual_rate
-   FROM collection_state
+   FROM collection_state FINAL
    WHERE id = 1;
    ```
 
 2. **Compare with API:**
    ```bash
-   curl http://localhost:8000/api/status | grep records_per_second
+   curl http://localhost:8000/status | grep records_per_second
    ```
 
 3. **Check for timestamp issues:**
@@ -432,9 +439,8 @@ docker compose up -d
    - Check for clock skew: `docker compose exec collector date`
 
 **Expected Rates:**
-- Bitcoin only: 0.1-0.2 records/sec (blocks mined every ~10 min)
-- Solana only: 2-5 records/sec (blocks produced every ~400ms)
-- Both combined: 2-5 records/sec aggregate
+- Solana: up to about 10 records/sec at the default settings (one block plus 50 transactions every 5-second cycle, less if the public endpoint is slow or rate-limits you)
+- Bitcoin: close to 0 (one block plus 25 transactions about every 10 minutes)
 
 ### 7. Performance Issues
 
@@ -452,7 +458,7 @@ docker compose up -d
        sum(rows) as total_rows,
        formatReadableSize(sum(bytes_on_disk)) as size
    FROM system.parts
-   WHERE database = 'default'
+   WHERE database = 'blockchain_data' AND active = 1
    GROUP BY table;
    ```
 
@@ -483,10 +489,10 @@ docker compose up -d
    MAX_DATA_SIZE_GB=2
    ```
 
-2. **Reduce batch size:**
+2. **Collect fewer transactions per block:**
    ```python
-   # In collector/*.py
-   batch_size = 5  # Change from 10 to 5
+   # In collector/collectors/solana_collector.py
+   for tx in transactions[:20]:  # Change from 50 to 20
    ```
 
 3. **Restart services:**
@@ -498,12 +504,8 @@ docker compose up -d
 
 #### Problem: .env file not found
 
-**Error:**
-```
-Error: .env file not found
-```
+You don't need one: the defaults come from `.env.example`. Create a `.env` only to change a setting (the start scripts do this for you):
 
-**Solution:**
 ```bash
 # Copy template
 cp .env.example .env
@@ -552,8 +554,9 @@ localhost refused to connect
 
 3. **Try different port:**
    ```bash
-   # If 3001 doesn't work, try 3000
-   docker compose exec dashboard sh -c "netstat -tuln"
+   # In docker-compose.yml, dashboard > ports: change 3001 to 3002,
+   # run docker compose up -d, then open http://localhost:3002
+   "127.0.0.1:3002:3000"
    ```
 
 #### Problem: RPC rate limiting
@@ -567,13 +570,13 @@ localhost refused to connect
 1. **Increase collection interval:**
    ```bash
    # In .env
-   COLLECTION_INTERVAL_SECONDS=120  # Slow down requests
+   COLLECTION_INTERVAL_SECONDS=30  # Slow down requests (default 5)
    ```
 
-2. **Use paid RPC endpoint:**
+2. **Use your own Solana endpoint** (free account at an RPC provider):
    ```bash
-   # Get free API key from Alchemy or Infura
-   BITCOIN_RPC_URL=https://eth-mainnet.alchemyapi.io/v2/YOUR_KEY
+   # In .env
+   SOLANA_RPC_URL=https://your-provider.example/YOUR_KEY
    ```
 
 ## Getting Help
@@ -599,7 +602,7 @@ docker --version  # Need 20.10+
 docker compose version  # Need 2.0+
 
 # Available memory
-docker info | grep Memory  # Need 8GB+
+docker info | grep Memory  # Need 4GB+ for Docker
 
 # Disk space
 df -h  # Need 10GB+
@@ -611,17 +614,12 @@ df -h  # Need 10GB+
 # Stop everything
 docker compose down
 
-# Remove old data
-./scripts/cleanup.sh
+# Remove old data (DELETES everything collected)
+./scripts/cleanup.sh      # Windows: .\scripts\cleanup.ps1
 
-# Start fresh
-docker compose up -d
-
-# Wait 30 seconds
-sleep 30
-
-# Open dashboard
-open http://localhost:3001
+# Start fresh and check it works
+./scripts/start.sh        # Windows: .\scripts\start.ps1
+./scripts/verify.sh       # Windows: .\scripts\verify.ps1
 ```
 
 ### 4. Report Issues
@@ -646,8 +644,8 @@ If problem persists, create a GitHub issue with:
 ### 1. Regular Maintenance
 
 ```bash
-# Weekly: Clean old images
-docker system prune -a
+# Clean old, unused image layers
+docker image prune
 
 # Monthly: Backup ClickHouse data
 tar -czf clickhouse-backup.tar.gz data/clickhouse/
@@ -688,15 +686,11 @@ docker compose up -d
 
 **Reminder:** Bitcoin blocks take ~10 minutes. Be patient!
 
-### 3. Not copying .env.example
-
-**Fix:** Always run `cp .env.example .env` first
-
-### 4. Running out of disk space
+### 3. Running out of disk space
 
 **Prevention:** Set `MAX_DATA_SIZE_GB=3` in .env
 
-### 5. Not reading error messages
+### 4. Not reading error messages
 
 **Tip:** Logs contain helpful error messages. Read them!
 
@@ -704,5 +698,5 @@ docker compose up -d
 
 1. Review the main [README.md](../README.md)
 2. Check [EXERCISES.md](EXERCISES.md) for examples
-3. Search [GitHub Issues](https://github.com/YOUR_REPO/issues)
+3. Search [GitHub Issues](https://github.com/maruthiprithivi/is459_labs/issues)
 4. Ask in class or office hours

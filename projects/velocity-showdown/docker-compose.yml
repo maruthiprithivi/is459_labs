@@ -8,7 +8,7 @@ services:
 
   # ── 1. Kafka Broker (KRaft mode — no ZooKeeper needed) ──────
   kafka:
-    image: apache/kafka:4.1.0
+    build: ./kafka            # Apache Kafka 4.4.0 with the latest security fixes
     hostname: kafka
     container_name: velocity-kafka
     ports:
@@ -40,7 +40,7 @@ services:
 
   # ── 2. Kafka UI — browse topics, messages, partitions ────────
   kafka-ui:
-    image: provectuslabs/kafka-ui:latest
+    image: ghcr.io/kafbat/kafka-ui:v1.5.1
     container_name: velocity-kafka-ui
     ports:
       - "127.0.0.1:8080:8080"
@@ -55,7 +55,7 @@ services:
 
   # ── 3. ClickHouse — columnar storage ──────────────────────────
   clickhouse:
-    image: clickhouse/clickhouse-server:26.2
+    image: clickhouse/clickhouse-server:26.8
     container_name: velocity-clickhouse
     ports:
       - "127.0.0.1:8123:8123"

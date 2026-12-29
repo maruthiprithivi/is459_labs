@@ -16,6 +16,7 @@ import MetricsGrid from './components/MetricsGrid'
 import BlockchainChart from './components/BlockchainChart'
 import DataTable from './components/DataTable'
 import PreviewTable from './components/PreviewTable'
+import { formatTimestamp } from './lib/utils'
 
 export default function DashboardPage() {
   const { status, isLoading: statusLoading, isError: statusError, mutate: refreshStatus } = useCollectorStatus()
@@ -30,9 +31,9 @@ export default function DashboardPage() {
   // State for auto-stop notification
   const [autoStopMessage, setAutoStopMessage] = useState<string | null>(null)
 
-  // Get max collection time from environment (fallback to 10 minutes)
-  const maxMinutes = parseInt(process.env.NEXT_PUBLIC_MAX_COLLECTION_TIME_MINUTES || '10')
-  const maxSizeGB = parseInt(process.env.NEXT_PUBLIC_MAX_DATA_SIZE_GB || '5')
+  // The collector reports the limits it enforces (set in .env)
+  const maxMinutes = status?.max_collection_time_minutes ?? 10
+  const maxSizeGB = status?.max_data_size_gb ?? 5
 
   const handleStart = useCallback(async () => {
     const res = await fetch('/api/start', { method: 'POST' })
@@ -115,7 +116,7 @@ export default function DashboardPage() {
   if (statusError) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-4">
-        <div className="text-xl text-danger">Error connecting to collector service</div>
+        <div className="text-xl text-danger">Waiting for the collector service. This page retries by itself.</div>
         <button
           onClick={() => window.location.reload()}
           className="px-4 py-2 bg-primary text-white rounded-md hover:bg-blue-700"
@@ -211,7 +212,7 @@ export default function DashboardPage() {
       <div className="mt-8 space-y-6">
         <h2 className="text-2xl font-bold text-gray-900">Data Preview</h2>
         <p className="text-gray-600 mb-4">
-          Preview of the latest 550 records from each blockchain table (updates every 10 seconds)
+          Preview of up to 550 of the latest records from each blockchain table (updates every 10 seconds)
         </p>
 
         {/* Bitcoin Blocks Preview */}
@@ -232,7 +233,7 @@ export default function DashboardPage() {
             {
               key: 'timestamp',
               label: 'Timestamp',
-              format: (val) => new Date(val).toLocaleString()
+              format: formatTimestamp
             },
             { key: 'transaction_count', label: 'Txs' },
             {
@@ -266,7 +267,7 @@ export default function DashboardPage() {
             {
               key: 'timestamp',
               label: 'Timestamp',
-              format: (val) => new Date(val).toLocaleString()
+              format: formatTimestamp
             },
             {
               key: 'fee',
@@ -297,7 +298,7 @@ export default function DashboardPage() {
             {
               key: 'timestamp',
               label: 'Timestamp',
-              format: (val) => new Date(val).toLocaleString()
+              format: formatTimestamp
             },
             { key: 'parent_slot', label: 'Parent Slot' },
             { key: 'transaction_count', label: 'Txs' },
@@ -322,7 +323,7 @@ export default function DashboardPage() {
             {
               key: 'timestamp',
               label: 'Timestamp',
-              format: (val) => new Date(val).toLocaleString()
+              format: formatTimestamp
             },
             {
               key: 'fee',
