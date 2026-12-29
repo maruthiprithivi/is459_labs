@@ -22,6 +22,7 @@ This repository holds **code only**: lab scripts, the simulator, the Docker setu
 | `labs/needs.py` | `need(path, week, step)`: the "run that step first" message | Use it in every step that reads another step's file |
 | `docs/` | SETUP, LEARNING-PATH (generated), TROUBLESHOOTING, ARCHITECTURE, CONTAINER, TEACHING-GUIDE | |
 | `tools/lab_docs.py` | Regenerates the connections, diagram and command table in each lab README, `docs/ARCHITECTURE.md` and `docs/LEARNING-PATH.md` | Edit them there, not in the READMEs |
+| `playground/` | Week 6 and 7 exercises that run in the browser | Runs `sim/kafka.py`, `labs/lesson07/minikafka.py` and `labs/lesson06/minihdfs.py` unchanged. After changing any of them, run `python3 tools/test_playground.py` |
 | `site/`, `tools/build_site.py` | The student website, built from the lab READMEs and `docs/` into `_site/` (git-ignored) | Edit the Markdown, not the pages. See [site/README.md](site/README.md) |
 | `tools/site_output.py`, `tools/site_diagrams.mjs` | Refresh the sample output (values blanked) and the drawn diagrams on the website | Run after changing a step's output or a diagram |
 | `tools/test_launchers.py` | Tests `lab.sh` and `lab.ps1` with a fake `docker` | Run after changing either launcher |

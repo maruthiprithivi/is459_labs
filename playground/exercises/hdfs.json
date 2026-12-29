@@ -1,0 +1,104 @@
+{
+  "id": "hdfs",
+  "title": "Keep the click log safe",
+  "week": 6,
+  "intro": "ShopLah wants to keep its click log for years, on machines that will fail. You run a small HDFS cluster with 4 DataNodes. Store the file, then keep it alive.",
+  "size": "Small numbers here: a 5.4 MB file and 1 MB blocks. The Week 6 lab runs the same cluster model with a bigger click log, and real HDFS uses 128 MB blocks.",
+  "files": ["labs/lesson06/minihdfs.py"],
+  "steps": [
+    {
+      "id": "put",
+      "title": "Put a file into HDFS",
+      "text": [
+        "Copy `clicks.csv` from your computer into HDFS at `/logs/clicks.csv`.",
+        "Run the code first and read the error. Then add the missing line."
+      ],
+      "given": ["`fs`, the cluster", "`clicks.csv`, a 5.4 MB file"],
+      "starter": [
+        "fs.put(\"clicks.csv\", \"/logs/clicks.csv\")",
+        "",
+        "for kind, path, size, copies in fs.ls(\"/logs\"):",
+        "    print(kind, path, size, \"bytes,\", copies, \"copies\")"
+      ],
+      "hint": "The command in real HDFS is `hadoop fs -mkdir`. Here it is `fs.mkdir(\"...\")`.",
+      "solution": [
+        "fs.mkdir(\"/logs\")",
+        "fs.put(\"clicks.csv\", \"/logs/clicks.csv\")",
+        "",
+        "for kind, path, size, copies in fs.ls(\"/logs\"):",
+        "    print(kind, path, size, \"bytes,\", copies, \"copies\")"
+      ],
+      "errors": [
+        {"match": "No such directory", "say": "HDFS does not make folders for you. Make the folder before you put the file in it."}
+      ]
+    },
+    {
+      "id": "blocks",
+      "title": "Predict the blocks",
+      "text": [
+        "HDFS cuts a file into blocks and keeps 3 copies of each. Here a block holds up to 1 MB, and the file is 5.4 MB.",
+        "Work out both numbers before the cluster shows you."
+      ],
+      "given": [],
+      "starter": [
+        "blocks = 0       # how many blocks the file is cut into",
+        "stored_mb = 0    # how many MB all the copies use together"
+      ],
+      "hint": "For the blocks, divide and round up. For the storage, multiply the size of the file by the number of copies.",
+      "solution": [
+        "blocks = 6                # five full blocks and one with the last 0.4 MB",
+        "stored_mb = 5.4 * 3       # blocks are not padded"
+      ],
+      "errors": []
+    },
+    {
+      "id": "repair",
+      "title": "Recover from a dead DataNode",
+      "text": [
+        "dn3 dies and is not coming back. Some blocks now have 2 copies when they should have 3.",
+        "Get `fsck` back to `HEALTHY` using the DataNodes you have left."
+      ],
+      "given": ["`fs`, with `/logs/clicks.csv` stored 3 times", "`fs.kill(node)`, `fs.revive(node)`, `fs.rereplicate()` and `fs.fsck()`"],
+      "starter": [
+        "fs.kill(\"dn3\")",
+        "",
+        "print(\"file still readable:\", len(fs.cat(\"/logs/clicks.csv\")), \"bytes\")",
+        "print(fs.fsck())"
+      ],
+      "hint": "One of the commands listed above does what the NameNode does when a DataNode goes quiet.",
+      "solution": [
+        "fs.kill(\"dn3\")",
+        "",
+        "print(\"file still readable:\", len(fs.cat(\"/logs/clicks.csv\")), \"bytes\")",
+        "print(\"new copies made:\", fs.rereplicate())",
+        "print(fs.fsck())"
+      ],
+      "errors": []
+    },
+    {
+      "id": "survive",
+      "title": "Choose how many copies",
+      "text": [
+        "Two DataNodes could fail at the same moment, before any repair. The file must survive whichever two they are.",
+        "Set `replication` as low as you can while still meeting that rule. The check tries every pair."
+      ],
+      "given": ["`fs`, with an empty `/logs` folder"],
+      "starter": [
+        "fs.put(\"clicks.csv\", \"/logs/clicks.csv\", replication=1)",
+        "",
+        "for node, size in fs.usage().items():",
+        "    print(node, round(size / 1024 / 1024, 1), \"MB\")"
+      ],
+      "hint": "If two DataNodes fail, how many copies can disappear at once? You need one more than that.",
+      "solution": [
+        "fs.put(\"clicks.csv\", \"/logs/clicks.csv\", replication=3)",
+        "",
+        "for node, size in fs.usage().items():",
+        "    print(node, round(size / 1024 / 1024, 1), \"MB\")"
+      ],
+      "errors": [
+        {"match": "live DataNodes", "say": "Each copy needs its own DataNode, and there are only 4."}
+      ]
+    }
+  ]
+}

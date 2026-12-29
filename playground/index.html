@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exercises in your browser | IS459</title>
+<link rel="icon" href="ds/favicon.svg">
+<link rel="stylesheet" href="ds/fonts/fonts.css">
+<link rel="stylesheet" href="ds/tokens.css">
+<link rel="stylesheet" href="ds/is459.css">
+<link rel="stylesheet" href="playground.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="brand" href="index.html" aria-label="IS459, browser exercises"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><rect x="1" y="3" width="8" height="7" rx="1.6"/><rect x="11" y="3" width="8" height="7" rx="1.6"/><rect x="1" y="12.5" width="8" height="7" rx="1.6"/><rect x="11" y="12.5" width="8" height="7" rx="1.6"/><rect x="21" y="12.5" width="8" height="7" rx="1.6"/><rect x="1" y="22" width="8" height="7" rx="1.6"/><path d="M21.6 24.8V23.8a1.2 1.2 0 0 1 1.2-1.2H24M26 22.6h1.2a1.2 1.2 0 0 1 1.2 1.2v1M28.4 26.2v1a1.2 1.2 0 0 1-1.2 1.2H26M24 28.4h-1.2a1.2 1.2 0 0 1-1.2-1.2v-1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>IS459</a>
+<nav aria-label="Exercises"><a href="hdfs.html">HDFS</a><a href="kafka.html">Kafka</a></nav></div></header>
+<main id="main">
+<div class="wrap open">
+<p class="crumb">Exercises in your browser</p>
+<h1>Break a cluster in your browser</h1>
+<p class="lead">Two short exercises you can do without installing anything. Change a line of Python, run it, and watch what the cluster does.</p>
+</div>
+<section class="wrap pg-end pg-choose">
+<div><h2>Keep the click log safe</h2><p>Week 6, HDFS. Cut a file into blocks, lose a machine, and get every copy back.</p><div class="prog" data-play="hdfs" data-steps="4"></div><a class="btn" href="hdfs.html">Open the HDFS exercise</a></div>
+<div><h2>Keep the orders flowing</h2><p>Week 7, Kafka. Give events a key, share the work between consumers, then stop a broker.</p><div class="prog" data-play="kafka" data-steps="5"></div><a class="btn" href="kafka.html">Open the Kafka exercise</a></div>
+</section>
+</main>
+<footer class="night"><div class="wrap"><div><b>IS459, the companion site</b><p class="small">An independent, personal site by Maruthi Prithivirajan, made for his students. It is not an official page of any university.</p></div>
+<nav aria-label="Footer"><a href="https://github.com/maruthiprithivi/is459_labs">Labs on GitHub</a></nav></div></footer>
+<script type="module">
+for (const box of document.querySelectorAll('[data-play]')) {
+  let done = 0;
+  try { done = JSON.parse(localStorage.getItem('is459-play-' + box.dataset.play))?.done.length ?? 0; } catch { /* nothing saved */ }
+  const all = +box.dataset.steps, label = document.createElement('span');
+  label.textContent = `${done} of ${all} steps finished`;
+  box.append(label, ...Array.from({ length: all }, (_, i) => Object.assign(document.createElement('i'), { className: i < done ? 'on' : '' })));
+}
+</script>
+</body>
+</html>
