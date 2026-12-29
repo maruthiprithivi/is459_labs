@@ -4,3 +4,4 @@ results/
 tasks/
 !tests/
 !tests/**
+__pycache__/
