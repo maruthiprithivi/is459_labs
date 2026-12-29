@@ -1,0 +1,5 @@
+   data/lake/loading/source=shoplah_orders/dt=2026-12-12/hour=00/part-0000.jsonl   ▒▒▒▒▒ messages
+   ...
+
+▒▒▒▒▒ files, ▒▒▒▒▒ KB in the loading zone.
+Question: an analyst asks only for orders between 02:00 and 03:00. How many files must a query read?

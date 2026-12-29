@@ -1,0 +1,24 @@
+1. Pull: one call per coin   GET /products/{id}/candles?granularity=900
+   BTC-USD: ▒▒▒▒▒ candles
+   ETH-USD: ▒▒▒▒▒ candles
+   SOL-USD: ▒▒▒▒▒ candles
+   source: replay · ▒▒▒▒▒ calls · ▒▒▒▒▒ s
+
+2. The payload, exactly as it arrived (first two rows for BTC-USD):
+   [▒▒▒▒▒, ▒▒▒▒▒, ▒▒▒▒▒, ▒▒▒▒▒, ▒▒▒▒▒, ▒▒▒▒▒]
+   ...
+   Each row is a list of ▒▒▒▒▒ numbers ▒▒▒▒▒
+   ▒▒▒▒▒
+   Prices arrive as ▒▒▒▒▒, time as ▒▒▒▒▒.
+   Rows are ▒▒▒▒▒.
+
+3. Named, typed, sorted and saved: ▒▒▒▒▒ rows × ▒▒▒▒▒ columns → data/lesson02/candles.parquet
+   From ▒▒▒▒▒ Nov ▒▒▒▒▒ to ▒▒▒▒▒ Nov ▒▒▒▒▒ Singapore time.
+   coin                      time      low     high     open    close    volume
+BTC-USD ▒▒▒▒▒ ▒▒▒▒▒ ▒▒▒▒▒ ▒▒▒▒▒ ▒▒▒▒▒ ▒▒▒▒▒
+BTC-USD ▒▒▒▒▒ ▒▒▒▒▒ ▒▒▒▒▒ ▒▒▒▒▒ ▒▒▒▒▒ ▒▒▒▒▒
+BTC-USD ▒▒▒▒▒ ▒▒▒▒▒ ▒▒▒▒▒ ▒▒▒▒▒ ▒▒▒▒▒ ▒▒▒▒▒
+
+4. Ask for too much: a whole week of 15-minute candles in one call
+   status 400: ▒▒▒▒▒
+   A week is ▒▒▒▒▒ candles; ▒▒▒▒▒

@@ -1,0 +1,6 @@
+{
+  "2": [["\\d+ calls, \\d+ per call", "one call per coin"]],
+  "4": [["Days [\\d-]+ look the same\\. On day \\d+ the shop team added a column", "One day the shop team added a column"],
+        ["Load the `\\w+_\\w+` column too\\.", "Load the new column too."]],
+  "5": [["partitioned by time slot\\. The groupBy forces [\\s\\S]*?MapReduce\\.", "partitioned by time slot."]]
+}

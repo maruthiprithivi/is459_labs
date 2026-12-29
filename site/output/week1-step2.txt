@@ -1,0 +1,23 @@
+STRUCTURED: events.parquet
+column_name              column_type
+   event_id                  VARCHAR
+ event_time TIMESTAMP WITH TIME ZONE
+    user_id                  VARCHAR
+ event_type                  VARCHAR
+ product_id                  VARCHAR
+      price                   DOUBLE
+   quantity                   BIGINT
+     device                  VARCHAR
+
+SEMI-STRUCTURED: reviews.jsonl
+  review_id      present in ▒▒▒▒▒ of reviews
+  product_id     present in ▒▒▒▒▒ of reviews
+  stars          present in ▒▒▒▒▒ of reviews
+  text           present in ▒▒▒▒▒ of reviews
+  photos         present in ▒▒▒▒▒ of reviews
+  seller_reply   present in ▒▒▒▒▒ of reviews
+  example with nested fields: {"review_id": "R00006", "product_id": "P060", "stars": ▒▒▒▒▒, "text": "Exactly as described.", "seller_reply": {"text": "Thanks for your feedback!", "days_later": ▒▒▒▒▒}}
+
+UNSTRUCTURED: app.log
+  first line: ▒▒▒▒▒ ERROR payment timeout gateway=card user=U06297
+  {▒▒▒▒▒}  ->  ▒▒▒▒▒ payment timeouts, found by pattern matching

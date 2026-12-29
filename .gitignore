@@ -22,6 +22,9 @@ __pycache__/
 node_modules/
 .next/
 
+# The built website (tools/build_site.py)
+_site/
+
 # OS and editors
 .DS_Store
 Thumbs.db

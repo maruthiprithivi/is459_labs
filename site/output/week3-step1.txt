@@ -1,0 +1,11 @@
+Polled the 'orders' topic ▒▒▒▒▒ times: ▒▒▒▒▒ messages delivered
+
+1. Dead-letter queue:     ▒▒▒▒▒ messages
+      ▒▒▒▒▒                ▒▒▒▒▒
+      ...
+2. Duplicates dropped:    ▒▒▒▒▒  (same message_id delivered again)
+3. Late, over 5 min:      ▒▒▒▒▒  (dropped from today's report)
+4. Shipped before paid:   ▒▒▒▒▒  orders, in arrival order
+
+Clean messages kept:      ▒▒▒▒▒
+Written to data/lesson03/orders_clean.jsonl, orders_dlq.jsonl and orders_late.jsonl

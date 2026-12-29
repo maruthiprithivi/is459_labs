@@ -26,6 +26,10 @@ jobs:
         run: |
           python3 tools/lab_docs.py
           git diff --exit-code -- labs docs || { echo "Run: python3 tools/lab_docs.py and commit the result"; exit 1; }
+      - name: The website builds, and every link in it works
+        run: |
+          python3 -m venv /tmp/site && /tmp/site/bin/pip install -q -r site/requirements.txt
+          /tmp/site/bin/python tools/build_site.py
       - name: Indirect Python packages are pinned
         run: pipx install uv==0.13.17 && python3 tools/pin_packages.py --check
       - name: Compose files are valid

@@ -1,0 +1,18 @@
+1. Which markets exist?   GET /products
+   source: replay · status 200 · application/json · ▒▒▒▒▒ bytes · ▒▒▒▒▒ ms
+ ▒▒▒▒▒ products. One of them, exactly as it arrived:
+   {"id": "BTC-USD", "base_currency": "BTC", "quote_currency": "USD", "quote_increment": "▒▒▒▒▒", "status": "online"}
+
+2. What is the price right now?   GET /products/{id}/ticker
+   coin            price         bid         ask   time (UTC)              ms
+   BTC-USD         ▒▒▒▒▒       ▒▒▒▒▒       ▒▒▒▒▒                 ▒▒▒▒▒  ▒▒▒▒▒
+   ETH-USD         ▒▒▒▒▒       ▒▒▒▒▒       ▒▒▒▒▒                 ▒▒▒▒▒  ▒▒▒▒▒
+   SOL-USD         ▒▒▒▒▒       ▒▒▒▒▒       ▒▒▒▒▒                 ▒▒▒▒▒  ▒▒▒▒▒
+
+3. Look at the types before you calculate.
+   ticker['price'] arrived as ▒▒▒▒▒
+   ticker['trade_id'] arrived as ▒▒▒▒▒
+   ▒▒▒▒▒
+
+   The same request from a terminal:
+   curl -s https://api.exchange.coinbase.com/products/BTC-USD/ticker

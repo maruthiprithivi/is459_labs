@@ -1,0 +1,14 @@
+Replication ▒▒▒▒▒ on 4 DataNodes. Now dn2 stops sending heartbeats...
+
+1. fsck: ▒▒▒▒▒. Under-replicated blocks: ▒▒▒▒▒ of ▒▒▒▒▒, missing: ▒▒▒▒▒
+2. Can we still read the file?  ▒▒▒▒▒
+3. ▒▒▒▒▒: ▒▒▒▒▒ new replicas. fsck: ▒▒▒▒▒
+
+Now a second file with replication 1, and the same failure...
+4. Replication ▒▒▒▒▒: blocks lost with dn2 down: ▒▒▒▒▒ of ▒▒▒▒▒
+   Can we still read it?  ▒▒▒▒▒
+
+Back to the replication-3 file. What if a second DataNode (dn4) also dies?
+5. Two of four DataNodes down: fsck ▒▒▒▒▒, missing blocks ▒▒▒▒▒, under-replicated ▒▒▒▒▒. Readable?  ▒▒▒▒▒
+
+(dn2 and dn4 are back and the replication-1 copy is deleted, so step 3 starts clean.)

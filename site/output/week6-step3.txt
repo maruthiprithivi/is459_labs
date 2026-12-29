@@ -1,0 +1,17 @@
+Input: /logs/clicks_1212.csv, ▒▒▒▒▒ blocks -> ▒▒▒▒▒ map tasks
+
+   map task 1: ▒▒▒▒▒                     ▒▒▒▒▒ lines in   ▒▒▒▒▒ records out
+   map task 2: ▒▒▒▒▒                     ▒▒▒▒▒ lines in   ▒▒▒▒▒ records out
+   ...
+
+1. Lines cut in half by a block boundary: ▒▒▒▒▒ (each was read by exactly one map task)
+2. Shuffle: ▒▒▒▒▒ records sorted and sent to ▒▒▒▒▒ reduce tasks (reducer 1: ▒▒▒▒▒, reducer 2: ▒▒▒▒▒)
+3. Reduce output (device, purchases, revenue):
+      reducer 1:  ▒▒▒▒▒      ▒▒▒▒▒ purchases              ▒▒▒▒▒
+      ...
+
+Check with pandas on one machine: ▒▒▒▒▒ purchases, ▒▒▒▒▒ total. MapReduce total: ▒▒▒▒▒ purchases.
+
+On a real cluster the same two files run as:
+   mapred streaming -input /logs/clicks_1212.csv -output /out/by_device \
+     -mapper mapper.py -reducer reducer.py -file mapper.py -file reducer.py

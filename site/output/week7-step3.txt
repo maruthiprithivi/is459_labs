@@ -1,0 +1,24 @@
+Part A: group 'fulfilment' with two consumers
+
+   ful-1 processed ▒▒▒▒▒ and committed. ful-2 processed ▒▒▒▒▒, then crashed before committing.
+
+1. Lag right after the crash (lag = end offset - committed offset):
+      partition 0: end ▒▒▒▒▒  committed ▒▒▒▒▒  lag ▒▒▒▒▒  owner ▒▒▒▒▒
+      partition 1: end ▒▒▒▒▒  committed ▒▒▒▒▒  lag ▒▒▒▒▒  owner ▒▒▒▒▒
+      partition 2: end ▒▒▒▒▒  committed ▒▒▒▒▒  lag ▒▒▒▒▒  owner ▒▒▒▒▒
+      total lag: ▒▒▒▒▒
+
+2. After the rebalance ful-1 owns: ▒▒▒▒▒
+   ful-1 then read ▒▒▒▒▒ messages. Of these, ▒▒▒▒▒ had already been processed by ful-2: ▒▒▒▒▒.
+
+Part B: two new topics for payments, then broker 1 stops
+
+3. 'payments_rf3' (replication 3): leader per partition, before -> after
+      partition 0: broker ▒▒▒▒▒ -> broker ▒▒▒▒▒
+      partition 1: broker ▒▒▒▒▒ -> broker ▒▒▒▒▒
+      partition 2: broker ▒▒▒▒▒ -> broker ▒▒▒▒▒
+4. 'payments_rf1' (replication 1): offline partitions ▒▒▒▒▒
+5. 300 payments to 'payments_rf3': ▒▒▒▒▒ written, ▒▒▒▒▒ failed
+5. 300 payments to 'payments_rf1': ▒▒▒▒▒ written, ▒▒▒▒▒ failed
+
+(Broker 1 is back up, ready for the next run.)
