@@ -26,7 +26,7 @@ button{padding:8px 18px;border-radius:6px;border:none;font-family:'DM Sans',sans
 #btn-stop:disabled{opacity:.35;cursor:not-allowed}
 .kafka-btn{background:rgba(232,168,124,.12);color:var(--amber);border:1px solid rgba(232,168,124,.35);text-decoration:none;padding:8px 14px;border-radius:6px;font-size:0.78em;font-weight:600;display:flex;align-items:center;gap:6px}
 .kafka-btn:hover{background:rgba(232,168,124,.22)}
-main{padding:20px 28px}
+main{padding:20px 28px;overflow-x:clip}
 .meters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px}
 .meter{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden}
 .meter::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
@@ -79,8 +79,8 @@ main{padding:20px 28px}
 .feed-item{font-size:0.57em;font-family:var(--mono);color:var(--mu);padding:4px 0;border-bottom:1px solid rgba(42,63,85,.4);line-height:1.5;word-break:break-word;transition:color .3s}
 .feed-item.slide-in{animation:slideIn 0.28s ease-out forwards}
 .feed-item.fresh{color:var(--txt)}
-.feed-item .feed-ts{color:var(--bdr);font-size:0.85em;margin-right:4px}
-.feed-empty{font-size:0.58em;color:var(--bdr);font-family:var(--mono);padding:7px 0}
+.feed-item .feed-ts{color:var(--mu);font-size:0.85em;margin-right:4px}
+.feed-empty{font-size:0.58em;color:var(--mu);font-family:var(--mono);padding:7px 0}
 
 /* ── Storage warning badge ──────────────────────────────────── */
 #storage-warn{display:none;background:rgba(218,74,74,.15);color:#DA4A4A;border:1px solid rgba(218,74,74,.4);border-radius:6px;padding:5px 12px;font-size:0.7em;font-family:var(--mono);font-weight:600}
@@ -134,7 +134,7 @@ main{padding:20px 28px}
 .ch-arrow{font-family:var(--mono);font-size:0.56em;color:var(--mu);display:flex;align-items:center;gap:8px;padding:8px 0 0}
 .ch-arrow span{color:var(--sage)}
 
-footer{text-align:center;padding:14px;font-size:0.58em;color:var(--bdr);font-family:var(--mono);letter-spacing:.06em}
+footer{text-align:center;padding:14px;font-size:0.58em;color:var(--mu);font-family:var(--mono);letter-spacing:.06em}
 /* ── Kafka Anatomy section ──────────────────────────────────── */
 .anatomy{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:16px 18px;margin-bottom:18px}
 .anatomy-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}

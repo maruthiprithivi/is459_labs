@@ -24,8 +24,8 @@ KEY = "is459-student"
 
 
 def connect(mock):
+    warnings.filterwarnings("ignore", message="DSA is deprecated")   # noise from a library inside pymongo
     if not mock:
-        warnings.filterwarnings("ignore", message="DSA is deprecated")   # noise from a library inside pymongo
         from pymongo import MongoClient
         try:
             client = MongoClient(MONGO, serverSelectionTimeoutMS=2000)
