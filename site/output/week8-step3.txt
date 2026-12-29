@@ -1,0 +1,17 @@
+One file, ▒▒▒▒▒ MB of gzip. Task slots: ▒▒▒▒▒
+
+Run A · as shipped
+   Tasks that parsed the log: ▒▒▒▒▒
+   Slots busy while parsing: ▒▒▒▒▒ of ▒▒▒▒▒ on average
+   Shuffled on the way:       ▒▒▒▒▒
+   Files written:         ▒▒▒▒▒
+   Job time:                 ▒▒▒▒▒ s
+
+Run B · repartition(▒▒▒▒▒) after the read
+   Tasks that parsed the log: ▒▒▒▒▒
+   Slots busy while parsing: ▒▒▒▒▒ of ▒▒▒▒▒ on average
+   Shuffled on the way:       ▒▒▒▒▒
+   Files written:         ▒▒▒▒▒
+   Job time:                ▒▒▒▒▒ s
+
+Run A took ▒▒▒▒▒ times as long as run B.

@@ -35,7 +35,7 @@ KEEP = re.compile(r"""
   | \b(?:first|top|last)\ \d+\b | \b\d+(?=\ (?:minutes|partitions\ each|DataNodes|seconds|consumers?\b))
   | \breplication\ \d | \b(?:16|128)\ MB(?=[,)]|\ \(real) | \bHTTP\ \d+ | \bstatus\ \d+
   | \b[A-Za-z_]+\d\w*\b(?<!P\d{3})
-  | \b13\ December | \bday-7\b | \b[Rr]eplication-\d | \bBroker\ 1\b | \bbroker\ 1\ stops | \bstep\ 3\b
+  | \b13\ December | \bday-7\b | \b[Rr]eplication-\d | \bBroker\ 1\b | \bbroker\ 1\ stops | \bstep\ 3\b | \bStep\ [12]\b(?=\s+Step|$)
   | \b\d+-min(?:ute)?\b | \b2\ columns | \b30\ calls | \b100\ a\ page | \b100,000x | \b0\.5% | US\$100\ basket
   | \bover\ 5\ min | \b300\ payments | ^\s+\d+\s+\d+s(?=\s) | \b0[23]:00\b | \bthe\ 429\ said | \bevery\ 2\ s
 """, re.X)
@@ -66,6 +66,11 @@ HIDE = {
     (7, 1): [r"^   \((.*)\)$"],
     (7, 2): [r"partitions (.*)$", r"messages, (.*)$", r"\((everything.*)\)"],
     (7, 3): [r"owner (\S+)", r"broker (\d) -> broker (\d)", r"offline partitions (.*)", r"owns: (.*)", r"by ful-2: (.*)\."],
+    (8, 1): [r"^2\. Longest stage: (.*)", r"^3\. Join Spark used: (.*)"],
+    (8, 2): [r"^   (?:Join|Spilled to disk)\s+(\S+(?: MB)?)\s+(\S.*)$", r"Same answer\? (\w+)"],
+    (8, 3): [r"Shuffled on the way:\s+(\S.*)"],
+    (8, 4): [r"(#+)$"],
+    (8, 7): [r"all three\? (\w+)"],
 }
 # (pattern, how many matching rows to keep): the rest become one "..." row.
 SHORTEN = {
@@ -80,6 +85,8 @@ SHORTEN = {
     (5, 2): [(r" orders$", 2)],
     (6, 1): [(r"blk_", 1)],
     (6, 3): [(r"map task \d", 2), (r"^      reducer", 1)],
+    (8, 2): [(r"^(?:==|Adaptive|\s*[+:]|\s+:?\s*\+-)", 0)],
+    (8, 4): [(r"^\s+[\d,]+ rows", 2)],
 }
 # The result column of the polling table would let you count the answer.
 HIDE[2, 4] = [r"s\s+\S+\s+\d+\s+(new trade|nothing new)$"]

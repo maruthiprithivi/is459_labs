@@ -107,6 +107,7 @@ def merge_os_tables(text):
 
 def os_marks(text):
     """`./lab.sh x` (Windows: `.\\lab.ps1 x`) and a lone `./lab.sh x` both follow the switch."""
+    text = re.sub(r"`docker compose exec lab python labs/lesson[^`\n]*`", lambda m: launcher(m[0]), text)
     text = re.sub(r"`(\./lab\.sh[^`]*)` \(Windows: `(\.\\lab\.ps1[^`]*)`\)", "\ue000\\1\ue001\\2\ue002", text)
     return re.sub(r"`(\./lab\.sh [^`]*)`", lambda m: f"\ue000{m[1]}\ue001{to_win(m[1])}\ue002", text)
 

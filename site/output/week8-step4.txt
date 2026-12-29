@@ -1,0 +1,15 @@
+1. The customer_id values with the most orders:
+      customer_id  ▒▒▒▒▒       ▒▒▒▒▒ orders    ▒▒▒▒▒
+      customer_id ▒▒▒▒▒       ▒▒▒▒▒ orders    ▒▒▒▒▒
+      customer_id  ▒▒▒▒▒       ▒▒▒▒▒ orders    ▒▒▒▒▒
+      customer_id ▒▒▒▒▒       ▒▒▒▒▒ orders    ▒▒▒▒▒
+2. The shuffle join, one line per task:
+
+   AQE skew handling off: ▒▒▒▒▒ tasks, job time ▒▒▒▒▒ s
+        ▒▒▒▒▒ rows  ▒▒▒▒▒ s  ▒▒▒▒▒
+        ▒▒▒▒▒ rows  ▒▒▒▒▒ s  ▒▒▒▒▒
+      ...
+   Biggest task ▒▒▒▒▒ rows, median ▒▒▒▒▒ rows
+
+   AQE skew handling on: ▒▒▒▒▒ tasks, job time ▒▒▒▒▒ s
+   Biggest task ▒▒▒▒▒ rows, median ▒▒▒▒▒ rows
