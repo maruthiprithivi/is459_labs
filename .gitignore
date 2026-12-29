@@ -27,3 +27,4 @@ node_modules/
 Thumbs.db
 .vscode/
 .idea/
+__pycache__/
