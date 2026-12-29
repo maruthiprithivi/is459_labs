@@ -42,6 +42,13 @@ SPARK_STEPS = [
     "labs/lesson05/step1_spark_basics.py",
     "labs/lesson05/step2_job.py",
     "labs/lesson05/step3_compare.py",
+    "labs/lesson08/step1_slow.py --orders 200000",
+    "labs/lesson08/step2_broadcast.py --orders 200000",
+    "labs/lesson08/step3_cores.py --orders 200000",
+    "labs/lesson08/step4_skew.py --orders 200000",
+    "labs/lesson08/step5_small_files.py --orders 200000",
+    "labs/lesson08/step6_cache.py --orders 200000",
+    "labs/lesson08/step7_udf.py --orders 200000",
 ]
 
 

@@ -12,7 +12,7 @@
 | **You need** | Week 1 step 1. If you skipped it, step 1 here makes the data for you. |
 | **Data it reuses** | Week 1's `events.parquet` and `products.csv` |
 | **Ideas it builds on** | Week 1's CSV and Parquet race, now with Spark in it<br>Week 4's partitioned folders |
-| **Leads to** | Week 6 does the shuffle from step 2 by hand |
+| **Leads to** | Week 6 does the shuffle from step 2 by hand<br>Week 8 finds out why a Spark job is slow |
 
 **Connect the weeks (optional).** Week 1 step 4 ranks products by units sold in the first 10 minutes. Step 3 here ranks them by revenue over the whole hour. Is the winner the same? Why could it differ?
 

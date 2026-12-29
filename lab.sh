@@ -25,7 +25,7 @@ usage() {
 }
 
 week_dir() {  # 7 -> labs/lesson07
-  case "$1" in ''|*[!0-9]*) fail "WEEK must be a number from 1 to 7, got '$1'." ;; esac
+  case "$1" in ''|*[!0-9]*) fail "WEEK must be a number from 1 to 8, got '$1'." ;; esac
   local d; d=$(printf 'labs/lesson%02d' "$((10#$1))")
   [ -d "$d" ] || fail "No lab for week $1 (looked for $d)."
   printf '%s' "$d"
