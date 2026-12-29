@@ -21,7 +21,7 @@ services:
       - ./sim:/workspace/sim:ro
     ports:
       - "127.0.0.1:8888:8888"   # Jupyter, reachable only from your own laptop
-      - "127.0.0.1:4040:4040"   # Spark UI while a Spark job runs (Lesson 5)
+      - "127.0.0.1:4040:4040"   # Spark UI while a Spark job runs (Lessons 5 and 8)
     environment:
       SIM_URL: http://sim:8000
       MONGO_URL: mongodb://mongo:27017

@@ -48,6 +48,7 @@ One container serves every week. Each lab takes about **30 minutes of class**: 1
 | 5 | [Spark on your laptop](labs/lesson05/README.md) | Test the Spark job locally before paying for EMR |
 | 6 | [HDFS and MapReduce](labs/lesson06/README.md) | Store the click log in HDFS, lose a DataNode, count revenue per device |
 | 7 | [Kafka topics, groups and failures](labs/lesson07/README.md) | Five teams need every order: Kafka, then a broken consumer and broker |
+| 8 | [Tuning a slow Spark job](labs/lesson08/README.md) | The nightly sales report is late: find out why, then fix it |
 
 Run a step with the launcher. The same command works on both systems; only the script name differs:
 

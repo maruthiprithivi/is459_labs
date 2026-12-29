@@ -41,7 +41,7 @@ function Run([string]$exe, [string[]]$argv, [switch]$Quiet) {
 }
 
 function Week-Dir([string]$w) {
-  if ($w -notmatch '^\d+$') { Fail "WEEK must be a number from 1 to 7, got '$w'." }
+  if ($w -notmatch '^\d+$') { Fail "WEEK must be a number from 1 to 8, got '$w'." }
   $d = "labs/lesson{0:D2}" -f [int]$w
   if (-not (Test-Path -LiteralPath $d)) { Fail "No lab for week $w (looked for $d)." }
   return $d

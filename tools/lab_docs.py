@@ -141,9 +141,34 @@ D[7] = """flowchart LR
   t1 -- "poll + commit offsets" --> s2
   s3 -- "produce, then stop broker 1" --> t2
   s1 -. "real_kafka.py" .-> real"""
+D[8] = """flowchart LR
+  subgraph data["data/lesson08/ (made by the first step you run)"]
+    o[("orders/<br/>4 million rows")]
+    c[("customers/<br/>small lookup")]
+    g[("clicks.csv.gz<br/>one gzip file")]
+  end
+  subgraph spark["lab container · Spark with 4 task slots"]
+    s1["1 · Find the slow stage"]
+    s2["2 · Broadcast the lookup"]
+    s3["3 · Idle cores<br/>runs A and B"]
+    s4["4 · One hot key<br/>AQE off, then on"]
+    hw["5 to 7 · Homework<br/>files, cache, Python functions"]
+  end
+  ui["Spark UI + REST API<br/>localhost:4040"]
+  r1[("report_slow/")]
+  r2[("report_fast/")]
+  r3[("clicks_A/ · clicks_B/")]
+  o & c --> s1 --> r1
+  o & c --> s2 --> r2
+  r1 -- "before and after" --> s2
+  g --> s3 --> r3
+  o & c --> s4 --> t(["rows per task, on screen"])
+  o & c --> hw
+  spark -. "stages, tasks, shuffle, spill" .-> ui"""
 
 TITLES = {1: 'The 5Vs of a flash sale', 2: 'Collecting data from a real API', 3: 'Queues, documents and a landing zone',
-          4: 'From a data lake to a star schema', 5: 'Spark on your laptop', 6: 'HDFS and MapReduce', 7: 'Kafka topics, groups and failures'}
+          4: 'From a data lake to a star schema', 5: 'Spark on your laptop', 6: 'HDFS and MapReduce', 7: 'Kafka topics, groups and failures',
+          8: 'Tuning a slow Spark job'}
 
 def steps(n):
     d = ROOT / f'labs/lesson{n:02d}'
@@ -165,7 +190,7 @@ def arch_block(n):
     return f"## How the lab fits together\n\n```mermaid\n{D[n]}\n```\n"
 
 START = '<!-- generated:arch -->'; END = '<!-- /generated:arch -->'
-for n in range(1, 8):
+for n in range(1, 9):
     p = ROOT / f'labs/lesson{n:02d}/README.md'
     s = p.read_text()
     s = s.replace('is459-labs', 'is459_labs')
@@ -219,7 +244,7 @@ out = ["# How the labs fit together",
        "| `/robots.txt`, `/rival/catalogue`, `/rival/product/...` | lecture demo | A small shop website for crawling examples |",
        "| `/kafka/...` | 7 | A three-broker mini Kafka cluster |",
        ""]
-for n in range(1, 8):
+for n in range(1, 9):
     out += [f"## Week {n}: {TITLES[n]}", "", f"Steps and questions: [labs/lesson{n:02d}](../labs/lesson{n:02d}/README.md)", "",
             "```mermaid", D[n], "```", ""]
 out += ["## Standalone projects", "",
