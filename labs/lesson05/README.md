@@ -63,7 +63,7 @@ The longer `docker compose exec lab python labs/...` commands below do exactly t
 | 2 · Run a Spark job | `docker compose exec lab python labs/lesson05/step2_job.py` | 5 |
 | 3 · Spark, pandas or DuckDB? | `docker compose exec lab python labs/lesson05/step3_compare.py` | 3 |
 
-While a step runs, open the Spark UI at http://localhost:4040. For a longer look: `step1_spark_basics.py --hold`.
+While a step runs, open the Spark UI at http://localhost:4040. For a longer look, keep step 1 open until you press Enter: `docker compose exec lab python labs/lesson05/step1_spark_basics.py --hold`
 
 ## Lab questions
 

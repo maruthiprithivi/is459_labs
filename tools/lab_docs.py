@@ -35,7 +35,7 @@ D[2] = """flowchart LR
   subgraph lab["lab container"]
     direction TB
     s1["1 · Call a real API"]
-    s2["2 · Pull 24 h of candles<br/>3 calls, 300 per call"]
+    s2["2 · Pull 24 h of candles<br/>one call per coin"]
     s3["3 · Pages and rate limits<br/>CB-AFTER cursor, 429"]
     s4["4 · Poll for new trades"]
     s5["5 · Value: one decision"]

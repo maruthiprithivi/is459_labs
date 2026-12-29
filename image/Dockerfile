@@ -17,7 +17,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/workspace \
     SIM_URL=http://sim:8000 \
     MONGO_URL=mongodb://mongo:27017 \
-    SPARK_LOCAL_IP=127.0.0.1 \
     PYSPARK_PYTHON=python
 
 # Debian's latest security fixes, Linux tools for the Week 2 Linux essentials, and a Java

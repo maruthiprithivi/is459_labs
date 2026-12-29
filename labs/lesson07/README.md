@@ -83,16 +83,15 @@ Answer these from your own output, then we discuss them in class (10 to 15 minut
 ## Going further
 
 - Run `step3_failures.py` with broker 2 instead of 1 (edit `stop_broker(1)`). Which partitions move now?
-- **A real broker (optional, about 400 MB to download):**
+- **A real broker (optional, about 320 MB to download, built once on your laptop):**
 
   ```bash
   docker compose --profile week07 up -d
   docker compose exec lab python labs/lesson07/real_kafka.py
   docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
-  docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 \
-      --topic orders_real --from-beginning --max-messages 5
+  docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders_real --from-beginning --max-messages 5
   ```
 
-  Kafka's default partitioner uses the same murmur2 hash, so the per-partition counts match step 1.
-- **Challenge from the original deck:** send Week 2's Scrapy items to a Kafka topic instead of a JSON file.
+  Kafka's default partitioner uses the same murmur2 hash as the mini cluster, so each order lands in the same partition as in step 1. The counts can differ by a few: messages without an order_id have no key, and each Kafka client spreads those in its own way.
+- **Challenge from the original deck:** send Week 2's Scrapy items (from the AWS session), or the trades in `data/lesson02/trades.parquet`, to a Kafka topic instead of a file.
 - Original AWS version (Kafka installed on EC2 with ZooKeeper, console producer and consumer, topic commands): see the original Kafka slides (the AWS hands-on section).

@@ -4,8 +4,8 @@ ShopLah's data lake receives, every day:
   - customers  JSON lines from the mobile app (nested address)
   - products   one CSV from the catalogue team
 
-Days 1-6 look the same. On day 7 the shop team added a column without telling
-anyone. That is schema drift, and the crawler in step 2 should catch it.
+One day the shop team added a column without telling anyone. That is schema
+drift, and the crawler in step 2 should catch it.
 
 Run:  python labs/lesson04/step1_land.py
 """

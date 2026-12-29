@@ -37,7 +37,7 @@ jobs:
         with:
           fetch-depth: 0
       # Only main publishes, and only when the image itself changed: a new image is a
-      # download of about 1.5 GB for every student who runs `update`.
+      # download of about 800 MB for every student who runs `update`.
       - name: Will this run publish?
         id: publish
         env:
@@ -75,6 +75,11 @@ jobs:
           for _ in $(seq 30); do docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list && break; sleep 2; done
           docker compose exec -T lab python labs/lesson07/real_kafka.py | tee kafka.log
           grep "total 4,635" kafka.log
+      - name: The Spark UI opens from the laptop while a step runs
+        run: |
+          docker compose exec -dT lab sh -c 'sleep 120 | python labs/lesson05/step1_spark_basics.py --hold'
+          for _ in $(seq 50); do curl -fsSL http://localhost:4040/jobs/ 2>/dev/null | grep -q "Spark Jobs" && exit 0; sleep 2; done
+          echo "::error::http://localhost:4040 did not answer"; exit 1
       - name: Jupyter answers localhost, and refuses any other name
         run: |
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8888/api)" = 200

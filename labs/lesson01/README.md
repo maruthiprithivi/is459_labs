@@ -153,5 +153,5 @@ Bring your five answers to the class discussion. Two or three sentences each is 
 
 ## Going further
 
-- Run step 1 with `--events 5000000` and repeat step 4. Does the gap between CSV and Parquet grow?
+- Run step 1 with `--events 5000000` and repeat step 4. Does the gap between CSV and Parquet grow? Then run step 1 again without the option: Weeks 5 and 6 use this data.
 - Write a DuckDB query that finds the minute with the most purchases.

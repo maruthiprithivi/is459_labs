@@ -1,5 +1,7 @@
 # Hands-On Exercises: Blockchain Data Ingestion
 
+> **Windows (PowerShell):** where a command says `curl`, type `curl.exe`. Plain `curl` is a different command in PowerShell.
+
 Step-by-step exercises for exploring blockchain data engineering concepts. Each exercise includes learning objectives, instructions, and expected outputs.
 
 ## Prerequisites
@@ -996,11 +998,12 @@ LIMIT 1000;
 1. **Disable Pagination Temporarily**
    - Edit `dashboard/app/components/PreviewTable.tsx`
    - Change `ROWS_PER_PAGE = 10` to `ROWS_PER_PAGE = 550`
-   - Rebuild dashboard: `docker compose build dashboard && docker compose up -d dashboard`
+   - Rebuild dashboard: `docker compose up -d --build dashboard`
    - Compare performance with previous measurements
 
 2. **Measure API Response Times**
    ```bash
+   # Windows PowerShell: Measure-Command { curl.exe -s http://localhost:3001/api/preview/bitcoin-blocks }
    # Bitcoin Blocks (few records)
    time curl -s http://localhost:3001/api/preview/bitcoin-blocks > /dev/null
 
@@ -1081,7 +1084,8 @@ WHERE size > 0 AND weight > 0;
 
 2. Restart the services:
    ```bash
-   docker compose down && docker compose up -d
+   docker compose down
+   docker compose up -d
    ```
 
 3. Start collection and observe:

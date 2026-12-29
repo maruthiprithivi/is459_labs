@@ -1,14 +1,15 @@
 """Optional: step 1's idea on a REAL Kafka broker (Apache Kafka in KRaft mode).
 
-Start the broker once (a separate download of about 400 MB):
+Start the broker once (a separate download of about 320 MB):
     docker compose --profile week07 up -d
 Then run:
     docker compose exec lab python labs/lesson07/real_kafka.py
 
 It creates the `orders` topic with 3 partitions, produces the same 4,635 order
 messages keyed by order_id, and reads them back with a consumer group. Kafka's
-default partitioner uses the same murmur2 hash as the mini cluster, so the
-messages-per-partition counts should match step 1 exactly.
+default partitioner uses the same murmur2 hash as the mini cluster, so each order
+lands in the same partition as in step 1. (The few messages without an order_id
+have no key, and each client spreads those in its own way.)
 """
 import json
 import os

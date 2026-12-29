@@ -81,7 +81,7 @@ function Preflight {
     Warn ("Docker has {0} MiB of memory. Give WSL 2 at least 4 GB (see docs\SETUP.md, 'Windows memory')." -f [int]([int64]$mem / 1MB))
   } else { Ok ("Docker memory {0} MiB" -f [int]([int64]$mem / 1MB)) }
   $drive = (Get-Item -LiteralPath .).PSDrive
-  if ($drive.Free -and $drive.Free -lt 6GB) { Warn "Less than 6 GB free on $($drive.Name):. The lab image needs about 1.5 GB plus room for data." } else { Ok "Disk space" }
+  if ($drive.Free -and $drive.Free -lt 6GB) { Warn "Less than 6 GB free on $($drive.Name):. The lab image needs about 3 GB plus room for data." } else { Ok "Disk space" }
   foreach ($p in $LabPorts) {
     $o = Port-Owner $p
     if ($o -and $o -notlike "container is459-*") { Fail "Port $p is used by $o. Stop it first (see 'Ports' in docs\TROUBLESHOOTING.md)." }
@@ -134,7 +134,7 @@ switch ($Command) {
   "preflight" { Preflight }
   "setup" {
     Preflight
-    Say "Downloading the lab image (about 1.5 GB, first time only)..."
+    Say "Downloading the lab image (about 800 MB, first time only)..."
     if (-not (Run docker @("compose", "pull", "lab"))) {
       Warn "Could not download the image. Building it on this laptop instead (about 5 minutes)."
       if (-not (Run docker @("compose", "build", "lab"))) { Fail "Build failed. The lines above say why. Get the latest fixes with .\lab.ps1 update, then run .\lab.ps1 setup again. Still failing? Send the full output to the teaching team." }

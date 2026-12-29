@@ -32,7 +32,7 @@ flowchart LR
   subgraph lab["lab container"]
     direction TB
     s1["1 · Call a real API"]
-    s2["2 · Pull 24 h of candles<br/>3 calls, 300 per call"]
+    s2["2 · Pull 24 h of candles<br/>one call per coin"]
     s3["3 · Pages and rate limits<br/>CB-AFTER cursor, 429"]
     s4["4 · Poll for new trades"]
     s5["5 · Value: one decision"]
@@ -99,10 +99,10 @@ Answer these from your own output, then we discuss them together in class.
 docker compose exec lab python labs/lesson02/step1_explore.py
 ```
 
-One GET request lists the markets; three more fetch the latest price of BTC, ETH and SOL. Look at the status code, the content type, the field names and the types before you use the data. Try the same call from a terminal:
+One GET request lists the markets; three more fetch the latest price of BTC, ETH and SOL. Look at the status code, the content type, the field names and the types before you use the data. Try the same call without Python:
 
 ```bash
-curl -s https://api.exchange.coinbase.com/products/BTC-USD/ticker
+docker compose exec lab curl -s https://api.exchange.coinbase.com/products/BTC-USD/ticker
 ```
 
 ## Step 2 · Pull 24 hours of prices

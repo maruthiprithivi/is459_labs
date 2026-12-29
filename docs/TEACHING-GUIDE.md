@@ -40,7 +40,7 @@ Every lab follows one concrete case so students have something to hold on to:
 
 One image (`ghcr.io/maruthiprithivi/is459-lab:<tag>`) is downloaded in Week 1 and reused all term. See [CONTAINER.md](CONTAINER.md). In short:
 
-- A new Python library is pinned in `image/requirements.txt` and means a new image tag (`2026.1` → `2026.2`). Avoid mid-term bumps: each is another 1.5 GB download for students.
+- A new Python library is pinned in `image/requirements.txt` and means a new image tag (`2026.1` → `2026.2`). Avoid mid-term bumps: each is another 800 MB download for students.
 - New services go in `docker-compose.yml` under a profile (`week03`: MongoDB, `week07`: Kafka), so Week 1 stays light.
 - Spark runs inside the lab image in local mode (pyspark + Java 21), UI on port 4040.
 

@@ -5,7 +5,6 @@
 **Time:** about 30 minutes in class: 15 to 20 minutes to run and explore, then 10 to 15 minutes of discussion. **You need:** the lab container running. For MongoDB, start it once before class (it is a separate download of about 300 MB):
 
 ```bash
-docker compose --profile week03 pull
 docker compose --profile week03 up -d
 ```
 

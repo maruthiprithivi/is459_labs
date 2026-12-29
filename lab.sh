@@ -62,7 +62,7 @@ EOF
   fi
   local free_kb
   free_kb=$(df -Pk . | awk 'NR==2{print $4}')
-  if [ "${free_kb:-0}" -lt 6000000 ]; then warn "Less than 6 GB free disk here. The lab image needs about 1.5 GB plus room for data."; else ok "Disk space"; fi
+  if [ "${free_kb:-0}" -lt 6000000 ]; then warn "Less than 6 GB free disk here. The lab image needs about 3 GB plus room for data."; else ok "Disk space"; fi
   local p o
   for p in $LAB_PORTS; do
     o=$(port_owner "$p")
@@ -122,7 +122,7 @@ case "$cmd" in
 
   setup)
     preflight
-    say "Downloading the lab image (about 1.5 GB, first time only)..."
+    say "Downloading the lab image (about 800 MB, first time only)..."
     if ! docker compose pull lab; then
       warn "Could not download the image. Building it on this laptop instead (about 5 minutes)."
       docker compose build lab || fail "Build failed. The lines above say why. Get the latest fixes with ./lab.sh update, then run ./lab.sh setup again. Still failing? Send the full output to the teaching team."
