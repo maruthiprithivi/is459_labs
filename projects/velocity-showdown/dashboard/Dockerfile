@@ -1,5 +1,5 @@
 FROM nginx:1.30-alpine
-# Alpine's latest security fixes, which can be newer than the base image
-RUN apk upgrade --no-cache
+# The latest security fixes, and no curl: this page doesn't need it
+RUN apk upgrade --no-cache && apk del --no-cache curl
 COPY index.html /usr/share/nginx/html/index.html
 EXPOSE 80

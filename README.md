@@ -32,7 +32,7 @@ cd is459_labs
 powershell -NoProfile -ExecutionPolicy Bypass -File .\lab.ps1 setup
 ```
 
-`setup` checks Docker, downloads the lab image (about 1.5 GB, once), starts it and waits until it's ready. Then open **http://localhost:8888** (JupyterLab) and **http://localhost:8000** (the simulators).
+`setup` checks Docker, downloads the lab image (about 800 MB, once), starts it and waits until it's ready. Then open **http://localhost:8888** (JupyterLab) and **http://localhost:8000** (the simulators).
 
 No Git? Use **Code › Download ZIP** on GitHub, unzip it, and open the `is459_labs` folder in Terminal or PowerShell.
 

@@ -19,6 +19,8 @@ This project lives in [`projects/blockchain-ingestion`](.) of the [is459_labs](.
 
 Then open http://localhost:3001. The architecture diagram is under [System Architecture](#architecture-diagram).
 
+> **Windows (PowerShell):** where a command says `curl`, type `curl.exe`. Plain `curl` is a different command in PowerShell.
+
 ## Repository Structure
 
 ```
@@ -428,7 +430,7 @@ The cleanup script provides an interactive, safe way to remove all deployed reso
 
 ```bash
 docker compose down --volumes
-rm -rf data/clickhouse
+rm -rf data/clickhouse        # Windows PowerShell: Remove-Item -Recurse -Force data\clickhouse
 ```
 
 **Important:** Both cleanup methods permanently delete all collected blockchain data. This action is irreversible.

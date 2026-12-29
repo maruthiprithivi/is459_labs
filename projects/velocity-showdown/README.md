@@ -55,9 +55,9 @@ It sends a test event through Kafka into ClickHouse, then checks each live strea
 ```mermaid
 graph TB
     subgraph Sources["Public Data Sources — no auth required"]
-        S1["Solana RPC\n~2.5 slots/sec\nprotocol: HTTP RPC polling"]
+        S1["Solana RPC\na few slots/sec\nprotocol: HTTP RPC polling"]
         S2["Bluesky Jetstream\ntens of posts/sec\nprotocol: WebSocket"]
-        S3["Wikipedia SSE\n~0.3 edits/sec\nprotocol: Server-Sent Events"]
+        S3["Wikipedia SSE\n1 or 2 edits/sec\nprotocol: Server-Sent Events"]
     end
 
     subgraph Stack["Docker Compose Stack (one command: docker compose up --build -d)"]
@@ -111,7 +111,7 @@ graph TB
 The three sources each use a different protocol — HTTP RPC polling (Solana), WebSocket (Bluesky), SSE (Wikipedia). Notice how each is implemented in `collector/main.py`.
 
 ### 2. Observe consumer lag
-Open Kafka UI → Consumers → `clickhouse-sink`. Click Start Collection and watch the lag metric: it shows how many messages the consumer is behind the producer. Then run `docker compose stop clickhouse`, watch the lag grow, and run `docker compose start clickhouse`: the consumer catches up and no events are lost.
+Open Kafka UI → Consumers → `clickhouse-sink` and set **Refresh rate** to a few seconds. Click Start Collection and watch the lag metric: it shows how many messages the consumer is behind the producer. Then run `docker compose stop clickhouse`, watch the lag grow, and run `docker compose start clickhouse`: the consumer catches up and no events are lost.
 
 ### 3. Stop one source
 Use the **Student Lab** panel on the dashboard → Per-Source Stream Controls. Stop Bluesky and watch the velocity bars and Relative Velocity ratio update in real time.

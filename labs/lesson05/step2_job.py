@@ -1,7 +1,7 @@
 """Step 2 · Run a Spark job, the kind you would submit to EMR (about 5 minutes)
 The job: for every 10 minutes of the sale, revenue per product category,
-written as Parquet partitioned by time slot. The groupBy forces a SHUFFLE: rows with the same
-key must move to the same task, like the "reduce" side of MapReduce.
+written as Parquet partitioned by time slot. One line in main() makes Spark move
+rows between tasks (a SHUFFLE). See if you can spot it.
 
 Run:  python labs/lesson05/step2_job.py
       On EMR the same file runs with:  spark-submit step2_job.py

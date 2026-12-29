@@ -74,6 +74,6 @@ The longer `docker compose exec lab python labs/...` commands below do exactly t
 
 ## Going further
 
-- Load the `voucher_code` column too. Which table does it belong in?
+- Load the column that step 3 left out. Which table does it belong in?
 - Write the Athena-style query for revenue by product category per day, and estimate its cost.
 - Original AWS version (Glue, Athena, QuickSight with movies, shopping and rice-production data): see the Week 4 lab guide on eLearn.

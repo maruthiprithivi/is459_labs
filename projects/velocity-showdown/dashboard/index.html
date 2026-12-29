@@ -485,7 +485,7 @@ footer{text-align:center;padding:14px;font-size:0.58em;color:var(--bdr);font-fam
           <div class="scenario-icon">⚡</div>
           <div class="scenario-content">
             <div class="scenario-title">Kafka as a Rate Buffer <span class="scenario-src cross-src">All sources</span></div>
-            <div class="scenario-body">Bluesky produces 20 events/sec but ClickHouse batch-inserts every 2 seconds. Without Kafka, the consumer must match producer speed exactly. Use the controls above to stop Bluesky, then restart it — watch lag spike in the Kafka Anatomy panel then drain as the consumer catches up.</div>
+            <div class="scenario-body">Bluesky produces tens of events/sec but ClickHouse batch-inserts every 2 seconds. Without Kafka, the consumer must match producer speed exactly. Use the controls above to stop Bluesky, then restart it — watch lag spike in the Kafka Anatomy panel then drain as the consumer catches up.</div>
             <button class="scenario-q-btn" onclick="runQuery(&quot;SELECT source, count() AS total, round(count()/dateDiff('second',min(collected_at),max(collected_at)),2) AS avg_eps, formatDateTime(max(collected_at),'%H:%M:%S') AS last_seen FROM velocity_lab.events GROUP BY source ORDER BY avg_eps DESC&quot;)">Run: Throughput by source →</button>
           </div>
         </div>

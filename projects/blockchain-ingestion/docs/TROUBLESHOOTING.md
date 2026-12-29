@@ -1,5 +1,7 @@
 # Troubleshooting Guide
 
+> **Windows (PowerShell):** where a command says `curl`, type `curl.exe`. Plain `curl` is a different command in PowerShell.
+
 This guide helps resolve common issues when running the blockchain data ingestion system.
 
 ## Quick Diagnostic Commands
@@ -60,8 +62,10 @@ lsof -i :3001
 # OR on Windows
 netstat -ano | findstr :3001
 
-# Kill the process
-kill -9 <PID>
+# Stop that program
+kill <PID>
+# OR on Windows
+taskkill /PID <PID> /F
 ```
 
 **Solution 2:** Change port in docker-compose.yml

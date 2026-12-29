@@ -54,7 +54,7 @@ docker compose logs -f
 docker compose exec collector python -m unittest discover -s tests -v
 
 # Verify dashboard builds
-cd dashboard && npm run build
+npm --prefix dashboard run build
 ```
 
 ### 5. Submit Pull Request

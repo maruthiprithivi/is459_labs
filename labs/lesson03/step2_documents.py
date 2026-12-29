@@ -11,6 +11,7 @@ Run:  python labs/lesson03/step2_documents.py
 import argparse
 import os
 import time
+import warnings
 from collections import Counter
 
 import requests
@@ -24,6 +25,7 @@ KEY = "is459-student"
 
 def connect(mock):
     if not mock:
+        warnings.filterwarnings("ignore", message="DSA is deprecated")   # noise from a library inside pymongo
         from pymongo import MongoClient
         try:
             client = MongoClient(MONGO, serverSelectionTimeoutMS=2000)
@@ -31,7 +33,8 @@ def connect(mock):
             print(f"Connected to MongoDB at {MONGO}\n")
             return client
         except Exception as e:
-            print(f"Could not reach MongoDB ({e.__class__.__name__}). Using the in-memory stand-in.\n")
+            print(f"Could not reach MongoDB ({e.__class__.__name__}). Using the in-memory stand-in.\n"
+                  "To use the real one: docker compose --profile week03 up -d\n")
     import mongomock
     return mongomock.MongoClient()
 

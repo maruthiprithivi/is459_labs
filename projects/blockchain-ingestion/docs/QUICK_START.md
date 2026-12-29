@@ -1,5 +1,7 @@
 # Quick Start Reference
 
+> **Windows (PowerShell):** where a command says `curl`, type `curl.exe`. Plain `curl` is a different command in PowerShell.
+
 One-page command reference for the blockchain data ingestion system.
 
 ## Initial Setup
@@ -167,8 +169,8 @@ The numbers above show the format only.
 
 ```bash
 # Problem: Port already in use
-lsof -i :3001  # Find process
-kill -9 <PID>  # Kill process
+lsof -i :3001                  # Find the program. Windows: netstat -ano | findstr :3001
+kill <PID>                     # Stop it. Windows: taskkill /PID <PID> /F
 
 # Problem: Service won't start
 docker compose logs <service-name>
@@ -247,7 +249,7 @@ docker compose logs -f collector
 
 # Test changes
 curl http://localhost:8000/status
-open http://localhost:3001
+# Then open http://localhost:3001 in your browser
 ```
 
 ## Data Management

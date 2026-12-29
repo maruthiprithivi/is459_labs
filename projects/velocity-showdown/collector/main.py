@@ -5,9 +5,9 @@ Connects to three live, free public data streams and produces
 events to Kafka topics so students can see the anatomy live.
 
 Topics produced:
-  velocity.solana    → ~2.5 events/sec   [HIGH velocity]
+  velocity.solana    → a few events/sec  [HIGH velocity]
   velocity.bluesky   → tens of events/sec [VERY HIGH velocity]
-  velocity.wikipedia → ~0.3 events/sec   [LOW velocity]
+  velocity.wikipedia → 1 or 2 events/sec [LOW velocity]
 
 No API keys required. All sources are publicly accessible.
 Streaming protocols used:
@@ -171,7 +171,7 @@ def record(src: str, summary: str):
 # ── [VELOCITY HIGH] Solana ─────────────────────────────────────
 async def collect_solana(session: aiohttp.ClientSession, producer: AIOKafkaProducer):
     """
-    [VELOCITY] Solana produces ~2.5 slots/sec.
+    [VELOCITY] Solana produces a few slots/sec.
     We poll getSlot every 400ms and produce each new slot as a Kafka event.
     Kafka topic: velocity.solana
     """
@@ -271,7 +271,7 @@ async def collect_bluesky(session: aiohttp.ClientSession, producer: AIOKafkaProd
 # ── [VELOCITY LOW] Wikipedia SSE ───────────────────────────────
 async def collect_wikipedia(session: aiohttp.ClientSession, producer: AIOKafkaProducer):
     """
-    [VELOCITY] Wikipedia English edits: ~0.3/sec.
+    [VELOCITY] Wikipedia English edits: 1 or 2 a second.
     Uses Wikimedia EventStreams SSE — no API key required.
     User-Agent is required by Wikimedia bot policy (403 without it).
     Kafka topic: velocity.wikipedia

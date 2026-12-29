@@ -8,7 +8,7 @@ services:
 
   # ── 1. Kafka Broker (KRaft mode — no ZooKeeper needed) ──────
   kafka:
-    image: apache/kafka:4.4.0
+    build: ./kafka            # Apache Kafka 4.4.0 with the latest security fixes
     hostname: kafka
     container_name: velocity-kafka
     ports:
