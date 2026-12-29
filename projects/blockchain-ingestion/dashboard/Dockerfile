@@ -22,6 +22,8 @@ RUN npm run build
 
 # Stage 3: Runner (Production)
 FROM node:24-alpine AS runner
+# Alpine's latest security fixes, which can be newer than the base image
+RUN apk upgrade --no-cache
 WORKDIR /app
 
 ENV NODE_ENV=production
