@@ -20,6 +20,7 @@ This repository holds **code only**: lab scripts, the simulator, the Docker setu
 | `labs/selftest.py` | Runs every weekly step with small data | The definitive "does it work" check |
 | `data/` | Student outputs, on the laptop | Git-ignored. Never delete it without asking |
 | `docs/` | SETUP, TROUBLESHOOTING, ARCHITECTURE, CONTAINER, TEACHING-GUIDE | |
+| `playground/` | Week 6 and 7 exercises that run in the browser | Runs `sim/kafka.py`, `labs/lesson07/minikafka.py` and `labs/lesson06/minihdfs.py` unchanged. After changing any of them, run `python3 tools/test_playground.py` |
 | `tools/lab_docs.py` | Regenerates the diagram + command table in each lab README and `docs/ARCHITECTURE.md` | Edit diagrams there, not in the READMEs |
 | `tools/check_links.py` | Checks every relative link in the Markdown files | Run before committing docs |
 | `projects/` | Three standalone Docker labs, independent of the weekly labs | See [projects/AGENTS.md](projects/AGENTS.md) |
