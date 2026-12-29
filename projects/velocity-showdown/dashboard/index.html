@@ -389,7 +389,7 @@ footer{text-align:center;padding:14px;font-size:0.58em;color:var(--bdr);font-fam
     <div class="kafka-card">
       <h3>Open Kafka UI to see the anatomy →</h3>
       <div class="kafka-links">
-        <a href="http://localhost:8080/ui/clusters/velocity-showdown/topics" target="_blank" class="klink">
+        <a href="http://localhost:8080/ui/clusters/velocity-showdown/all-topics" target="_blank" class="klink">
           <div class="klink-left"><span class="klink-name">Topics</span><span class="klink-desc">velocity.solana · velocity.bluesky · velocity.wikipedia</span></div>
           <span class="klink-arrow">→</span>
         </a>
@@ -398,7 +398,7 @@ footer{text-align:center;padding:14px;font-size:0.58em;color:var(--bdr);font-fam
           <span class="klink-arrow">→</span>
         </a>
         <a href="http://localhost:8080/ui/clusters/velocity-showdown/consumer-groups/clickhouse-sink" target="_blank" class="klink">
-          <div class="klink-left"><span class="klink-name">Consumer Groups</span><span class="klink-desc">clickhouse-sink · see partition lag</span></div>
+          <div class="klink-left"><span class="klink-name">Consumers</span><span class="klink-desc">clickhouse-sink · see partition lag</span></div>
           <span class="klink-arrow">→</span>
         </a>
       </div>
@@ -534,22 +534,40 @@ async function checkKafkaReady() {
     updateAnatomy(meta);
     if (!kafkaReady && meta.broker && meta.broker.status === 'ready') {
       kafkaReady = true;
-      enableStartButton();
+      if (!document.getElementById('dot').classList.contains('live')) enableStartButton();
       clearInterval(readyPoller);
     }
   } catch(e) {}
 }
 
+function showLive() {
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('btn-stop').disabled = false;
+  document.getElementById('dot').classList.add('live');
+  document.getElementById('status-lbl').textContent = 'Live';
+  clearInterval(polling); clearInterval(chPolling);
+  polling   = setInterval(fetchStatus, 1000);
+  chPolling = setInterval(fetchChStats, 2000);
+  fetchChStats();
+}
+function showStopped() {
+  clearInterval(polling); clearInterval(chPolling);
+  document.getElementById('dot').classList.remove('live');
+  document.getElementById('status-lbl').textContent = 'Stopped';
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('btn-stop').disabled = true;
+  setTimeout(fetchChStats, 3000);          // the consumer's last micro-batch
+}
 async function startCollection() {
   document.getElementById('btn-start').disabled = true;
   try {
-    await fetch(`${API}/start`, {method:'POST'});
-    document.getElementById('btn-stop').disabled = false;
-    document.getElementById('dot').classList.add('live');
-    document.getElementById('status-lbl').textContent = 'Live';
-    polling   = setInterval(fetchStatus, 1000);
-    chPolling = setInterval(fetchChStats, 2000);
-    fetchChStats();
+    const r = await fetch(`${API}/start`, {method:'POST'});
+    if (!r.ok) {
+      document.getElementById('btn-start').disabled = false;
+      alert((await r.json()).detail || 'Could not start. Try again in a few seconds.');
+      return;
+    }
+    showLive();
   } catch(e) {
     document.getElementById('btn-start').disabled = false;
     alert('Cannot reach collector at localhost:8000. Is docker compose running?');
@@ -557,12 +575,7 @@ async function startCollection() {
 }
 async function stopCollection() {
   await fetch(`${API}/stop`, {method:'POST'});
-  clearInterval(polling);
-  clearInterval(chPolling);
-  document.getElementById('dot').classList.remove('live');
-  document.getElementById('status-lbl').textContent = 'Stopped';
-  document.getElementById('btn-start').disabled = false;
-  document.getElementById('btn-stop').disabled = true;
+  showStopped();
 }
 async function fetchStatus() {
   try {
@@ -570,7 +583,11 @@ async function fetchStatus() {
       fetch(`${API}/status`),
       fetch(`${API}/kafka-meta`),
     ]);
-    update(await sr.json());
+    const status = await sr.json();
+    const live = document.getElementById('dot').classList.contains('live');
+    if (status.is_running && !live) showLive();        // page reloaded during a run
+    if (!status.is_running && live) showStopped();     // stopped by the storage limit or from another tab
+    update(status);
     updateAnatomy(await mr.json());
   } catch(e) {}
 }
@@ -648,8 +665,9 @@ function fmtOffset(n) {
   return n >= 1e6 ? (n/1e6).toFixed(2)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
 }
 function lagClass(n) {
-  if (n <= 5)  return 'lag-ok';
-  if (n <= 20) return 'lag-warn';
+  // The consumer inserts in 2-second batches, so a lag of about 2 seconds of events is normal
+  if (n <= 250)  return 'lag-ok';
+  if (n <= 1000) return 'lag-warn';
   return 'lag-hot';
 }
 function updateAnatomy(meta) {
@@ -757,7 +775,8 @@ async function toggleSource(source) {
   const running = _srcRunning[source];
   try {
     const endpoint = running ? `/stop/${source}` : `/start/${source}`;
-    await fetch(`${API}${endpoint}`, { method: 'POST' });
+    const r = await (await fetch(`${API}${endpoint}`, { method: 'POST' })).json();
+    if (r.error || r.detail) { alert(r.error || r.detail); return; }
     _srcRunning[source] = !running;
     updateSourceBtn(source);
   } catch(e) {}
@@ -784,7 +803,8 @@ async function runQuery(sql) {
   if (!resultEl) return;
   resultEl.innerHTML = '<div style="font-family:var(--mono);font-size:0.62em;color:var(--mu);padding:8px 0">Running query…</div>';
   try {
-    const url = `http://localhost:8123/?query=${encodeURIComponent(sql)}&default_format=JSON&user=default&password=velocity_pass`;
+    // add_http_cors_header lets this page (port 3001) read an answer from ClickHouse (port 8123)
+    const url = `http://localhost:8123/?query=${encodeURIComponent(sql)}&default_format=JSON&user=default&password=velocity_pass&add_http_cors_header=1`;
     const r = await fetch(url);
     if (!r.ok) { resultEl.innerHTML = `<div class="q-error">ClickHouse error: ${r.status}</div>`; return; }
     const d = await r.json();
@@ -806,7 +826,7 @@ function renderTable(el, rows, meta) {
 function syncSourceButtons(data) {
   if (!data || !data.sources) return;
   for (const [src, info] of Object.entries(data.sources)) {
-    _srcRunning[src] = info.running !== undefined ? info.running : _srcRunning[src];
+    if (data.is_running) _srcRunning[src] = info.running;
     updateSourceBtn(src);
   }
   // Also check paused_reason for storage warning fallback

@@ -9,6 +9,7 @@ name: is459
 x-lab-image: &lab-image
   image: ghcr.io/maruthiprithivi/is459-lab:2026.1
   build: ./image
+  security_opt: ["no-new-privileges:true"]
 
 services:
   lab:
@@ -59,7 +60,7 @@ services:
   # Started only with:  docker compose --profile week07 up -d
   # Inside the network it is kafka:9092; from your laptop, localhost:29092.
   kafka:
-    image: apache/kafka:4.1.0
+    image: apache/kafka:4.4.0
     container_name: is459-kafka
     profiles: ["week07"]
     ports:

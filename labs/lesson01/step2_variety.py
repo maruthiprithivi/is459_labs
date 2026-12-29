@@ -12,10 +12,13 @@ from pathlib import Path
 
 import duckdb
 
+from labs.needs import need
+
 D = Path("data/lesson01")
 
 
 def main():
+    need(D / "events.parquet", 1, 1)
     print("STRUCTURED: events.parquet")
     print(duckdb.sql(f"DESCRIBE SELECT * FROM '{D / 'events.parquet'}'").df()[["column_name", "column_type"]].to_string(index=False))
 

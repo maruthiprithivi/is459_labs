@@ -5,8 +5,10 @@ Self-contained Docker labs that sit beside the weekly course labs. Each folder h
 | Project | Use it for | Start (macOS) | Start (Windows PowerShell) | Opens | Needs internet |
 | --- | --- | --- | --- | --- | --- |
 | [velocity-showdown](velocity-showdown/README.md) | Streaming demo: Solana, Bluesky and Wikipedia events through Kafka into ClickHouse; compare velocity live | `./quickstart.sh` | `.\quickstart.ps1` | http://localhost:3001 | Yes (live streams) |
-| [blockchain-ingestion](blockchain-ingestion/README.md) | Ingestion project: Bitcoin and Solana blocks into ClickHouse with compression codecs, a FastAPI collector and a Next.js dashboard; nine exercises | `./scripts/start.sh` | `.\scripts\start.ps1` | http://localhost:3001 | Yes (public RPC) |
+| [blockchain-ingestion](blockchain-ingestion/README.md) | Ingestion project: Bitcoin and Solana blocks into ClickHouse with compression codecs, a FastAPI collector and a Next.js dashboard; 16 exercises | `./scripts/start.sh` | `.\scripts\start.ps1` | http://localhost:3001 | Yes (public RPC) |
 | [campusstream-agent-lab](campusstream-agent-lab/README.md) | Guest lecture: ClickHouse plus a small local AI model that plans a query, runs it read-only and builds a dashboard | `bash lab.sh setup` | `.\lab.ps1 setup` | http://localhost:8090 | First run only (1.1 GB model) |
+
+Check that a project works before class: `./verify.sh` (velocity-showdown), `./scripts/verify.sh` (blockchain-ingestion) or `bash lab.sh postflight` (campusstream-agent-lab). Windows has the same scripts ending in `.ps1`. Which project fits after which week: [the learning path](../docs/LEARNING-PATH.md#after-the-weekly-labs-the-projects).
 
 If PowerShell refuses to run a script, prefix it: `powershell -NoProfile -ExecutionPolicy Bypass -File .\<script>.ps1`.
 

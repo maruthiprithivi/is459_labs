@@ -91,6 +91,9 @@ Check the containers are up: `docker compose ps` should show `is459-lab` and `is
 **`manifest unknown` / `denied` / `not found` when pulling `ghcr.io/maruthiprithivi/is459-lab`**
 The published image isn't reachable. `setup` then builds the same image on your laptop automatically (about 5 minutes). To do it by hand: `docker compose build lab && docker compose up -d`.
 
+**`Package 'openjdk-17-jre-headless' has no installation candidate` / `Build failed` during setup**
+Your copy of the labs is from before this was fixed. Run `git pull` in the `is459_labs` folder (or download a fresh ZIP), then run `setup` again.
+
 **Download stalls on campus Wi-Fi**
 Try again later or on another network; Docker resumes partial downloads. `setup` downloads about 1.5 GB once.
 
@@ -108,11 +111,14 @@ Same: `./lab.sh start`. If it was running and stopped, `docker compose logs lab 
 **`ModuleNotFoundError` inside the container**
 Your image is older than the labs. Run `./lab.sh update` (it runs `git pull` and pulls the new image), then `./lab.sh start`.
 
+**`This step reads data/..., which Week 1 step 1 makes`**
+Steps build on each other. Run the command the message shows, then your step again. To run a whole week in order: `./lab.sh week 1` (Windows: `.\lab.ps1 week 1`).
+
 **`Connection refused` to `http://sim:8000`**
 The simulator isn't healthy yet, or crashed. `docker compose logs sim --tail 40`, then `./lab.sh start`.
 
 **My numbers don't match my neighbour's**
-Every dataset is seeded, so they should, apart from Week 2 step 1 (live prices) and Week 5 timings (your CPU). Rerun the earlier steps of that week in order: later steps read files the earlier ones wrote in `data/`.
+You may have made the data with a different `--events` value. Run Week 1 step 1 again without options. Every dataset is seeded, so the numbers should match, apart from Week 2 step 1 (live prices) and Week 5 timings (your CPU). Rerun the earlier steps of that week in order: later steps read files the earlier ones wrote in `data/`.
 
 ## Week-specific
 
@@ -125,6 +131,7 @@ Every dataset is seeded, so they should, apart from Week 2 step 1 (live prices) 
 | 5 | Spark UI at :4040 is blank | It only exists while a Spark step runs. |
 | 5 | `Java gateway process exited` | Not enough memory for Spark: give Docker 4 GB or more, close other apps, rerun. |
 | 6 | A DataNode stays dead | Step 2 kills one on purpose. Rerun step 1 to rebuild the cluster, or revive it: `docker compose exec lab python labs/lesson06/hdfs.py revive dn2` (use the name step 2 printed). |
+| 7 | `The mini cluster has no 'orders' topic yet` | The mini cluster lives in memory, so `stop`, a restart or `check` empties it. Run step 1 again. |
 | 7 | Results differ after rerunning step 2 or 3 | The mini cluster keeps state between runs. Run steps 1, 2 and 3 again in order: step 1 resets the cluster. |
 | 7 | Real broker: `NoBrokersAvailable` | Start it first: `docker compose --profile week07 up -d`, wait 20 seconds. |
 

@@ -16,6 +16,8 @@ from collections import defaultdict, namedtuple
 
 import requests
 
+from labs.needs import how_to_run
+
 SIM = os.environ.get("SIM_URL", "http://localhost:8000")
 TopicPartition = namedtuple("TopicPartition", "topic partition")
 ConsumerRecord = namedtuple("ConsumerRecord", "topic partition offset key value")
@@ -44,6 +46,12 @@ class KafkaAdminClient:
 
     def describe_topic(self, name):
         return _get("/describe", topic=name)
+
+    def require_topic(self, name):
+        """The mini cluster lives in memory, so a restart of the lab empties it."""
+        if name not in _get("/topics"):
+            raise SystemExit(f"\nThe mini cluster has no '{name}' topic yet (it is empty after a restart of the lab). "
+                             f"Run Week 7 step 1 first:\n{how_to_run(7, 1)}")
 
     def stop_broker(self, broker):
         return _post(f"/broker/{broker}/stop")

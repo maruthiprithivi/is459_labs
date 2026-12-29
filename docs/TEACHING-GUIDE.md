@@ -28,9 +28,10 @@ Every lab follows one concrete case so students have something to hold on to:
 ## Rules for lab code
 
 - **Deterministic.** Every generator takes a fixed seed, so every laptop prints the same numbers and answers can be checked. Week 2 step 1 (live prices) and Week 5 timings are the only exceptions, and the README says so.
-- **Offline by default.** The only network call is Week 2's Coinbase public API (no key, 10 requests a second per IP, fine behind one campus IP). Every live call has a recorded replay in `sim/` (`/cb`), used automatically when the network fails and for all discussion numbers. CoinGecko's keyless tier (about 5 calls a minute per IP) is not usable in class.
+- **Offline by default.** The only network call is Week 2's Coinbase public API (no key, 10 requests a second per IP, shared by the whole class behind one campus IP, so some students may get the replay). Every live call has a recorded replay in `sim/` (`/cb`), used automatically when the network fails and for all discussion numbers. CoinGecko's keyless tier (about 5 calls a minute per IP) is not usable in class.
 - **Fictional data.** Shops, products, users and shop prices are invented. Don't use real people or companies except for public reference data like Week 2's prices.
 - **One step, one idea.** Each `stepN_*.py` starts with a docstring: what it teaches, how to run it, which earlier step's files it reads. It writes only under `data/lessonNN/`.
+- **Build on earlier weeks.** Reuse an earlier week's files or idea where it fits, and add the link to `BUILDS` in `tools/lab_docs.py`. A step that reads another step's file calls `need()` from `labs/needs.py`, so a student who skipped it gets a command to run, not a traceback.
 - **Fallbacks.** If a step needs an optional service (MongoDB in Week 3, a real Kafka broker in Week 7), it falls back to a stand-in when the service isn't running and says so.
 - **Teaching models for clusters.** Hadoop and Kafka are too heavy to run as real multi-node clusters on a student laptop. Weeks 6 and 7 use small Python models that follow the real rules: Mini HDFS (`labs/lesson06/minihdfs.py`: NameNode metadata, four DataNodes, 16 MB blocks, replication 3, fsck, re-replication, real Hadoop Streaming mapper and reducer) and Mini Kafka (`sim/kafka.py`: three brokers, leaders and in-sync replicas, Kafka's murmur2 partitioner checked against Kafka's test vectors, the range assignor, committed offsets, lag, leader election). The real tools stay available (`labs/lesson07/real_kafka.py` with the `week07` profile).
 - **Numbers on lecture material come from real lab runs**, labelled "measured on one laptop". Never invent a benchmark.
@@ -41,7 +42,7 @@ One image (`ghcr.io/maruthiprithivi/is459-lab:<tag>`) is downloaded in Week 1 an
 
 - A new Python library is pinned in `image/requirements.txt` and means a new image tag (`2026.1` → `2026.2`). Avoid mid-term bumps: each is another 1.5 GB download for students.
 - New services go in `docker-compose.yml` under a profile (`week03`: MongoDB, `week07`: Kafka), so Week 1 stays light.
-- Spark runs inside the lab image in local mode (pyspark + Java 17), UI on port 4040.
+- Spark runs inside the lab image in local mode (pyspark + Java 21), UI on port 4040.
 
 ## Adding or changing a lab (checklist)
 
@@ -50,4 +51,4 @@ One image (`ghcr.io/maruthiprithivi/is459-lab:<tag>`) is downloaded in Week 1 an
 3. Add the steps to `labs/selftest.py` with small data and run it: `./lab.sh check`.
 4. Update the diagrams and the macOS/Windows command tables: edit the diagram for that week in `tools/lab_docs.py`, then run `python3 tools/lab_docs.py` from the repository root. It rewrites the generated block in each lab README (between `<!-- generated:arch -->` markers) and `docs/ARCHITECTURE.md`.
 5. Record the numbers students will see, with the machine they came from, in the instructor answer file.
-6. Push. CI checks every compose file, compiles every Python file, checks links, and rebuilds the image only when `image/` or `sim/` change.
+6. Open a pull request. CI checks links, compose files and both launchers, builds the image and runs every step in it. Merging publishes a new image only when `image/` changed.

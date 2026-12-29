@@ -1,0 +1,45 @@
+name: Probe (temporary, removed before merging)
+on:
+  push:
+    branches: [fix-setup-and-security]
+permissions:
+  contents: read
+jobs:
+  digests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Digests and platforms
+        run: |
+          for i in python:3.12-slim-trixie clickhouse/clickhouse-server:26.8-alpine clickhouse/clickhouse-server:26.8 mongo:8.0 apache/kafka:4.4.0 ghcr.io/kafbat/kafka-ui:v1.5.1 nginx:1.30-alpine node:24-alpine anchore/grype:v0.124.0; do
+            echo "$i $(docker buildx imagetools inspect "$i" --format '{{.Manifest.Digest}}') $(docker buildx imagetools inspect "$i" --raw | jq -r '[.manifests[]?.platform | select(.os!="unknown") | .os+"/"+.architecture] | unique | join(",")')"
+          done
+      - name: llama.cpp builds
+        run: |
+          skopeo list-tags docker://ghcr.io/ggml-org/llama.cpp | grep -oE '"server-b1[23][0-9]{3}"' | tr -d '"' | sort -V | tail -40 | tr '\n' ' '
+          docker run --rm --entrypoint /app/llama-server ghcr.io/ggml-org/llama.cpp:server@sha256:143926008cbbbab8fae8fd87809875af3e42d3d676c30c11c55c0f3f683a5a07 --version
+      - name: Versions the labs used until now
+        run: |
+          python3 - <<'P'
+          import runpy, collections
+          m = runpy.run_path("tools/scan_images.py", run_name="x")
+          for i in ["apache/kafka:4.1.0", "provectuslabs/kafka-ui:latest", "clickhouse/clickhouse-server:26.2", "clickhouse/clickhouse-server:25.10-alpine",
+                    "ghcr.io/ggml-org/llama.cpp:server@sha256:143926008cbbbab8fae8fd87809875af3e42d3d676c30c11c55c0f3f683a5a07", "nginx:alpine"]:
+              m["run"](["docker", "pull", "-q", i])
+              c, todo, _ = m["scan"](i)
+              print("BEFORE", i, dict((f"{k[0]}{' fixable' if k[1] else ''}", v) for k, v in sorted(c.items())), flush=True)
+              for t in todo[:12]: print("   ", t)
+          P
+  setup-from-scratch:
+    # Joseph's situation: nothing published yet, so setup has to build the image itself.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: ./lab.sh setup
+      - run: ./lab.sh check
+      - run: docker compose exec -T lab sh -c 'cat /etc/os-release | head -2; java -version 2>&1; python --version; pip --version; pip freeze | wc -l; dpkg -l | wc -l'; docker images
+      - run: python3 tools/scan_images.py . || true

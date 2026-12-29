@@ -10,13 +10,14 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+from labs.needs import need
+
 SRC = Path("data/lesson03/orders_clean.jsonl")
 ZONE = Path("data/lake/loading/source=shoplah_orders")
 
 
 def main():
-    if not SRC.exists():
-        raise SystemExit("Run step1_queue.py first.")
+    need(SRC, 3, 1)
     groups = defaultdict(list)
     for line in SRC.read_text().splitlines():
         m = json.loads(line)

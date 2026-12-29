@@ -184,7 +184,7 @@ WHERE id = 1;
 
 **Verification:**
 1. Run this query in ClickHouse
-2. Check API response: `curl http://localhost:8000/api/status`
+2. Check API response: `curl http://localhost:8000/status`
 3. Compare `calculated_records_per_second` (SQL) with `records_per_second` (API)
 4. They should match (within rounding differences)
 
@@ -233,13 +233,13 @@ LIMIT 100;
 SELECT 
     table,
     sum(rows) AS total_rows,
-    formatReadableSize(sum(bytes)) AS uncompressed_size,
+    formatReadableSize(sum(data_uncompressed_bytes)) AS uncompressed_size,
     formatReadableSize(sum(bytes_on_disk)) AS compressed_size,
-    round((1 - sum(bytes_on_disk) / sum(bytes)) * 100, 2) AS compression_ratio_percent
+    round((1 - sum(bytes_on_disk) / sum(data_uncompressed_bytes)) * 100, 2) AS compression_ratio_percent
 FROM system.parts
 WHERE database = 'blockchain_data' AND active = 1
 GROUP BY table
-ORDER BY sum(bytes) DESC;
+ORDER BY sum(data_uncompressed_bytes) DESC;
 ```
 
 ### Collection Metrics Summary
@@ -334,11 +334,11 @@ SELECT
     count() AS total_rows,
     avg(length(toString(signature)) +
         length(toString(timestamp)) +
-        length(toString(signer)) +
+        length(toString(block_hash)) +
         8 + 4) AS avg_row_bytes,
     ceil(4096 / avg(length(toString(signature)) +
         length(toString(timestamp)) +
-        length(toString(signer)) +
+        length(toString(block_hash)) +
         8 + 4)) AS optimal_page_size_for_4kb
 FROM solana_transactions
 LIMIT 1000;
@@ -373,41 +373,41 @@ LIMIT 550;  -- Fetch enough for ~55 pages at 10 rows/page
 
 ### Data Quality Checks
 
-Query the `data_quality` table to identify issues:
+Query the `data_quality` table. It holds only records with an issue or a warning, so clean records don't appear. A `Zero fee` warning on the first Bitcoin transaction of a block is normal: that is the coinbase transaction, the miner's reward.
 
 ```sql
--- View all data quality issues
+-- Latest issues and warnings
 SELECT
-    check_time,
-    blockchain,
-    metric_name,
-    status,
-    details
+    detected_at,
+    source,
+    record_type,
+    record_id,
+    quality_level,
+    issues,
+    warnings
 FROM data_quality
-WHERE status = 'ERROR'
-ORDER BY check_time DESC
+ORDER BY detected_at DESC
 LIMIT 20;
 
--- Count issues by blockchain
+-- Count by source and record type
 SELECT
-    blockchain,
-    metric_name,
-    count() AS issue_count
+    source,
+    record_type,
+    sum(issue_count) AS total_issues,
+    sum(warning_count) AS total_warnings
 FROM data_quality
-WHERE status = 'ERROR'
-GROUP BY blockchain, metric_name
-ORDER BY issue_count DESC;
+GROUP BY source, record_type
+ORDER BY total_issues DESC, total_warnings DESC;
 
 -- Data quality over time
 SELECT
-    toStartOfDay(check_time) AS day,
-    blockchain,
-    countIf(status = 'OK') AS passed_checks,
-    countIf(status = 'ERROR') AS failed_checks,
-    (countIf(status = 'OK') * 100.0 / count()) AS pass_rate_percent
+    toStartOfDay(detected_at) AS day,
+    source,
+    count() AS flagged_records,
+    round(avg(quality_score), 3) AS avg_score
 FROM data_quality
-GROUP BY day, blockchain
-ORDER BY day, blockchain;
+GROUP BY day, source
+ORDER BY day, source;
 ```
 
 ### Pagination Performance Comparison
@@ -442,7 +442,8 @@ LIMIT 10;
 1. **Use Appropriate Time Ranges**: When querying large datasets, always filter by timestamp to reduce the amount of data scanned.
 
    ```sql
-   WHERE timestamp >= now() - INTERVAL 1 HOUR
+   SELECT count() FROM solana_transactions
+   WHERE timestamp >= now() - INTERVAL 1 HOUR;
    ```
 
 2. **Leverage Partitioning**: The tables are partitioned by month. Queries that filter by date will automatically benefit from partition pruning.

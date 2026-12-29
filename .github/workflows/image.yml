@@ -1,50 +1,118 @@
-name: Build and publish the lab image
+name: Test and publish the lab image
 
 on:
   push:
     branches: [main]
-    paths: ["image/**", "sim/**", ".github/workflows/image.yml"]
-  workflow_dispatch:
+    paths: &paths ["image/**", "sim/**", "labs/**", "lab.sh", "docker-compose.yml", "tools/scan_images.py", "tools/grype.yaml", ".github/workflows/image.yml"]
+  pull_request:
+    paths: *paths
+  schedule:
+    - cron: "17 21 * * 0"    # Mondays 05:17 in Singapore: test and scan the image students already have
+  workflow_dispatch:          # run it on main to publish a fresh build with the latest security fixes
 
 permissions:
   contents: read
-  packages: write
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/is459-lab
   TAG: "2026.1"
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  lab:
+    # Both kinds of student laptop: Intel/AMD (amd64), and Apple Silicon or Windows on ARM (arm64).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write         # used only by the last step, and only on main
+    outputs:
+      publish: ${{ steps.publish.outputs.publish }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      # Build for this runner first and smoke-test it before publishing.
-      - name: Build test image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./image
-          load: true
-          tags: is459-lab:test
-      - name: Smoke test labs
+          fetch-depth: 0
+      # Only main publishes, and only when the image itself changed: a new image is a
+      # download of about 1.5 GB for every student who runs `update`.
+      - name: Will this run publish?
+        id: publish
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          docker run --rm -v "$PWD:/workspace" -w /workspace is459-lab:test \
-            bash -c "uvicorn sim.app:app --port 8000 & sleep 4 && SIM_URL=http://localhost:8000 python labs/selftest.py"
+          publish=false
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            case "$GITHUB_EVENT_NAME" in
+              workflow_dispatch) publish=true ;;
+              push) git diff --quiet "$BEFORE" HEAD -- image || publish=true ;;
+            esac
+          fi
+          echo "publish=$publish" | tee -a "$GITHUB_OUTPUT"
 
-      - name: Publish multi-arch image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./image
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: |
-            ${{ env.IMAGE }}:${{ env.TAG }}
-            ${{ env.IMAGE }}:latest
+      - name: Build the image
+        if: github.event_name != 'schedule'
+        run: docker compose build --pull lab
+      - name: Download the published image
+        if: github.event_name == 'schedule'
+        run: docker compose pull lab
+
+      # From here on, exactly what a student does.
+      - name: Start the lab with MongoDB
+        run: ./lab.sh start 3
+      - name: Check every step on small data
+        run: ./lab.sh check
+      - name: Run every week in full, in order
+        run: for w in 1 2 3 4 5 6 7; do ./lab.sh week $w | tee -a weeks.log; done
+        shell: bash
+      - name: Week 3 used the real MongoDB, and Week 4 found Week 3's orders
+        run: grep "Connected to MongoDB" weeks.log && grep "Table shoplah_orders" weeks.log
+      - name: Week 7 on a real Kafka broker
+        run: |
+          docker compose --profile week07 up -d
+          for _ in $(seq 30); do docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list && break; sleep 2; done
+          docker compose exec -T lab python labs/lesson07/real_kafka.py | tee kafka.log
+          grep "total 4,635" kafka.log
+      - name: Jupyter answers localhost, and refuses any other name
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8888/api)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://localhost:8888/api)" = 403
+      - if: failure()
+        run: ./lab.sh doctor
+      - run: ./lab.sh stop
+      - name: No known serious vulnerability with a fix
+        run: python3 tools/scan_images.py .
+
+      - name: Push the image that was just tested
+        if: steps.publish.outputs.publish == 'true'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "$IMAGE:$TAG" "$IMAGE:$TAG-${{ matrix.arch }}"
+          docker push "$IMAGE:$TAG-${{ matrix.arch }}"
+
+  publish:
+    needs: lab
+    if: needs.lab.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Join both images under one tag
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$IMAGE:$TAG" -t "$IMAGE:latest" "$IMAGE:$TAG-amd64" "$IMAGE:$TAG-arm64"
+      # Students pull without logging in. A new GHCR package can start out private,
+      # and then every student gets "denied", so fail loudly here instead.
+      - name: Students can download it without logging in
+        run: |
+          docker logout ghcr.io
+          docker manifest inspect "$IMAGE:$TAG" > /dev/null || {
+            echo "::error::$IMAGE:$TAG is published but not public. Open the package on GitHub > Package settings > Change visibility > Public, then re-run this job."
+            exit 1
+          }

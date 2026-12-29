@@ -7,12 +7,12 @@ Students download one image in Week 1 and use it for every lab in the term.
 | | |
 |---|---|
 | Name | `ghcr.io/maruthiprithivi/is459-lab:2026.1` (also tagged `latest`) |
-| Base | `python:3.12-slim` |
+| Base | `python:3.12-slim-trixie` (Debian 13, the current stable release) |
 | Platforms | linux/amd64 and linux/arm64 (Intel, AMD and Apple Silicon) |
 | Size | about 1.5 GB to download (Java and Spark are most of it) |
 | Built by | `.github/workflows/image.yml` when `image/` changes on `main` |
 
-What is inside (all pinned in `image/requirements.txt`):
+What is inside (pinned in `image/requirements.txt`; the packages they need are pinned in `image/constraints.txt`):
 
 | Purpose | Packages |
 |---|---|
@@ -22,8 +22,8 @@ What is inside (all pinned in `image/requirements.txt`):
 | Simulator | fastapi 0.162.2, uvicorn 0.54.0, sse-starlette 3.7.0 |
 | Documents (Week 3) | pymongo 4.19.0, mongomock 4.3.0 |
 | Charts (Week 4) | matplotlib 3.11.2 |
-| Spark (Week 5) | pyspark 4.3.0, with openjdk-17-jre-headless from apt |
-| Kafka client (Week 7, optional real broker) | kafka-python 2.2.15 |
+| Spark (Week 5) | pyspark 4.3.0, with openjdk-21-jre-headless from apt |
+| Kafka client (Week 7, optional real broker) | kafka-python 2.3.3 |
 | Linux tools | curl, less, nano, tree, jq, procps, tini |
 
 ## The services
@@ -36,7 +36,7 @@ What is inside (all pinned in `image/requirements.txt`):
 | `sim` | `uvicorn sim.app:app`: the ShopLah event stream and orders queue, the RivalMart website and API | 127.0.0.1:8000 |
 | `lab` (Spark UI) | Shown only while a Spark step runs (Week 5) | 127.0.0.1:4040 |
 | `mongo` | `mongo:8.0`, profile `week03` only; data in the `mongo-data` volume | 127.0.0.1:27017 |
-| `kafka` | `apache/kafka:4.1.0` in KRaft mode, profile `week07` only (optional); `kafka:9092` inside the network | 127.0.0.1:29092 |
+| `kafka` | `apache/kafka:4.4.0` in KRaft mode, profile `week07` only (optional); `kafka:9092` inside the network | 127.0.0.1:29092 |
 
 Inside the network, the lab reaches the simulator at `http://sim:8000` (the `SIM_URL` variable). Ports bind to 127.0.0.1 so nobody else on campus Wi-Fi can reach a student’s Jupyter.
 
@@ -64,12 +64,21 @@ All data is generated from fixed seeds, so every student sees the same products 
 
 ## Releasing a new image version
 
-1. Pin the new library in `image/requirements.txt`.
+1. Pin the new library in `image/requirements.txt`, then run `python3 tools/pin_packages.py` (needs `pip install uv`). It updates `image/constraints.txt`.
 2. Change the tag in `docker-compose.yml` and in `.github/workflows/image.yml` (`2026.1` → `2026.2`).
-3. Push to `main`. CI builds a test image and runs `labs/selftest.py` inside it. It publishes only if the test passes.
-4. Tell students: `./lab.sh update` (Windows: `.\lab.ps1 update`).
+3. Open a pull request. CI builds the image for Intel/AMD and for ARM laptops, runs every lab in it and scans it. Nothing is published yet.
+4. Merge. CI does the same again on `main`, then publishes the two images it tested under one tag.
+5. Tell students: `./lab.sh update` (Windows: `.\lab.ps1 update`).
 
 Avoid changing versions mid-term unless a lab needs it. Each new version is another 1 GB download for students on slow connections.
+
+## Keeping it safe
+
+- **Supported versions.** Debian 13, Python 3.12 and Java 21 all still get security fixes. The build installs Debian's latest ones.
+- **Exact versions.** Every Python package is pinned, including the indirect ones. `tools/pin_packages.py` skips anything published in the last 7 days, because most hijacked packages are found within days. GitHub Actions are pinned to a commit.
+- **Scanned before publishing.** `tools/scan_images.py` checks every image the labs use, MongoDB and Kafka included. A high or critical vulnerability that has a fix stops the release. The exceptions, each with a reason, are in `tools/grype.yaml`.
+- **Checked every Monday.** Both workflows test and scan again, and GitHub emails you if one fails. If the lab image needs a fix, open **Actions › Test and publish the lab image › Run workflow** on `main`, then tell students to run `update`.
+- **Reachable only from the laptop.** Ports bind to 127.0.0.1, and Jupyter refuses any name other than `localhost`. Jupyter has no password and runs as root inside its container, so never publish its port to a network.
 
 ## Adding services for later weeks
 
@@ -81,7 +90,7 @@ MongoDB (Week 3) and Kafka (Week 7) already work this way. The Kafka service has
 
 1. The public GitHub repository is `maruthiprithivi/is459_labs`.
 2. In the repository settings, allow GitHub Actions to write packages. The workflow then publishes to GHCR.
-3. After the first run, open the package on GitHub and set its visibility to **Public**, so students can pull without logging in.
+3. After the first run, open the package on GitHub and set its visibility to **Public**, so students can pull without logging in. The last step of the workflow fails until you do; re-run it afterwards.
 4. On a clean laptop, test with `./lab.sh setup && ./lab.sh check` (Windows: `.\lab.ps1 setup` then `.\lab.ps1 check`).
 
 Fallback: if the registry is unavailable, `docker compose up -d --build` builds the same image locally from `image/` in about 5 minutes.

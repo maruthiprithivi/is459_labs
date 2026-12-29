@@ -1,0 +1,8 @@
+# Written by tools/pin_packages.py. Edit requirements.txt, then run that script.
+aiokafka==0.15.0
+backports-zstd==1.9.0 ; python_full_version < '3.14'
+certifi==2026.11.20
+clickhouse-connect==1.14.0
+lz4==4.4.5 ; python_full_version < '3.14'
+tzdata==2026.6 ; sys_platform == 'win32'
+urllib3==2.8.1

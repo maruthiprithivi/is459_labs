@@ -7,6 +7,19 @@ The cluster is a mini Kafka inside the simulator (`sim/kafka.py`): 3 brokers, pa
 **Time:** about 30 minutes in class: 15 to 20 minutes to run and explore, then 10 to 15 minutes of discussion. **You need:** the lab container running.
 
 <!-- generated:arch -->
+## How this week connects
+
+| | |
+| --- | --- |
+| **You need** | Nothing. Step 1 creates the messages. |
+| **Data it reuses** | The same order log as Week 3 (`sim/orders.py`) |
+| **Ideas it builds on** | Week 3's queue and offsets<br>Week 6's replication and failures<br>Week 2's polling |
+| **Leads to** | The velocity-showdown project runs a real Kafka broker with three live streams |
+
+**Connect the weeks (optional).** Step 1 says some messages had no order_id. Find the same number in the output of Week 3 step 1. What did Week 3 do with those messages, and what happens to them here?
+
+The whole route is in [the learning path](../../docs/LEARNING-PATH.md).
+
 ## How the lab fits together
 
 ```mermaid
@@ -41,6 +54,7 @@ Open the `is459_labs` folder in Terminal (macOS) or PowerShell (Windows). The la
 | Step 1 | `./lab.sh step 7 1` | `.\lab.ps1 step 7 1` |
 | Step 2 | `./lab.sh step 7 2` | `.\lab.ps1 step 7 2` |
 | Step 3 | `./lab.sh step 7 3` | `.\lab.ps1 step 7 3` |
+| All steps in order | `./lab.sh week 7` | `.\lab.ps1 week 7` |
 | Something wrong? | `./lab.sh doctor` | `.\lab.ps1 doctor` |
 
 The longer `docker compose exec lab python labs/...` commands below do exactly the same thing and also work in both shells. If PowerShell blocks the script, see [Windows: scripts are disabled](../../docs/TROUBLESHOOTING.md#windows-running-scripts-is-disabled).

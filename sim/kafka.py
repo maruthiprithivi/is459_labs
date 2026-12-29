@@ -71,6 +71,17 @@ def _topic(name):
     return STATE["topics"][name]
 
 
+def _group(name):
+    if name not in STATE["groups"]:
+        raise HTTPException(404, f"unknown consumer group {name}: no consumer has joined it yet")
+    return STATE["groups"][name]
+
+
+def _broker(broker):
+    if broker not in BROKERS:
+        raise HTTPException(404, f"unknown broker {broker}: this cluster has brokers {BROKERS}")
+
+
 # ---------------------------------------------------------------- admin
 
 class NewTopic(BaseModel):
@@ -115,6 +126,7 @@ def describe(topic: str):
 
 @router.post("/broker/{broker}/stop")
 def stop_broker(broker: int):
+    _broker(broker)
     with LOCK:
         STATE["up"][broker] = False
         moved = []
@@ -130,6 +142,7 @@ def stop_broker(broker: int):
 
 @router.post("/broker/{broker}/start")
 def start_broker(broker: int):
+    _broker(broker)
     with LOCK:
         STATE["up"][broker] = True
         for t in STATE["topics"].values():
@@ -208,7 +221,7 @@ def join(m: Member):
 def leave(m: Member):
     """A clean close, or a crash noticed when the member's heartbeats stop: either way, a rebalance."""
     with LOCK:
-        g = STATE["groups"][m.group]
+        g = _group(m.group)
         g["members"].discard(m.member)
         _rebalance(g)
         return {"generation": g["generation"], "assignment": g["assignment"]}
@@ -223,14 +236,14 @@ def delete_group(group: str):
 
 @router.get("/assignment")
 def assignment(group: str):
-    g = STATE["groups"][group]
+    g = _group(group)
     return {"generation": g["generation"], "assignment": g["assignment"]}
 
 
 @router.get("/poll")
 def poll(group: str, member: str, max_records: int = 500):
     with LOCK:
-        g = STATE["groups"][group]
+        g = _group(group)
         t = _topic(g["topic"])
         out, budget = [], max_records
         for pi in g["assignment"].get(member, []):
@@ -256,7 +269,7 @@ class Commit(BaseModel):
 def commit(c: Commit):
     """Commit the member's current positions (what it has processed) for its partitions."""
     with LOCK:
-        g = STATE["groups"][c.group]
+        g = _group(c.group)
         for pi in g["assignment"].get(c.member, []):
             if str(pi) in g["position"]:
                 g["committed"][str(pi)] = g["position"][str(pi)]
@@ -265,7 +278,7 @@ def commit(c: Commit):
 
 @router.get("/lag")
 def lag(group: str):
-    g = STATE["groups"][group]
+    g = _group(group)
     t = _topic(g["topic"])
     owner = {pi: m for m, ps in g["assignment"].items() for pi in ps}
     rows = []

@@ -104,7 +104,10 @@ def candles(pid: str, request: Request, granularity: int = 900, start: str = "",
     rows = SNAP["candles"][pid]                        # newest first
     asked = len(rows)
     if start and end:
-        a, b = _epoch(start), _epoch(end)
+        try:
+            a, b = _epoch(start), _epoch(end)
+        except ValueError:
+            return JSONResponse({"message": "start and end must be ISO 8601 times"}, status_code=400)
         asked = (b - a) // granularity
         rows = [r for r in rows if a <= r[0] <= b]
     if asked > 300:

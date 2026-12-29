@@ -29,22 +29,14 @@ if [ ! -f .env ]; then
     echo ""
 fi
 
-# Verify Docker image versions
-echo "📋 Verifying Docker image versions..."
-CLICKHOUSE_VERSION=$(grep "clickhouse/clickhouse-server:" docker-compose.yml | awk -F: '{print $3}' | awk '{print $1}')
-EXPECTED_CLICKHOUSE="25.10-alpine"
-
-if [ "$CLICKHOUSE_VERSION" != "$EXPECTED_CLICKHOUSE" ]; then
-    echo "⚠️  WARNING: ClickHouse version mismatch!"
-    echo "   Expected: $EXPECTED_CLICKHOUSE"
-    echo "   Found:    $CLICKHOUSE_VERSION"
-    echo "   Please check docker-compose.yml and docs/DOCKER_VERSIONS.md"
-    echo ""
-fi
-
 # Start services
 echo "Starting Docker containers..."
-docker compose up --build -d
+if ! docker compose up --build -d; then
+    echo ""
+    echo "✗ Start failed. The lines above say why. If a port is in use (8000, 8123, 9000 or 3001),"
+    echo "  stop the weekly lab (./lab.sh stop at the repository root) and try again."
+    exit 1
+fi
 
 echo ""
 echo "✓ Services starting..."
@@ -53,5 +45,6 @@ echo "📊 Dashboard: http://localhost:3001"
 echo "🔌 API: http://localhost:8000"
 echo "🗄️  ClickHouse: localhost:8123"
 echo ""
+echo "To check it works: ./scripts/verify.sh"
 echo "To view logs: docker compose logs -f"
 echo "To stop: docker compose down"

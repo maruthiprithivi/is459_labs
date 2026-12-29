@@ -27,9 +27,9 @@ The system follows a **three-tier architecture** optimized for real-time data in
 │  ┌───────────────────────────┴──────────────────────────────────┐  │
 │  │         FastAPI Collector (Port 8000)                        │  │
 │  │  • Orchestration endpoints (/start, /stop, /status)         │  │
-│  │  • Data collection threads (Bitcoin, Solana)                │  │
+│  │  • Concurrent asyncio collectors (Bitcoin, Solana)          │  │
 │  │  • Data validation and quality checks                       │  │
-│  │  • Thread-safe state management                             │  │
+│  │  • Collection state kept in ClickHouse                      │  │
 │  └──────────────────────────────────────────────────────────────┘  │
 └──────────────────────────────┬──────────────────────────────────────┘
                                │
@@ -41,15 +41,15 @@ The system follows a **three-tier architecture** optimized for real-time data in
 │  ┌──────────────────────────────────────────────────────────────┐  │
 │  │        ClickHouse Database (Port 8123)                       │  │
 │  │  • Columnar storage engine                                   │  │
-│  │  • Compression codecs (ZSTD, Delta, DoubleDelta)            │  │
+│  │  • Compression codecs (ZSTD, Delta)                         │  │
 │  │  • Optimized for analytical queries                         │  │
-│  │  • 4 main tables + 1 data quality table                     │  │
+│  │  • 4 data tables + metrics, state and data quality          │  │
 │  └──────────────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────────────┘
                                ▲
                                │
                     External Blockchain RPCs
-                (Bitcoin: https://blockchain.info)
+                (Bitcoin: https://blockstream.info/api)
                 (Solana: https://api.mainnet-beta.solana.com)
 ```
 
@@ -62,7 +62,7 @@ External RPC Endpoint
      │
      │ HTTPS/JSON-RPC
      ▼
-Bitcoin/Solana Collector Thread
+Bitcoin/Solana Collector (asyncio task)
      │
      │ Parse & Validate
      ▼
@@ -79,10 +79,10 @@ ClickHouse Storage (MergeTree)
 
 **Key Design Decisions:**
 
-1. **Threaded Collection:** Each blockchain runs in its own thread to prevent blocking
-2. **Batch Inserts:** Collect 10 records before inserting (reduces write overhead)
+1. **Concurrent Collection:** `asyncio.gather()` runs both collectors in one thread; while one waits for its API, the other works
+2. **Batch Inserts:** All of a block's sampled transactions go in one insert (reduces write overhead)
 3. **Data Validation:** Quality checks before storage (see `data_quality` table)
-4. **Compression:** ZSTD codec reduces storage by ~70%
+4. **Compression:** ZSTD and Delta codecs per column (Exercise 8 measures the effect)
 
 ### 2. Query Flow (Read Path)
 
@@ -121,7 +121,7 @@ React Component (SWR Cache)
 
 **Reasons:**
 1. **Columnar Storage:** Perfect for analytical queries (e.g., "aggregate all fees")
-2. **Compression:** Built-in codecs reduce storage 5-10x
+2. **Compression:** Built-in codecs per column
 3. **Performance:** Sub-second queries on billions of rows
 4. **Time-Series Support:** Native timestamp functions and partitioning
 5. **No Indexing Required:** Skips and pruning work automatically
@@ -143,7 +143,7 @@ React Component (SWR Cache)
 5. **Libraries:** Rich ecosystem for blockchain (web3.py, solana.py)
 
 **Trade-offs:**
-- Global Interpreter Lock (GIL) - solved with threading for I/O
+- Global Interpreter Lock (GIL): not a problem here, because the collectors mostly wait for I/O
 - Larger container size than Node.js
 
 ### Why Next.js 16?
@@ -172,7 +172,7 @@ CREATE TABLE bitcoin_blocks (
     block_height UInt64,           -- Primary key (sequential)
     block_hash String,              -- Unique identifier
     timestamp DateTime,             -- Event time
-    ...                            -- Additional columns
+    -- more columns: see clickhouse-init/01-init-schema.sql
     collected_at DateTime DEFAULT now()  -- Ingestion time
 ) ENGINE = MergeTree()
 ORDER BY (timestamp, block_height);
@@ -192,26 +192,31 @@ ORDER BY (timestamp, block_height);
 
 | Column Type | Codec | Reasoning |
 |------------|-------|-----------|
-| Timestamps | `CODEC(DoubleDelta, ZSTD)` | Sequential times delta-encode well |
-| Counters (height, nonce) | `CODEC(Delta, ZSTD)` | Sequential integers |
-| Hashes (tx_hash, block_hash) | `CODEC(ZSTD)` | Random strings, ZSTD general-purpose |
-| Fees, Difficulty | `CODEC(ZSTD)` | Variable, use general compression |
+| Timestamps, heights, slots | `CODEC(Delta, ZSTD(3))` | Each value is close to the one before |
+| Fees, difficulty | `CODEC(Delta, ZSTD(3))` | Similar neighbouring values |
+| Hashes, signatures | `CODEC(ZSTD(3))` | Random strings: little to gain |
+| Sizes, counts, status | `CODEC(ZSTD(3))` | General-purpose compression |
 
-**Impact:**
-- Raw data: ~100GB for 1M blocks
-- Compressed: ~15-20GB (80% reduction)
+**Impact:** run Exercise 8 to measure it on the data you collected.
 
 ### Data Quality Table
 
 ```sql
 CREATE TABLE data_quality (
-    check_time DateTime,
-    blockchain LowCardinality(String),
-    metric_name LowCardinality(String),
-    status String,
-    details String
+    detected_at DateTime,
+    source String,           -- bitcoin, solana
+    record_type String,      -- block, transaction
+    record_id String,
+    quality_level String,    -- high, medium, low, invalid
+    quality_score Float32,   -- 0.0 to 1.0
+    issue_count UInt8,
+    warning_count UInt8,
+    issues String,
+    warnings String,
+    collected_at DateTime DEFAULT now()
 ) ENGINE = MergeTree()
-ORDER BY check_time;
+ORDER BY (detected_at, source, record_type)
+PARTITION BY toYYYYMM(detected_at);
 ```
 
 **Purpose:** Track VERACITY violations (5th V of Big Data)
@@ -219,21 +224,21 @@ ORDER BY check_time;
 **Examples:**
 - Timestamp out of range (clock skew detection)
 - Negative fees (data corruption)
-- Duplicate blocks (collection errors)
+- Zero-fee transactions (a warning: normal for a coinbase transaction)
 
 ## API Design Patterns
 
 ### RESTful Endpoints
 
-**Collector API (`/api/...`):**
+**Collector API (port 8000):**
 
 | Endpoint | Method | Purpose |
 |----------|--------|---------|
-| `/start` | POST | Start data collection threads |
-| `/stop` | POST | Stop collection and cleanup |
-| `/status` | GET | Get collection state (is_running, start_time, counts, records_per_second) |
+| `/start` | POST | Start data collection |
+| `/stop` | POST | Finish the current cycle, then stop |
+| `/status` | GET | Get collection state (is_running, started_at, counts, records_per_second, limits) |
 
-**Dashboard API (`/api/...`):**
+**Dashboard API (port 3001, under `/api`):**
 
 | Endpoint | Method | Purpose |
 |----------|--------|---------|
@@ -251,7 +256,9 @@ The `/status` endpoint returns comprehensive collection metrics:
   "stopped_at": "ISO8601 timestamp",
   "total_records": number,
   "total_size_bytes": number,
-  "records_per_second": number
+  "records_per_second": number,
+  "max_collection_time_minutes": number,
+  "max_data_size_gb": number
 }
 ```
 
@@ -269,9 +276,8 @@ The `/status` endpoint returns comprehensive collection metrics:
 ### State Management
 
 **Collector State:**
-- Global `is_running` flag (thread-safe with locks)
-- Thread references (for clean shutdown)
-- Start timestamp (for auto-stop timer)
+- `is_collecting` flag and the running task (one process, one event loop, so no locks)
+- Start time and totals in `collection_state`, used for the time and size limits
 
 **Dashboard State:**
 - **Server:** Stateless (queries ClickHouse on demand)
@@ -282,9 +288,9 @@ The `/status` endpoint returns comprehensive collection metrics:
 **Principle:** Fail gracefully but alert clearly.
 
 1. **RPC Failures:** Log error, retry with exponential backoff
-2. **Database Errors:** Stop collection, return 500 error
+2. **Database Errors:** Log them; `/start` answers 503 while ClickHouse is not ready
 3. **Validation Failures:** Log to `data_quality`, continue
-4. **Network Errors:** Retry 3x, then pause collection
+4. **Network Errors:** Bitcoin calls retry 3 times; after that the error is counted in `collection_metrics` and the next cycle tries again
 
 ## Dashboard State Management
 
@@ -327,9 +333,8 @@ const paginatedData = useMemo(() =>
 
 ### Current Limits
 
-- **Collection Rate:** ~1 block/10 minutes (Bitcoin), ~400ms/block (Solana)
-- **Storage Growth:** ~10GB/month (both chains)
-- **Query Performance:** Sub-second for up to 10M rows
+- **Collection Rate:** one Bitcoin block about every 10 minutes, one Solana block per cycle (5 seconds)
+- **Sampling:** 25 Bitcoin and 50 Solana transactions per block
 
 ### Scaling Strategies
 
@@ -358,7 +363,7 @@ Load Balancer
 **Strategy:** Shard by blockchain + time range
 ```sql
 CREATE TABLE bitcoin_blocks_distributed AS bitcoin_blocks
-ENGINE = Distributed(cluster, default, bitcoin_blocks, rand())
+ENGINE = Distributed(my_cluster, blockchain_data, bitcoin_blocks, rand())
 ```
 
 #### 3. Materialized Views
@@ -434,11 +439,10 @@ GROUP BY hour;
 - Data size on disk
 - Records per table
 - Ingestion Rate (records per second)
+- Errors and duration per collection cycle (`collection_metrics`, `/health`)
 
 **Missing:**
 - Query latency percentiles
-- Error rates and types
-- RPC endpoint health
 - Database connection pool stats
 
 ### Performance Metrics
@@ -451,9 +455,7 @@ GROUP BY hour;
   - Network bottlenecks
   - Collection efficiency
 - Expected ranges:
-  - Bitcoin: ~0.1-0.2 /sec (blocks every ~10 minutes)
-  - Solana: ~2-5 /sec (blocks every ~400ms)
-  - Combined: ~2-5 /sec aggregate
+  - Up to about 10 /sec at the default settings, nearly all of it Solana
 
 ### Recommended Additions
 
@@ -515,8 +517,8 @@ spec:
 
 ### What Could Be Improved
 
-1. **Testing:** Add unit tests for collectors
-2. **Error Recovery:** Better retry logic for transient failures
+1. **Testing:** `collector/tests/` covers the main paths; add dashboard tests
+2. **Error Recovery:** Give Solana calls the same retry logic as Bitcoin
 3. **Configuration:** More environment variables (less hardcoding)
 4. **Documentation:** API schemas with OpenAPI
 
@@ -526,8 +528,8 @@ spec:
    - Chose client-side for simplicity
    - Trade-off: Larger initial data transfer
 
-2. **Threading vs Multiprocessing:**
-   - Chose threading (I/O-bound tasks)
+2. **Asyncio vs Multiprocessing:**
+   - Chose asyncio (I/O-bound tasks)
    - Trade-off: GIL limits CPU-bound work
 
 3. **Real-time vs Batch:**

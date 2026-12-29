@@ -8,8 +8,8 @@ Each folder here is an independent Docker app with its own compose file, README,
 
 | Folder | Stack | Start | Health check | Tests |
 | --- | --- | --- | --- | --- |
-| `velocity-showdown/` | Kafka 4.1 (KRaft), Kafka UI, ClickHouse 26.2, FastAPI collector + consumer, nginx dashboard | `./quickstart.sh` / `.\quickstart.ps1` | dashboard at :3001 shows the broker connected | none |
-| `blockchain-ingestion/` | ClickHouse 25.10, FastAPI collector (Bitcoin, Solana public RPC), Next.js dashboard | `./scripts/start.sh` / `.\scripts\start.ps1` | http://localhost:8000/health | none |
-| `campusstream-agent-lab/` | llama.cpp server (local model), ClickHouse 25.10, Python app | `bash lab.sh setup` / `.\lab.ps1 setup` | `lab.sh postflight` (runs `verify.py`) | `tests/`, see `TESTING.md` |
+| `velocity-showdown/` | Kafka 4.4 (KRaft), Kafka UI, ClickHouse 26.8, FastAPI collector + consumer, nginx dashboard | `./quickstart.sh` / `.\quickstart.ps1` | `./verify.sh` / `.\verify.ps1` | `tests/` (in-memory Kafka) |
+| `blockchain-ingestion/` | ClickHouse 26.8, FastAPI collector (Bitcoin, Solana public RPC), Next.js dashboard | `./scripts/start.sh` / `.\scripts\start.ps1` | `./scripts/verify.sh` / `.\scripts\verify.ps1` | `collector/tests/` (fake APIs) |
+| `campusstream-agent-lab/` | llama.cpp server (local model), ClickHouse 26.8, Python app | `bash lab.sh setup` / `.\lab.ps1 setup` | `lab.sh postflight` (runs `verify.py`) | `tests/`, see `TESTING.md` |
 
 `blockchain-ingestion` reads defaults from `.env.example`; a `.env` file is optional and overrides them. Never commit a `.env`.

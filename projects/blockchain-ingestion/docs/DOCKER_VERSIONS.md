@@ -3,7 +3,7 @@
 ## Current Versions
 
 - **ClickHouse**: 25.10-alpine
-- **Python**: 3.11-slim
+- **Python**: 3.11-slim-bookworm
 - **Node**: 22-alpine
 
 ## Version Pinning Policy
@@ -78,15 +78,12 @@ The `scripts/start.sh` script includes automated version verification to catch m
 
 ### Build Fails After Version Update
 
-1. Clear all Docker caches:
-   ```bash
-   docker compose down -v
-   docker system prune -a
-   ```
-2. Rebuild from scratch:
-   ```bash
-   docker compose up --build
-   ```
+Rebuild without the cache. This leaves your other Docker projects alone:
+
+```bash
+docker compose build --no-cache
+docker compose up -d
+```
 
 ### Version Mismatch Warnings
 

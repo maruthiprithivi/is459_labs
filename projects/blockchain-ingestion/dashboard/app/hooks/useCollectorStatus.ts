@@ -2,13 +2,12 @@
 
 import useSWR from 'swr'
 import type { CollectorStatus } from '@/app/lib/types'
-
-const fetcher = (url: string) => fetch(url).then((res) => res.json())
+import { fetchJson } from '@/app/lib/utils'
 
 export function useCollectorStatus() {
   const { data, error, mutate, isLoading } = useSWR<CollectorStatus>(
     '/api/status',
-    fetcher,
+    fetchJson,
     {
       refreshInterval: 5000, // Refresh every 5 seconds
       revalidateOnFocus: true,

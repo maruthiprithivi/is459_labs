@@ -104,7 +104,7 @@ ORDERS = order_log()
 @app.get("/shoplah/orders")
 def shop_orders(offset: int = 0, limit: int = 500):
     """Poll the `orders` topic: read up to `limit` messages starting at `offset` (Lesson 3)."""
-    limit = max(1, min(limit, 1000))
+    offset, limit = max(0, offset), max(1, min(limit, 1000))
     chunk = ORDERS[offset: offset + limit]
     nxt = offset + len(chunk)
     return {"topic": "orders", "messages": chunk, "next_offset": nxt, "end": nxt >= len(ORDERS)}
@@ -213,7 +213,7 @@ def rival_api(request: Request, cursor: int = 0, limit: int = 20, x_api_key: str
     if len(q) >= 5:
         return JSONResponse({"error": "rate limit: 5 requests per second"}, status_code=429, headers={"Retry-After": "1"})
     q.append(now)
-    limit = max(1, min(limit, 50))
+    cursor, limit = max(0, cursor), max(1, min(limit, 50))
     chunk = RIVAL[cursor: cursor + limit]
     nxt = cursor + limit if cursor + limit < len(RIVAL) else None
     return {"items": chunk, "next_cursor": nxt, "count": len(chunk)}

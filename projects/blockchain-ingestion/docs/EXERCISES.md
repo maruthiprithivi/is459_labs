@@ -36,6 +36,10 @@ Before starting these exercises, ensure you have:
 - [Exercise 13: Veracity and Data Quality](#exercise-13-veracity-and-data-quality)
 - [Exercise 14: Extracting Value](#exercise-14-extracting-value)
 
+### Dashboard Performance
+- [Exercise 15: Understanding Data Pagination](#exercise-15-understanding-data-pagination)
+- [Exercise 16: Analyzing Real-Time Dashboard Performance](#exercise-16-analyzing-real-time-dashboard-performance)
+
 ### Extension Challenges
 - [Challenge A: Add a New Metric](#challenge-a-add-a-new-metric)
 - [Challenge B: Create a Custom Query](#challenge-b-create-a-custom-query)
@@ -56,7 +60,7 @@ Before starting these exercises, ensure you have:
 
 1. Open a terminal and navigate to the project directory:
    ```bash
-   cd blockchain-ingestion
+   cd projects/blockchain-ingestion
    ```
 
 2. Check that all containers are running:
@@ -66,9 +70,7 @@ Before starting these exercises, ensure you have:
 
 3. Verify ClickHouse is responding:
    ```bash
-   docker compose exec clickhouse clickhouse-client \
-     --password clickhouse_password \
-     --query "SELECT 'ClickHouse is working!' as message"
+   docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SELECT 'ClickHouse is working!' as message"
    ```
 
 4. Check the collector API health:
@@ -97,7 +99,7 @@ Before starting these exercises, ensure you have:
 1. Open the dashboard at http://localhost:3001
 
 2. Observe the initial state:
-   - Status should show "Stopped" (red indicator)
+   - Status should show "Stopped" (grey dot)
    - Total Records might be 0 or show data from previous sessions
    - Charts may be empty
 
@@ -114,13 +116,10 @@ Before starting these exercises, ensure you have:
 
 7. Verify data was collected by running:
    ```bash
-   docker compose exec clickhouse clickhouse-client \
-     --password clickhouse_password \
-     --database blockchain_data \
-     --query "SELECT count() FROM bitcoin_blocks"
+   docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SELECT count() FROM bitcoin_blocks"
    ```
 
-   **Expected Output:** A number greater than 0 (e.g., `15` after 2-3 minutes)
+   **Expected Output:** A number greater than 0 (usually `1` after 2-3 minutes: Bitcoin makes a block about every 10 minutes). Try `solana_blocks` too: it grows every few seconds.
 
 **Questions to Consider:**
 - Why does Solana collect more transactions per block than Bitcoin?
@@ -140,8 +139,8 @@ Before starting these exercises, ensure you have:
 
 1. Start collection if not already running
 
-2. Observe the **Collection Status** section:
-   - What does "Safety Limits: 10min / 5GB" mean?
+2. Look at the footer and the **Time Remaining** countdown:
+   - What do "Max collection time: 10 minutes" and "Max data size: 5 GB" mean?
    - Why might we need safety limits in an educational environment?
 
 3. Review the **7 Metric Cards:**
@@ -163,13 +162,13 @@ Before starting these exercises, ensure you have:
    - Which blockchain shows the most transactions?
    - Is the ratio between blocks and transactions different for each chain?
 
-6. Examine the **Collection Performance** section:
-   - Which blockchain has the fastest collection duration?
-   - Which has the slowest? Why might that be?
+6. Look at collection performance at http://localhost:8000/health:
+   - Which blockchain has the lowest `avg_duration_ms`?
+   - Which has the highest? Why might that be?
 
-7. Check the **Storage Details** section:
-   - What is the compression ratio showing?
-   - Why is blockchain data highly compressible?
+7. Look at the **Data Size** card:
+   - It shows the size on disk, after compression. Exercise 8 shows what it would be without.
+   - Which columns do you expect to compress well?
 
 **Questions to Consider:**
 - Why does Solana show "success" and "failed" transaction statuses while others don't?
@@ -193,9 +192,7 @@ Before starting these exercises, ensure you have:
 
 2. **Connect to ClickHouse interactive SQL client**:
    ```bash
-   docker compose exec clickhouse clickhouse-client \
-     --password clickhouse_password \
-     --database blockchain_data
+   docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data
    ```
 
    **What this command does:**
@@ -215,22 +212,18 @@ Before starting these exercises, ensure you have:
    SHOW TABLES;
    ```
 
-   **Expected output** (6 tables): <!-- was 8 tables with Ethereum -->
+   **Expected output** (7 tables):
    ```
    bitcoin_blocks
    bitcoin_transactions
    collection_metrics
    collection_state
    data_quality
-   <!-- ETHEREUM: Commented out - uncomment when re-enabling Ethereum
-   ethereum_blocks
-   ethereum_transactions
-   -->
    solana_blocks
    solana_transactions
    ```
 
-   If you see 6 tables (or 7 with data_quality), you're ready to query!
+   If you see these 7 tables, you're ready to query!
 
 5. **Try your first query**:
    ```sql
@@ -301,7 +294,7 @@ Run the following queries from **SAMPLE_QUERIES.md - Cross-Chain Comparisons**:
 These queries demonstrate how to use UNION ALL to compare metrics across Bitcoin and Solana.
 
 **Questions to Consider:**
-- Why does Bitcoin show fewer transactions per block than actual?
+- `bitcoin_blocks.transaction_count` says a block has thousands of transactions, but `bitcoin_transactions` holds at most 25 per block. Why?
 - Which chain appears to have the highest throughput based on your data?
 - What would you need to fairly compare transaction fees in USD?
 
@@ -331,7 +324,7 @@ Try modifying these queries to:
 - Identify peak activity periods
 
 **Questions to Consider:**
-- Why might gas utilization vary between blocks?
+- Why might fees vary between blocks?
 - What patterns do you see in collection performance?
 - How would you detect anomalies in the data?
 
@@ -350,25 +343,17 @@ Try modifying these queries to:
    ```sql
    SELECT
        table,
-       formatReadableSize(sum(bytes)) as uncompressed,
+       formatReadableSize(sum(data_uncompressed_bytes)) as uncompressed,
        formatReadableSize(sum(bytes_on_disk)) as compressed,
-       round((1 - sum(bytes_on_disk) / sum(bytes)) * 100, 2) as compression_pct,
+       round((1 - sum(bytes_on_disk) / sum(data_uncompressed_bytes)) * 100, 2) as compression_pct,
        sum(rows) as total_rows
    FROM system.parts
    WHERE database = 'blockchain_data' AND active = 1
    GROUP BY table
-   ORDER BY sum(bytes) DESC;
+   ORDER BY sum(data_uncompressed_bytes) DESC;
    ```
 
-   **Expected Output (format):**
-   ```
-   ┌─table──────────────────┬─uncompressed─┬─compressed─┬─compression_pct─┬─total_rows─┐
-   │ solana_transactions    │ 2.50 MiB     │ 350.00 KiB │           86.33 │      13400 │
-   │ bitcoin_transactions   │ 150.00 KiB   │  25.00 KiB │           83.33 │          1 │
-   │ solana_blocks          │ 120.00 KiB   │  20.00 KiB │           83.33 │        274 │
-   │ bitcoin_blocks         │  45.00 KiB   │   8.00 KiB │           82.22 │         13 │
-   └────────────────────────┴──────────────┴────────────┴─────────────────┴────────────┘
-   ```
+   `compression_pct` is the share of space saved. Compare the block tables with the transaction tables.
 
 2. View partition information:
    ```sql
@@ -533,13 +518,13 @@ These exercises help you understand the 5Vs framework through hands-on explorati
    SELECT
        table,
        sum(rows) as total_rows,
-       formatReadableSize(sum(bytes)) as uncompressed,
+       formatReadableSize(sum(data_uncompressed_bytes)) as uncompressed,
        formatReadableSize(sum(bytes_on_disk)) as compressed,
-       round(sum(bytes) / sum(bytes_on_disk), 2) as compression_ratio
+       round(sum(data_uncompressed_bytes) / sum(bytes_on_disk), 2) as compression_ratio
    FROM system.parts
    WHERE database = 'blockchain_data' AND active = 1
    GROUP BY table
-   ORDER BY sum(bytes) DESC;
+   ORDER BY sum(data_uncompressed_bytes) DESC;
    ```
 
 3. Project storage needs: If Bitcoin's full blockchain is ~500GB and Solana grows ~100GB/month, estimate how much compressed storage you'd need for 1 year of full chain data.
@@ -693,6 +678,8 @@ The "Ingestion Rate" metric card on the dashboard provides this calculation in r
 - Query the data quality table
 - Identify and investigate quality issues
 
+The table lists only records that failed a check or raised a warning, so after a short run it holds a few rows. Expect a `Zero fee (coinbase transaction?)` warning for the first transaction of each Bitcoin block: is that a real problem?
+
 **Instructions:**
 
 1. Check overall data quality:
@@ -836,10 +823,10 @@ The "Ingestion Rate" metric card on the dashboard provides this calculation in r
    SELECT
        table,
        sum(rows) as rows,
-       formatReadableSize(sum(bytes)) as would_need_uncompressed,
+       formatReadableSize(sum(data_uncompressed_bytes)) as would_need_uncompressed,
        formatReadableSize(sum(bytes_on_disk)) as actually_using,
-       formatReadableSize(sum(bytes) - sum(bytes_on_disk)) as storage_saved,
-       round((sum(bytes) - sum(bytes_on_disk)) / 1024 / 1024 * 0.023, 4) as dollars_saved_per_month
+       formatReadableSize(sum(data_uncompressed_bytes) - sum(bytes_on_disk)) as storage_saved,
+       round((sum(data_uncompressed_bytes) - sum(bytes_on_disk)) / 1024 / 1024 / 1024 * 0.023, 9) as dollars_saved_per_month
        -- AWS S3 ~$0.023/GB/month
    FROM system.parts
    WHERE database = 'blockchain_data' AND active = 1

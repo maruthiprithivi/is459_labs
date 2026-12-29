@@ -4,7 +4,8 @@
 #   ./lab.sh setup          check Docker, download or build the image, start, wait until ready
 #   ./lab.sh start [WEEK]   start the lab; week 3 also starts MongoDB
 #   ./lab.sh step WEEK N    run step N of that week's lab, e.g.  ./lab.sh step 7 1
-#   ./lab.sh check          run every lab step quickly (labs/selftest.py)
+#   ./lab.sh week WEEK      run all of a week's steps in order, e.g. to catch up on a week you missed
+#   ./lab.sh check          run every lab step quickly on test data (your data/ is not touched)
 #   ./lab.sh doctor         print a diagnostic report to paste when asking for help
 #   ./lab.sh stop           stop the containers (your data/ folder stays)
 #
@@ -12,14 +13,14 @@
 set -euo pipefail
 cd -- "$(dirname -- "$0")"
 
-LAB_PORTS="8000 8888"
+LAB_PORTS="8000 8888 4040"
 say()  { printf '%s\n' "$*"; }
 ok()   { printf 'PASS  %s\n' "$*"; }
 warn() { printf 'WARN  %s\n' "$*" >&2; }
 fail() { printf 'FAIL  %s\n' "$*" >&2; printf '      More help: docs/TROUBLESHOOTING.md, or run ./lab.sh doctor\n' >&2; exit 1; }
 
 usage() {
-  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
   exit "${1:-0}"
 }
 
@@ -92,6 +93,23 @@ wait_ready() {
   fail "The simulator did not become healthy in 2 minutes. See: docker compose logs sim --tail 40"
 }
 
+in_lab() {  # run a command in the lab container; no TTY when output is piped or scripted
+  if [ -t 0 ] && [ -t 1 ]; then docker compose exec lab "$@"; else docker compose exec -T lab "$@"; fi
+}
+
+need_running() {
+  grep -qx lab <<<"$(docker compose ps --status running --services 2>/dev/null)" \
+    || fail "The lab is not running. Start it with ./lab.sh start"
+}
+
+say_next() {  # after week $1 step $2: what comes next
+  local w=$((10#$1)) n=$(($2 + 1)) c
+  for c in "$(week_dir "$w")"/step"$n"_*.py; do
+    if [ -e "$c" ]; then say ""; say "Next: ./lab.sh step $w $n"; return 0; fi
+  done
+  say ""; say "That was the last step of Week $w. Now the questions: labs/lesson$(printf %02d "$w")/README.md"
+}
+
 profile_args() {  # week 3 adds MongoDB
   case "${1:-}" in 3|03) printf -- '--profile week03' ;; esac
 }
@@ -107,7 +125,7 @@ case "$cmd" in
     say "Downloading the lab image (about 1.5 GB, first time only)..."
     if ! docker compose pull lab; then
       warn "Could not download the image. Building it on this laptop instead (about 5 minutes)."
-      docker compose build lab || fail "Build failed. Check your internet connection and run ./lab.sh setup again."
+      docker compose build lab || fail "Build failed. The lines above say why. Get the latest fixes with ./lab.sh update, then run ./lab.sh setup again. Still failing? Send the full output to the teaching team."
     fi
     # shellcheck disable=SC2046
     docker compose $(profile_args "${1:-}") up -d || fail "Could not start the containers. See: docker compose logs --tail 40"
@@ -122,18 +140,29 @@ case "$cmd" in
 
   step)
     [ $# -ge 2 ] || fail "Use: ./lab.sh step WEEK N [options], e.g. ./lab.sh step 2 1 --replay"
-    d=$(week_dir "$1"); n="$2"; shift 2
+    w="$1"; n="$2"; d=$(week_dir "$w"); shift 2
     f=""
     for c in "$d"/step"$n"_*.py; do [ -e "$c" ] && f="$c" && break; done
     [ -n "$f" ] || fail "No step $n in $d. Steps there: $(cd "$d" && echo step*_*.py)"
-    docker compose ps --status running --services 2>/dev/null | grep -qx lab \
-      || fail "The lab is not running. Start it with ./lab.sh start"
+    need_running
     say "> docker compose exec lab python $f $*"
-    docker compose exec lab python "$f" "$@"
+    in_lab python "$f" "$@"
+    say_next "$w" "$n"
+    ;;
+
+  week)
+    [ $# -eq 1 ] || fail "Use: ./lab.sh week WEEK, e.g. ./lab.sh week 3"
+    d=$(week_dir "$1"); need_running
+    for f in "$d"/step*_*.py; do
+      say ""; say "=== $f"
+      in_lab python "$f" || fail "$f stopped. The lines above say why."
+    done
+    say ""; say "Week $1 done. Your files are in data/, ready for the weeks that build on it."
     ;;
 
   check)
-    docker compose exec lab python labs/selftest.py
+    need_running
+    in_lab python labs/selftest.py
     ;;
 
   shell) docker compose exec lab bash ;;
@@ -144,7 +173,7 @@ case "$cmd" in
 
   update)
     git pull --ff-only || fail "git pull failed. If you edited lab files, see 'Updating' in docs/TROUBLESHOOTING.md."
-    docker compose pull lab || warn "Image not updated (offline?). Your current image still works."
+    docker compose pull lab || warn "Image not updated (offline?). An image you already have still works. If you have none yet, run ./lab.sh setup."
     ;;
 
   doctor)

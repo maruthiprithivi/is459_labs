@@ -8,12 +8,15 @@ from pathlib import Path
 
 import duckdb
 
+from labs.needs import need
+
 D = Path("data/lesson01")
 CLEAN = f"'{D / 'events_clean.parquet'}'"
 PR = f"'{D / 'products.csv'}'"
 
 
 def main():
+    need(D / "events_clean.parquet", 1, 5, made_from=D / "events.parquet")
     print("The funnel, first 15 minutes:")
     print(duckdb.sql(f"""
         SELECT event_type, count(*) AS events
@@ -30,7 +33,7 @@ def main():
         WHERE e.event_type = 'purchase'
           AND e.event_time < TIMESTAMPTZ '2026-12-12 00:15:00+08:00'
         GROUP BY p.name, p.stock
-        ORDER BY sells_out_at_minute LIMIT 5
+        ORDER BY p.stock / sum(e.quantity), p.name LIMIT 5   -- unrounded, so ties print the same everywhere
     """).df().to_string(index=False))
     print("\nYour turn: would you restock all five? What else would you want to know first?")
 

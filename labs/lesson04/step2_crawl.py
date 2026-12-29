@@ -11,6 +11,8 @@ from pathlib import Path
 
 import duckdb
 
+from labs.needs import need
+
 LAKE = Path("data/lake/loading")
 
 
@@ -22,6 +24,7 @@ def describe(path):
 
 
 def main():
+    need(LAKE / "source=shop_orders", 4, 1)
     catalog = {}
     for source in sorted(LAKE.glob("source=*")):
         table = source.name.split("=", 1)[1]

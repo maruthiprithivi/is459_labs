@@ -7,6 +7,19 @@ This is the local version of the AWS pipeline: S3 zones are folders, the Glue cr
 **Time:** about 30 minutes in class: 15 to 20 minutes to run and explore, then 10 to 15 minutes of discussion. **You need:** the lab container running.
 
 <!-- generated:arch -->
+## How this week connects
+
+| | |
+| --- | --- |
+| **You need** | Nothing is required. With Week 3 step 3 done, your catalogue has one more table. |
+| **Data it reuses** | Week 3's `data/lake/loading/source=shoplah_orders/`, if it is there |
+| **Ideas it builds on** | Week 1's Parquet and DuckDB, now with partitions and a price per query |
+| **Leads to** | Week 5 writes Parquet partitioned by time slot, like step 3 here<br>The campusstream project puts an AI agent on top of SQL like step 4 |
+
+**Connect the weeks (optional).** Look for `shoplah_orders` in the output of step 2. Which lab and step put it in the lake? If it is missing, run `week 3` with the launcher and crawl again.
+
+The whole route is in [the learning path](../../docs/LEARNING-PATH.md).
+
 ## How the lab fits together
 
 ```mermaid
@@ -36,6 +49,7 @@ Open the `is459_labs` folder in Terminal (macOS) or PowerShell (Windows). The la
 | Step 2 | `./lab.sh step 4 2` | `.\lab.ps1 step 4 2` |
 | Step 3 | `./lab.sh step 4 3` | `.\lab.ps1 step 4 3` |
 | Step 4 | `./lab.sh step 4 4` | `.\lab.ps1 step 4 4` |
+| All steps in order | `./lab.sh week 4` | `.\lab.ps1 week 4` |
 | Something wrong? | `./lab.sh doctor` | `.\lab.ps1 doctor` |
 
 The longer `docker compose exec lab python labs/...` commands below do exactly the same thing and also work in both shells. If PowerShell blocks the script, see [Windows: scripts are disabled](../../docs/TROUBLESHOOTING.md#windows-running-scripts-is-disabled).

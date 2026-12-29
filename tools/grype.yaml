@@ -1,0 +1,2 @@
+# Findings that tools/scan_images.py accepts. Every entry needs a reason and is checked again each term.
+ignore: []

@@ -13,6 +13,7 @@ This project lives in [`projects/blockchain-ingestion`](.) of the [is459_labs](.
 | | macOS / Linux (Terminal) | Windows (PowerShell) |
 |---|---|---|
 | Start | `./scripts/start.sh` | `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1` |
+| Check it works | `./scripts/verify.sh` | `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify.ps1` |
 | Stop | `docker compose down` | `docker compose down` |
 | Delete all collected data | `./scripts/cleanup.sh` | `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\cleanup.ps1` |
 
@@ -27,6 +28,7 @@ projects/blockchain-ingestion/
 ├── .env.example                        # Environment configuration template
 ├── scripts/                            # Utility scripts
 │   ├── start.sh / start.ps1            # Quick start (macOS/Linux / Windows)
+│   ├── verify.sh / verify.ps1          # Checks the whole pipeline works, about 1 minute
 │   └── cleanup.sh / cleanup.ps1        # Complete teardown and data removal
 ├── docs/                               # Learning materials and references
 │   ├── EXERCISES.md                    # Hands-on exercises (queries, analysis, challenges)
@@ -38,6 +40,7 @@ projects/blockchain-ingestion/
 │   │   ├── bitcoin_collector.py        # Bitcoin data collection (blocks, transactions)
 │   │   ├── solana_collector.py         # Solana data collection (slots, transactions)
 │   │   └── data_validator.py           # Data quality validation (VERACITY)
+│   ├── tests/                          # Tests against a fake Bitcoin and Solana API
 │   ├── Dockerfile                      # Container image for collector service
 │   └── requirements.txt                # Python dependencies
 ├── dashboard/                          # Next.js monitoring dashboard
@@ -64,7 +67,7 @@ projects/blockchain-ingestion/
 - Complete cleanup: `./scripts/cleanup.sh`
 
 **Learning Resources:**
-- Hands-on exercises: `docs/EXERCISES.md` (9 progressive exercises)
+- Hands-on exercises: `docs/EXERCISES.md` (16 exercises and 3 challenges)
 - Terminology reference: `docs/GLOSSARY.md` (blockchain and data concepts)
 - Query examples: `docs/SAMPLE_QUERIES.md` (ClickHouse SQL patterns)
 
@@ -79,7 +82,7 @@ projects/blockchain-ingestion/
 - Dashboard: http://localhost:3001
 - ClickHouse HTTP: http://localhost:8123 (username: default, password: clickhouse_password)
 - Collector API: http://localhost:8000
-- Direct queries: `docker compose exec clickhouse clickhouse-client --password clickhouse_password`
+- Direct queries: `docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data`
 
 ## Background
 
@@ -111,7 +114,7 @@ Launched in 2020, **Solana** is a modern blockchain designed for speed and scala
 
 **Key Characteristics:**
 - **Consensus:** Proof-of-History + Proof-of-Stake (cryptographic timestamps enable parallel processing)
-- **Block Time:** ~400 milliseconds per slot (800x faster than Bitcoin)
+- **Block Time:** ~400 milliseconds per slot (about 1,500 times shorter than Bitcoin's)
 - **Transaction Model:** Account-based with stateless programs
 - **Purpose:** High-throughput applications (DeFi, NFTs, payments)
 - **Strengths:** Capable of 65,000+ transactions per second with sub-second finality
@@ -124,7 +127,7 @@ Solana's high throughput generates massive data volumes quickly, making it perfe
 | Aspect | Bitcoin | Solana |
 |--------|---------|--------|
 | Block Time | ~10 minutes | ~400 milliseconds |
-| Transactions/Block | 2,000-3,000 | 20,000+ |
+| Transactions/Block | 2,000-3,000 | Often 1,000+, every 400 ms |
 | Consensus | Proof-of-Work | Proof-of-History + PoS |
 | Data Volume | Moderate | High |
 | Use Case | Store of value | High-speed applications |
@@ -139,7 +142,7 @@ After completing this project, students will understand:
 - **The 5Vs Framework**: Volume, Velocity, Variety, Veracity, and Value with real blockchain examples
 - **Real-Time Data Ingestion**: Continuous data collection patterns and streaming architectures
 - **Columnar Storage**: Why ClickHouse outperforms row-based databases for analytical workloads
-- **Data Compression**: Codec selection strategies (ZSTD, Delta, DoubleDelta) for different data types
+- **Data Compression**: Codec selection strategies (ZSTD, Delta) for different data types
 
 ### 2. Blockchain Concepts
 - **Bitcoin UTXO Model**: How transactions reference unspent outputs instead of account balances
@@ -167,7 +170,7 @@ After completing this project, students will understand:
 - **High-Performance Ingestion**: Leverages FastAPI for asynchronous data collection and ClickHouse for fast, columnar data storage
 - **Real-Time Dashboard**: Next.js dashboard with 7 metric cards showing Total Records, Data Size, **Ingestion Rate (records/sec)**, Bitcoin Blocks, Bitcoin Transactions, Solana Blocks, and Solana Transactions
 - **Resilient Collection**: Automatic retry with exponential backoff for API failures, rate limits, and connection errors
-- **Data Compression**: ZSTD compression with column-level codecs achieves 30-70% storage reduction for blockchain data
+- **Data Compression**: ZSTD and Delta codecs on every column; Exercise 8 measures what they save on your data
 - **Health Monitoring**: Enhanced health check endpoint with per-blockchain metrics and error tracking
 - **Containerized Deployment**: Complete Docker Compose orchestration for easy setup and portability
 - **Fully Configurable**: All parameters managed through a single `.env` file
@@ -282,7 +285,7 @@ Before starting, ensure you have:
 - **First-time setup**: 15-20 minutes (Docker image downloads)
 - **Subsequent starts**: 30-60 seconds
 - **Core exercises** (1-6): 1.5-2 hours
-- **Advanced exercises** (7-9): 1-1.5 hours
+- **Advanced exercises** (7-16): 1-1.5 hours for 7-9; pick from the rest
 - **Extension challenges**: 2-3 hours
 
 **System Requirements:**
@@ -362,7 +365,7 @@ docker compose up --build -d
    ```
 
 3. Dashboard loads at http://localhost:3001
-   - Should show "Collection Status" with "Stopped" indicator (this is correct!)
+   - Should show "Status: Stopped" with a grey dot (this is correct!)
 
 4. No error messages in logs:
    ```bash
@@ -373,7 +376,7 @@ docker compose up --build -d
 **If startup exceeds 15 minutes**, see Troubleshooting section below.
 
 **What's happening during startup:**
-- ClickHouse creates 8 database tables (bitcoin_blocks, solana_transactions, collection_metrics, etc.)
+- ClickHouse creates 7 database tables (bitcoin_blocks, solana_transactions, collection_metrics, etc.)
 - Collector connects to blockchain RPC endpoints (Blockstream for Bitcoin, Solana mainnet)
 - Dashboard starts Next.js web interface on port 3001
 
@@ -424,7 +427,7 @@ The cleanup script provides an interactive, safe way to remove all deployed reso
 **Manual cleanup alternative:**
 
 ```bash
-docker compose down -v
+docker compose down --volumes
 rm -rf data/clickhouse
 ```
 
@@ -475,7 +478,7 @@ The tables below define the schema for blockchain data collected by this system.
 | `nonce` | `UInt64` | 32-bit number miners increment when searching for a valid block hash. Typical blocks require billions of nonce attempts before finding a hash below the difficulty target. |
 | `size` | `UInt32` | Block size in bytes, including all transaction data. Limited to ~1MB for non-witness data by network consensus rules. |
 | `weight` | `UInt32` | SegWit block weight in units (max 4,000,000). Weights witness data (signatures) at 1 unit per byte vs. 4 units for transaction data, allowing more transactions per block. |
-| `transaction_count` | `UInt32` | Total number of transactions included in the block. First transaction is always the coinbase (miner reward). Limited by `bitcoin_collector.py` to 25 transactions for API efficiency. |
+| `transaction_count` | `UInt32` | Total number of transactions included in the block. First transaction is always the coinbase (miner reward). This is the real count; the collector stores the details of only the first 25 in `bitcoin_transactions`. |
 
 #### `bitcoin_transactions`
 
@@ -503,7 +506,7 @@ The tables below define the schema for blockchain data collected by this system.
 | `timestamp` | `DateTime` | Unix timestamp when the block was confirmed by the network. Derived from Solana's Proof-of-History clock, providing cryptographic proof of time ordering. |
 | `parent_slot` | `UInt64` | Slot number of the previous block in the chain. Used to trace blockchain ancestry. The difference (slot - parent_slot) reveals how many slots were skipped. |
 | `previous_block_hash` | `String` | Hash of the parent block, creating the cryptographic chain link. Essential for fork resolution and chain verification. |
-| `transaction_count` | `UInt32` | Total transactions in this block/slot. Solana blocks can contain 20,000+ transactions due to parallel execution. Limited to 50 in `solana_collector.py` for API performance. |
+| `transaction_count` | `UInt32` | Total transactions in this block/slot. This is the real count, often over 1,000; the collector stores the details of only the first 50 in `solana_transactions`. |
 
 #### `solana_transactions`
 
@@ -512,7 +515,7 @@ The tables below define the schema for blockchain data collected by this system.
 | `signature` | `String` | Base58-encoded Ed25519 transaction signature. Serves as the transaction ID in Solana (unlike Bitcoin where tx_hash is computed from contents). First signature is the fee payer. |
 | `slot` | `UInt64` | Slot number containing this transaction. Foreign key to `solana_blocks.slot`. Transactions are ordered within slots for deterministic execution. |
 | `block_hash` | `String` | Hash of the block containing this transaction. Provides link to parent block for verification and querying. |
-| `fee` | `UInt64` | Transaction fee paid in Lamports (1 SOL = 1,000,000,000 Lamports). Fees are burned (destroyed) on Solana, not paid to validators, to create deflationary pressure. |
+| `fee` | `UInt64` | Transaction fee paid in Lamports (1 SOL = 1,000,000,000 Lamports). Half of the base fee is burned (destroyed); the rest goes to the validator. |
 | `status` | `String` | Execution result: "success" or "failed". Solana charges fees for failed transactions (unlike Ethereum reverts). Failed transactions still consume compute units and occupy block space. |
 | `timestamp` | `DateTime` | Timestamp of the block/slot containing this transaction (inherited from `solana_blocks.timestamp`). Reflects Proof-of-History clock time. |
 
@@ -532,19 +535,25 @@ The tables below define the schema for blockchain data collected by this system.
 
 **Usage:** Query this table to analyze collection throughput trends, identify slow APIs, detect error patterns, and monitor overall pipeline health. See Exercise 9 in docs/EXERCISES.md.
 
+#### `data_quality`
+
+**Purpose:** One row for every record that failed a check or raised a warning (VERACITY). Clean records are not listed.
+
+**Key Columns:** `detected_at`, `source`, `record_type`, `record_id`, `quality_level` (high, medium, low, invalid), `quality_score` (0.0 to 1.0), `issue_count`, `warning_count`, `issues`, `warnings`. See Exercise 13.
+
 #### `collection_state`
 
 **Purpose:** Maintains singleton state record tracking the collection process status and cumulative statistics.
 
 **Key Columns:**
-- `state_id`: Always 1 (single row table maintained by ReplacingMergeTree)
-- `is_running`: Boolean flag indicating if collection is currently active (controlled via FastAPI `/start` and `/stop` endpoints)
-- `total_records`: Cumulative count of all records collected across all sources since deployment
-- `start_time`: Timestamp when the current collection session started
-- `last_update`: Timestamp of the most recent state update
-- `data_size_bytes`: Approximate total data volume collected (used for safety limit checks)
+- `id`: Always 1. The table is a ReplacingMergeTree: each update inserts a new row, so read it with `FINAL` to get the newest version
+- `is_running`: Boolean flag set by the collection loop (controlled via FastAPI `/start` and `/stop` endpoints)
+- `total_records`: Count of all records in the four data tables
+- `started_at`, `stopped_at`: When the current or last collection session started and stopped
+- `updated_at`: Timestamp of the most recent state update
+- `total_size_bytes`: Size on disk of the database (used for safety limit checks)
 
-**Usage:** Dashboard queries this table to display collection status and enforce safety limits (MAX_COLLECTION_TIME_MINUTES, MAX_DATA_SIZE_GB). Updated after each collection cycle.
+**Usage:** The collector reads this table to answer `/status` and to enforce the safety limits (MAX_COLLECTION_TIME_MINUTES, MAX_DATA_SIZE_GB). Updated after each collection cycle.
 
 ## Sample Queries
 
@@ -610,9 +619,9 @@ SELECT 'Solana' AS chain, count() AS total_tx FROM solana_transactions;
 ```sql
 SELECT 
     table,
-    formatReadableSize(sum(bytes)) AS uncompressed,
+    formatReadableSize(sum(data_uncompressed_bytes)) AS uncompressed,
     formatReadableSize(sum(bytes_on_disk)) AS compressed,
-    round((1 - sum(bytes_on_disk) / sum(bytes)) * 100, 2) AS compression_pct
+    round((1 - sum(bytes_on_disk) / sum(data_uncompressed_bytes)) * 100, 2) AS compression_pct
 FROM system.parts
 WHERE database = 'blockchain_data' AND active = 1
 GROUP BY table;
@@ -627,7 +636,7 @@ For more comprehensive query examples, see **[docs/SAMPLE_QUERIES.md](docs/SAMPL
 Connect to the database from the command line:
 
 ```bash
-docker compose exec clickhouse clickhouse-client --password clickhouse_password
+docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data
 ```
 
 ### Using Python
@@ -651,16 +660,16 @@ print(result.result_rows)
 
 ```bash
 curl http://localhost:8123/ping                      # HTTP interface is up: prints Ok.
-docker compose exec clickhouse sh -c 'clickhouse-client --password "$CLICKHOUSE_PASSWORD" --query "SELECT count() FROM bitcoin_blocks"'
+docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SELECT count() FROM bitcoin_blocks"
 ```
 
 ## Technology Stack
 
 | Technology | Purpose | Documentation |
 |------------|---------|---------------|
-| **Python 3.11** | Programming language | [python.org](https://www.python.org/) |
+| **Python 3.12** | Programming language | [python.org](https://www.python.org/) |
 | **FastAPI** | Async web framework for collector API | [fastapi.tiangolo.com](https://fastapi.tiangolo.com/) |
-| **Next.js 15** | React framework for dashboard | [nextjs.org](https://nextjs.org/) |
+| **Next.js 16** | React framework for dashboard | [nextjs.org](https://nextjs.org/) |
 | **TypeScript** | Type-safe JavaScript for frontend | [typescriptlang.org](https://www.typescriptlang.org/) |
 | **ClickHouse** | Columnar OLAP database | [clickhouse.com](https://clickhouse.com/) |
 | **Docker** | Containerization platform | [docker.com](https://www.docker.com/) |
@@ -691,10 +700,10 @@ The `/health` endpoint provides detailed monitoring information:
 ```json
 {
   "status": "healthy",
-  "timestamp": "2026-01-05T12:00:00",
+  "timestamp": "2026-01-05T12:00:00+00:00",
   "database": {
     "clickhouse": "connected",
-    "query_latency_ms": "< 10"
+    "query_latency_ms": 1.8
   },
   "collection": {
     "active": true,
@@ -744,8 +753,8 @@ This project includes several production-grade improvements for reliability and 
 - **Exponential backoff**: Automatic retry with increasing delays (1s, 2s, 4s, 8s...)
 - **Rate limit detection**: Recognizes 429 HTTP status codes and respects `Retry-After` headers
 - **Graceful degradation**: Handles "block not found" errors (404) when trying to fetch blocks that haven't been mined yet
-- **Connection pooling**: Reuses HTTP connections for efficiency
-- **Timeout protection**: 10-second timeouts prevent hanging on slow APIs
+- **Skipped slots**: Solana slots without a block are stepped over instead of retried forever
+- **Timeout protection**: 10-second timeouts for Bitcoin and 20-second timeouts for Solana prevent hanging on slow APIs
 
 **Result:** Bitcoin collection continues reliably despite Blockstream API's free tier limitations. Collection automatically recovers from transient failures without manual intervention.
 
@@ -754,25 +763,20 @@ This project includes several production-grade improvements for reliability and 
 
 ### Data Compression
 
-**Problem:** Blockchain data grows quickly, consuming significant storage (35MB+ for 390k Solana transactions uncompressed).
+**Problem:** Blockchain data grows quickly, consuming significant storage (every Solana signature alone is 88 characters).
 
 **Solution:** Enabled ZSTD compression with:
-- **Server-level compression**: Configured in `config.xml` with 1MB threshold (reduced from default 10GB for educational datasets)
 - **Column-level codecs**: Applied to all database columns
   - `CODEC(ZSTD(3))` for strings and general data
   - `CODEC(Delta, ZSTD(3))` for sequential numbers (block heights, timestamps)
 - **Compression level 3**: Balanced performance vs. compression ratio
 
-**Expected Results:**
-- 30-50% compression for Bitcoin data (typical blockchain compression)
-- 50-70% compression for Solana data (high-volume, repetitive transaction data)
+**What to expect:**
+- Measure it: run Exercise 8. Hashes and signatures are random, so they hardly compress; heights, slots, timestamps and status compress very well
 - Transparent to queries (ClickHouse decompresses automatically)
 - May improve query performance due to reduced I/O
 
-**Note:** Compression only applies to new data. Old data (before restart) remains uncompressed until re-inserted.
-
 **Files:**
-- `data/clickhouse/preprocessed_configs/config.xml` - Server compression settings
 - `clickhouse-init/01-init-schema.sql` - Column-level codecs
 
 ### Enhanced Health Monitoring
@@ -800,7 +804,7 @@ This project includes several production-grade improvements for reliability and 
 
 **Expected Behavior:**
 - Bitcoin: ~6 blocks/hour (one every ~10 minutes by design)
-- Solana: ~360 blocks/hour (constant stream, <1 second intervals)
+- Solana: the network makes about 9,000 blocks/hour. The collector takes one per cycle, so about 720/hour at the default 5-second interval
 
 Bitcoin's slow collection rate is intentional - it's the blockchain's design, not a bug. The 10-minute block time prioritizes security and decentralization over speed.
 
@@ -839,30 +843,12 @@ curl http://localhost:8000/health | jq
 
 **View collection metrics:**
 ```bash
-docker exec clickhouse clickhouse-client --query "
-SELECT
-    source,
-    max(metric_time) as last_collect,
-    sum(error_count) as errors,
-    avg(collection_duration_ms) as avg_ms
-FROM collection_metrics
-WHERE metric_time > now() - INTERVAL 1 HOUR
-GROUP BY source
-"
+docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SELECT source, max(metric_time) as last_collect, sum(error_count) as errors, avg(collection_duration_ms) as avg_ms FROM collection_metrics WHERE metric_time > now() - INTERVAL 1 HOUR GROUP BY source"
 ```
 
 **Check compression effectiveness:**
 ```bash
-docker exec clickhouse clickhouse-client --query "
-SELECT
-    table,
-    formatReadableSize(sum(bytes)) as uncompressed,
-    formatReadableSize(sum(bytes_on_disk)) as compressed,
-    round(100 - (sum(bytes_on_disk) / sum(bytes) * 100), 2) as saved_pct
-FROM system.parts
-WHERE database = 'blockchain_data' AND active
-GROUP BY table
-"
+docker compose exec clickhouse clickhouse-client --password clickhouse_password --database blockchain_data --query "SELECT table, formatReadableSize(sum(data_uncompressed_bytes)) as uncompressed, formatReadableSize(sum(bytes_on_disk)) as compressed, round(100 - (sum(bytes_on_disk) / sum(data_uncompressed_bytes) * 100), 2) as saved_pct FROM system.parts WHERE database = 'blockchain_data' AND active GROUP BY table"
 ```
 
 ### Database connection errors
@@ -898,7 +884,7 @@ This project demonstrates the **5Vs of Big Data** - the defining characteristics
 
 | V | Definition | How This Project Demonstrates It |
 |---|------------|----------------------------------|
-| **Volume** | The sheer scale of data | Bitcoin's blockchain is ~500GB+. ClickHouse's columnar storage with 80-95% compression handles this efficiently. See partitioning by month. |
+| **Volume** | The sheer scale of data | Bitcoin's blockchain is ~500GB+. ClickHouse's compressed columnar storage is built for this scale. See partitioning by month. |
 | **Velocity** | Speed of data generation and processing | Solana produces ~2.5 blocks/second vs Bitcoin's 1 block/10 min. Our async collectors handle both velocities concurrently. |
 | **Variety** | Different data types and structures | Bitcoin (UTXO, REST API) vs Solana (accounts, JSON-RPC) <!-- vs Ethereum (EVM, JSON-RPC) -->. Each uses different data models unified into our schema. |
 | **Veracity** | Data quality and trustworthiness | The `DataValidator` class validates blocks and transactions, checking completeness, accuracy, and consistency. Issues are logged to the `data_quality` table. |

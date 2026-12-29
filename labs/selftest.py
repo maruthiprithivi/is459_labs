@@ -1,8 +1,16 @@
 """Runs every lab step end to end with small data. Used by CI before the image
-is published, and by the teaching team to check a laptop:  python labs/selftest.py"""
+is published, and by anyone to check a laptop:  python labs/selftest.py
+
+It works in a temporary folder, so your own files in data/ are not touched.
+(It does empty the Week 7 mini Kafka cluster: run Week 7 step 1 again afterwards.)
+"""
 import os
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 STEPS = [
     "labs/lesson01/step1_generate.py --events 50000",
@@ -37,16 +45,17 @@ SPARK_STEPS = [
 ]
 
 
-def run(cmd, cwd="."):
-    print(f"\n=== {cmd}")
-    r = subprocess.run(cmd, shell=True, cwd=cwd)
-    if r.returncode:
-        sys.exit(f"FAILED: {cmd}")
+def main():
+    steps = STEPS + SPARK_STEPS
+    env = {**os.environ, "PYTHONPATH": str(ROOT)}
+    with tempfile.TemporaryDirectory(prefix="is459-check-") as work:
+        (Path(work) / "labs").symlink_to(ROOT / "labs")
+        for i, step in enumerate(steps, 1):
+            print(f"\n=== [{i}/{len(steps)}] {step}", flush=True)
+            if subprocess.run([sys.executable, *step.split()], cwd=work, env=env).returncode:
+                sys.exit(f"\nFAILED: {step}")
+    print("\nAll lab steps passed.")
 
 
-for step in STEPS:
-    run(f"{sys.executable} {step}")
-os.environ["PYTHONPATH"] = os.pathsep.join(filter(None, [os.environ.get("PYTHONPATH", ""), "labs/lesson05"]))
-for step in SPARK_STEPS:
-    run(f"{sys.executable} {step}")
-print("\nAll lab steps passed.")
+if __name__ == "__main__":
+    main()

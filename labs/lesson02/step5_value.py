@@ -10,15 +10,14 @@ from pathlib import Path
 
 import pandas as pd
 
+from labs.needs import need
+
 OUT = Path("data/lesson02")
 LIMIT = 0.5          # ShopLah accepts a move of up to 0.5% during the 15-minute hold
 
 
 def main():
-    f = OUT / "candles.parquet"
-    if not f.exists():
-        raise SystemExit("Run step 2 first: python labs/lesson02/step2_candles.py")
-    c = pd.read_parquet(f)
+    c = pd.read_parquet(need(OUT / "candles.parquet", 2, 2))
     c["move_pct"] = (c["close"] / c["open"] - 1).abs() * 100      # how far the price moved inside 15 minutes
 
     print(f"{len(c)} candles, {c.coin.nunique()} coins, {c.time.min():%d %b %H:%M} to {c.time.max():%d %b %H:%M} Singapore time\n")

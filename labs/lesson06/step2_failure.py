@@ -9,7 +9,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from minihdfs import MiniHDFS  # noqa: E402
+from labs.needs import need  # noqa: E402
+from minihdfs import ROOT, MiniHDFS  # noqa: E402
 
 PATH, LOG = "/logs/clicks_1212.csv", Path("data/lesson06/clicks_1212.csv")
 
@@ -23,9 +24,10 @@ def readable(fs, path):
 
 
 def main():
+    need(ROOT / "namenode/fsimage.json", 6, 1)
     fs = MiniHDFS()
     if PATH not in fs.meta["files"]:
-        raise SystemExit("Run step1_put.py first.")
+        raise SystemExit("The click log is not in the cluster any more. Run Week 6 step 1 again.")
     for d in fs.meta["datanodes"]:
         fs.revive(d)
 

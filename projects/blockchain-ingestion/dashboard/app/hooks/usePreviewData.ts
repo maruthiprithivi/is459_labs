@@ -1,9 +1,8 @@
 import useSWR from 'swr'
-
-const fetcher = (url: string) => fetch(url).then((res) => res.json())
+import { fetchJson } from '@/app/lib/utils'
 
 export function useBitcoinBlocksPreview() {
-  const { data, error, isLoading } = useSWR('/api/preview/bitcoin-blocks', fetcher, {
+  const { data, error, isLoading } = useSWR('/api/preview/bitcoin-blocks', fetchJson, {
     refreshInterval: 10000, // Refresh every 10 seconds
   })
 
@@ -15,7 +14,7 @@ export function useBitcoinBlocksPreview() {
 }
 
 export function useBitcoinTransactionsPreview() {
-  const { data, error, isLoading } = useSWR('/api/preview/bitcoin-transactions', fetcher, {
+  const { data, error, isLoading } = useSWR('/api/preview/bitcoin-transactions', fetchJson, {
     refreshInterval: 10000,
   })
 
@@ -27,7 +26,7 @@ export function useBitcoinTransactionsPreview() {
 }
 
 export function useSolanaBlocksPreview() {
-  const { data, error, isLoading } = useSWR('/api/preview/solana-blocks', fetcher, {
+  const { data, error, isLoading } = useSWR('/api/preview/solana-blocks', fetchJson, {
     refreshInterval: 10000,
   })
 
@@ -39,7 +38,7 @@ export function useSolanaBlocksPreview() {
 }
 
 export function useSolanaTransactionsPreview() {
-  const { data, error, isLoading } = useSWR('/api/preview/solana-transactions', fetcher, {
+  const { data, error, isLoading } = useSWR('/api/preview/solana-transactions', fetchJson, {
     refreshInterval: 10000,
   })
 

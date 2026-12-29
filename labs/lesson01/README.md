@@ -7,6 +7,17 @@ You will feel each of the 5Vs while answering it.
 **Time:** about 30 minutes in class: 15 to 20 minutes to run and explore (the path below), then 10 to 15 minutes of discussion, about 45 minutes for every step. **You need:** the lab container running before class (see the main README).
 
 <!-- generated:arch -->
+## How this week connects
+
+| | |
+| --- | --- |
+| **You need** | Nothing. Start here. |
+| **Leads to** | Week 5 runs Spark on this week's `events.parquet`<br>Week 6 stores the same click log in HDFS<br>Week 4 puts a price on this week's CSV or Parquet choice (step 4) |
+
+**Connect the weeks (optional).** Step 5 lists five kinds of bad data. Write down which ones you would drop. In Week 3 you meet bad data again, this time while it is still arriving.
+
+The whole route is in [the learning path](../../docs/LEARNING-PATH.md).
+
 ## How the lab fits together
 
 ```mermaid
@@ -24,16 +35,16 @@ flowchart LR
       st[["ShopLah event stream<br/>/shoplah/stream"]]
     end
     subgraph data["data/lesson01/ (on your laptop)"]
-      f1[("events.csv · reviews.jsonl · app.log")]
+      f1[("reviews.jsonl · app.log")]
       f2[("live/ batches")]
-      f3[("events.parquet")]
+      f3[("events.csv · events.parquet<br/>same rows, two formats")]
       f4[("events_clean.parquet")]
     end
   end
-  s1 --> f1
-  f1 --> s2
+  s1 --> f1 & f3
+  f1 & f3 --> s2
   st -- "server-sent events" --> s3 --> f2
-  f1 --> s4 --> f3
+  f3 --> s4
   f3 --> s5 --> f4 --> s6
   s6 --> out(["restock decision at 00:15"])
 ```
@@ -51,6 +62,7 @@ Open the `is459_labs` folder in Terminal (macOS) or PowerShell (Windows). The la
 | Step 4 | `./lab.sh step 1 4` | `.\lab.ps1 step 1 4` |
 | Step 5 | `./lab.sh step 1 5` | `.\lab.ps1 step 1 5` |
 | Step 6 | `./lab.sh step 1 6` | `.\lab.ps1 step 1 6` |
+| All steps in order | `./lab.sh week 1` | `.\lab.ps1 week 1` |
 | Something wrong? | `./lab.sh doctor` | `.\lab.ps1 doctor` |
 
 The longer `docker compose exec lab python labs/...` commands below do exactly the same thing and also work in both shells. If PowerShell blocks the script, see [Windows: scripts are disabled](../../docs/TROUBLESHOOTING.md#windows-running-scripts-is-disabled).

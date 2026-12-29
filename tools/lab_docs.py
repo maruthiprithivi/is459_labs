@@ -1,5 +1,5 @@
-"""Regenerates the architecture diagram and macOS/Windows command table in every weekly lab README
-and writes docs/ARCHITECTURE.md. Run from the repo root. Idempotent."""
+"""Regenerates the connections table, architecture diagram and macOS/Windows command table in every
+weekly lab README, and writes docs/ARCHITECTURE.md and docs/LEARNING-PATH.md. Run from the repo root. Idempotent."""
 import re, pathlib, glob
 
 ROOT = pathlib.Path('.')
@@ -19,16 +19,16 @@ D[1] = """flowchart LR
       st[["ShopLah event stream<br/>/shoplah/stream"]]
     end
     subgraph data["data/lesson01/ (on your laptop)"]
-      f1[("events.csv · reviews.jsonl · app.log")]
+      f1[("reviews.jsonl · app.log")]
       f2[("live/ batches")]
-      f3[("events.parquet")]
+      f3[("events.csv · events.parquet<br/>same rows, two formats")]
       f4[("events_clean.parquet")]
     end
   end
-  s1 --> f1
-  f1 --> s2
+  s1 --> f1 & f3
+  f1 & f3 --> s2
   st -- "server-sent events" --> s3 --> f2
-  f1 --> s4 --> f3
+  f3 --> s4
   f3 --> s5 --> f4 --> s6
   s6 --> out(["restock decision at 00:15"])"""
 D[2] = """flowchart LR
@@ -145,6 +145,54 @@ D[7] = """flowchart LR
 TITLES = {1: 'The 5Vs of a flash sale', 2: 'Collecting data from a real API', 3: 'Queues, documents and a landing zone',
           4: 'From a data lake to a star schema', 5: 'Spark on your laptop', 6: 'HDFS and MapReduce', 7: 'Kafka topics, groups and failures'}
 
+# How the weeks build on each other. "data" is a real file link, "idea" is a concept used again.
+# "connect" is an optional exercise that needs both weeks. Never put an answer here.
+BUILDS = {
+    1: dict(needs="Nothing. Start here.",
+            data=[], ideas=[],
+            leads=["Week 5 runs Spark on this week's `events.parquet`", "Week 6 stores the same click log in HDFS",
+                   "Week 4 puts a price on this week's CSV or Parquet choice (step 4)"],
+            connect="Step 5 lists five kinds of bad data. Write down which ones you would drop. In Week 3 you meet bad data again, this time while it is still arriving."),
+    2: dict(needs="Nothing from Week 1. The replay runs inside the lab.",
+            data=[], ideas=["Week 1 step 3 received a live stream. This week you have to ask for data yourself"],
+            leads=["Week 3 reads another API with pages, a key and a rate limit", "Week 7 polls again, but from Kafka"],
+            connect="Compare step 4 with Week 1 step 3. In which one can you miss an event, and why?"),
+    3: dict(needs="Nothing from earlier weeks. MongoDB is optional.",
+            data=[], ideas=["Week 1's data checks (duplicates, bad values), now on messages", "Week 2's cursor pages and HTTP 429, now in `step2_documents.py`"],
+            leads=["Week 4's crawler finds the orders you land in step 3", "Week 7 sends the same 4,635 order messages through Kafka"],
+            connect="Open `fetch_rivalmart()` in `step2_documents.py`. Which lines handle the two problems you met in Week 2 step 3?"),
+    4: dict(needs="Nothing is required. With Week 3 step 3 done, your catalogue has one more table.",
+            data=["Week 3's `data/lake/loading/source=shoplah_orders/`, if it is there"], ideas=["Week 1's Parquet and DuckDB, now with partitions and a price per query"],
+            leads=["Week 5 writes Parquet partitioned by time slot, like step 3 here", "The campusstream project puts an AI agent on top of SQL like step 4"],
+            connect="Look for `shoplah_orders` in the output of step 2. Which lab and step put it in the lake? If it is missing, run `week 3` with the launcher and crawl again."),
+    5: dict(needs="Week 1 step 1. If you skipped it, step 1 here makes the data for you.",
+            data=["Week 1's `events.parquet` and `products.csv`"], ideas=["Week 1's CSV and Parquet race, now with Spark in it", "Week 4's partitioned folders"],
+            leads=["Week 6 does the shuffle from step 2 by hand"],
+            connect="Week 1 step 4 ranks products by units sold in the first 10 minutes. Step 3 here ranks them by revenue over the whole hour. Is the winner the same? Why could it differ?"),
+    6: dict(needs="Week 1 step 1. If you skipped it, step 1 here makes the data for you.",
+            data=["Week 1's `events.parquet`, written out as a CSV click log"], ideas=["Week 5's partitions and shuffle, now as HDFS blocks and a sort you can see"],
+            leads=["Week 7 has replicas, leaders and failures again, for messages instead of files"],
+            connect="Add up the revenue in step 3 and compare it with Week 5 step 2. They are close but not equal. Read the filters in both scripts: which rows does one count that the other leaves out?"),
+    7: dict(needs="Nothing. Step 1 creates the messages.",
+            data=["The same order log as Week 3 (`sim/orders.py`)"], ideas=["Week 3's queue and offsets", "Week 6's replication and failures", "Week 2's polling"],
+            leads=["The velocity-showdown project runs a real Kafka broker with three live streams"],
+            connect="Step 1 says some messages had no order_id. Find the same number in the output of Week 3 step 1. What did Week 3 do with those messages, and what happens to them here?"),
+}
+
+
+def builds_block(n):
+    b = BUILDS[n]
+    rows = [f"| **You need** | {b['needs']} |"]
+    if b["data"]:
+        rows.append(f"| **Data it reuses** | {'<br>'.join(b['data'])} |")
+    if b["ideas"]:
+        rows.append(f"| **Ideas it builds on** | {'<br>'.join(b['ideas'])} |")
+    rows.append(f"| **Leads to** | {'<br>'.join(b['leads'])} |")
+    return ("## How this week connects\n\n| | |\n| --- | --- |\n" + "\n".join(rows) + "\n\n"
+            f"**Connect the weeks (optional).** {b['connect']}\n\n"
+            "The whole route is in [the learning path](../../docs/LEARNING-PATH.md).\n")
+
+
 def steps(n):
     d = ROOT / f'labs/lesson{n:02d}'
     return sorted(int(re.match(r'step(\d+)_', p.name).group(1)) for p in d.glob('step*_*.py'))
@@ -153,6 +201,7 @@ def run_block(n):
     rows = [f'| Start the lab | `./lab.sh start{" 3" if n == 3 else ""}` | `.\\lab.ps1 start{" 3" if n == 3 else ""}` |']
     for s in steps(n):
         rows.append(f'| Step {s} | `./lab.sh step {n} {s}` | `.\\lab.ps1 step {n} {s}` |')
+    rows.append(f'| All steps in order | `./lab.sh week {n}` | `.\\lab.ps1 week {n}` |')
     rows.append('| Something wrong? | `./lab.sh doctor` | `.\\lab.ps1 doctor` |')
     return ("## Run it on macOS or Windows\n\n"
             "Open the `is459_labs` folder in Terminal (macOS) or PowerShell (Windows). The launcher runs the same step "
@@ -172,7 +221,7 @@ for n in range(1, 8):
     # drop the old ASCII diagram section (Week 2) and any previous generated block
     s = re.sub(r'## How the lab fits together\n\n```\n.*?```\n\n', '', s, flags=re.S)
     s = re.sub(re.escape(START) + r'.*?' + re.escape(END) + r'\n\n', '', s, flags=re.S)
-    block = f"{START}\n{arch_block(n)}\n{run_block(n)}{END}\n\n"
+    block = f"{START}\n{builds_block(n)}\n{arch_block(n)}\n{run_block(n)}{END}\n\n"
     i = s.index('## The in-class path')
     s = s[:i] + block + s[i:]
     p.write_text(s)
@@ -193,7 +242,7 @@ out = ["# How the labs fit together",
     lab["lab · JupyterLab + Python + Spark<br/>127.0.0.1:8888 (and :4040 for the Spark UI)"]
     sim["sim · FastAPI simulator<br/>127.0.0.1:8000"]
     mongo[("mongo · MongoDB 8<br/>profile week03 · :27017")]
-    kafka[("kafka · Apache Kafka 4.1 KRaft<br/>profile week07 · :29092")]
+    kafka[("kafka · Apache Kafka 4.4 KRaft<br/>profile week07 · :29092")]
   end
   subgraph disk["Your laptop's folders"]
     labs["labs/ (code, read-write)"]
@@ -229,4 +278,66 @@ out += ["## Standalone projects", "",
         "| CampusStream agent lab | [projects/campusstream-agent-lab/ARCHITECTURE.md](../projects/campusstream-agent-lab/ARCHITECTURE.md) (production and local-lab SVGs) |",
         ""]
 (ROOT / 'docs/ARCHITECTURE.md').write_text("\n".join(out))
+
+# docs/LEARNING-PATH.md
+path = ["# The learning path: how the labs build on each other",
+        "",
+        "You follow one shop, ShopLah, from its 12.12 sale to a full data platform. Each week adds one part and uses something you already have. Solid arrows are files or messages used again. Dotted arrows are ideas used again.",
+        "",
+        "```mermaid",
+        """flowchart TB
+  w1["Week 1 · The 5Vs<br/>generate, check, decide"]
+  w2["Week 2 · APIs<br/>pages, limits, polling"]
+  w3["Week 3 · Queues and documents<br/>land raw data"]
+  w4["Week 4 · Lake to star schema<br/>partitions, cost per query"]
+  w5["Week 5 · Spark<br/>partitions and shuffle"]
+  w6["Week 6 · HDFS and MapReduce<br/>blocks, replicas, sort"]
+  w7["Week 7 · Kafka<br/>topics, groups, failures"]
+  pb(["Project: blockchain-ingestion"])
+  pc(["Project: campusstream-agent-lab"])
+  pv(["Project: velocity-showdown"])
+  w1 -- "events.parquet" --> w5
+  w1 -- "events.parquet" --> w6
+  w3 -- "orders in the lake" --> w4
+  w3 -- "same order messages" --> w7
+  w1 -. "Parquet, DuckDB" .-> w4
+  w1 -. "data quality" .-> w3
+  w2 -. "cursors, 429" .-> w3
+  w4 -. "partitioned folders" .-> w5
+  w5 -. "shuffle" .-> w6
+  w6 -. "replication" .-> w7
+  w2 -. "polling an API" .-> pb
+  w4 -. "SQL on columns" .-> pc
+  w7 -. "a real broker" .-> pv""",
+        "```",
+        "",
+        "## Week by week",
+        "",
+        "| Week | You need | Data it reuses | Leads to |", "| --- | --- | --- | --- |"]
+for n in range(1, 8):
+    b = BUILDS[n]
+    path.append(f"| {n} · [{TITLES[n]}](../labs/lesson{n:02d}/README.md) | {b['needs']} | {'<br>'.join(b['data']) or 'none'} | {'<br>'.join(b['leads'])} |")
+path += ["",
+         "## Missed a week?",
+         "",
+         "One command runs all of a week's steps in order and leaves its files in `data/` for the later weeks:",
+         "",
+         "| macOS | Windows |", "| --- | --- |", "| `./lab.sh week 1` | `.\\lab.ps1 week 1` |",
+         "",
+         "If you start a step too early, it tells you which step to run first.",
+         "",
+         "## Connect the weeks",
+         "",
+         "One optional exercise per week. Each one links two labs.",
+         ""]
+path += [f"{n}. **Week {n}.** {BUILDS[n]['connect']}" for n in range(1, 8)]
+path += ["",
+         "## After the weekly labs: the projects",
+         "",
+         "| Project | Do it after | What is new |", "| --- | --- | --- |",
+         "| [velocity-showdown](../projects/velocity-showdown/README.md) | Week 7 | A real Kafka broker and three live public streams, stored in ClickHouse |",
+         "| [blockchain-ingestion](../projects/blockchain-ingestion/README.md) | Week 2 (Week 4 helps) | A collector that runs unattended: retries, safety limits, data quality, compression, a dashboard |",
+         "| [campusstream-agent-lab](../projects/campusstream-agent-lab/README.md) | Week 4 | A local AI model plans the query; your job is to check its evidence |",
+         ""]
+(ROOT / 'docs/LEARNING-PATH.md').write_text("\n".join(path))
 print('ok')

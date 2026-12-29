@@ -7,6 +7,19 @@ The cluster is a teaching model in Python (`minihdfs.py`): one NameNode metadata
 **Time:** about 30 minutes in class: 15 to 20 minutes to run and explore, then 10 to 15 minutes of discussion. **You need:** the lab container running. Step 1 reuses Lesson 1's events (or generates them in about 20 seconds).
 
 <!-- generated:arch -->
+## How this week connects
+
+| | |
+| --- | --- |
+| **You need** | Week 1 step 1. If you skipped it, step 1 here makes the data for you. |
+| **Data it reuses** | Week 1's `events.parquet`, written out as a CSV click log |
+| **Ideas it builds on** | Week 5's partitions and shuffle, now as HDFS blocks and a sort you can see |
+| **Leads to** | Week 7 has replicas, leaders and failures again, for messages instead of files |
+
+**Connect the weeks (optional).** Add up the revenue in step 3 and compare it with Week 5 step 2. They are close but not equal. Read the filters in both scripts: which rows does one count that the other leaves out?
+
+The whole route is in [the learning path](../../docs/LEARNING-PATH.md).
+
 ## How the lab fits together
 
 ```mermaid
@@ -40,6 +53,7 @@ Open the `is459_labs` folder in Terminal (macOS) or PowerShell (Windows). The la
 | Step 1 | `./lab.sh step 6 1` | `.\lab.ps1 step 6 1` |
 | Step 2 | `./lab.sh step 6 2` | `.\lab.ps1 step 6 2` |
 | Step 3 | `./lab.sh step 6 3` | `.\lab.ps1 step 6 3` |
+| All steps in order | `./lab.sh week 6` | `.\lab.ps1 week 6` |
 | Something wrong? | `./lab.sh doctor` | `.\lab.ps1 doctor` |
 
 The longer `docker compose exec lab python labs/...` commands below do exactly the same thing and also work in both shells. If PowerShell blocks the script, see [Windows: scripts are disabled](../../docs/TROUBLESHOOTING.md#windows-running-scripts-is-disabled).

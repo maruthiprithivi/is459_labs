@@ -37,6 +37,8 @@ from typing import Dict, List, Optional, Tuple, Any
 from dataclasses import dataclass
 from enum import Enum
 
+from .clickhouse_utils import insert_row
+
 logger = logging.getLogger(__name__)
 
 
@@ -488,7 +490,7 @@ def log_quality_issue(source: str, record_type: str, record_id: str,
         return  # Only log if there are issues
 
     try:
-        client.insert('data_quality', [{
+        insert_row(client, 'data_quality', {
             'detected_at': datetime.now(),
             'source': source,
             'record_type': record_type,
@@ -499,6 +501,6 @@ def log_quality_issue(source: str, record_type: str, record_id: str,
             'warning_count': len(result.warnings),
             'issues': '; '.join(result.issues) if result.issues else '',
             'warnings': '; '.join(result.warnings) if result.warnings else ''
-        }])
+        })
     except Exception as e:
         logger.error(f"Failed to log quality issue: {e}")

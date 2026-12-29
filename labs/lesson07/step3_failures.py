@@ -28,6 +28,7 @@ def lag_table(admin, group):
 
 def main():
     admin = KafkaAdminClient()
+    admin.require_topic("orders")
     for b in (1, 2, 3):
         admin.start_broker(b)
     admin.delete_group("fulfilment")                  # start clean if you run this step twice

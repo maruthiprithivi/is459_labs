@@ -12,6 +12,18 @@ docker compose --profile week03 up -d
 No MongoDB? Add `--mock` to step 2 and it uses an in-memory stand-in with the same commands.
 
 <!-- generated:arch -->
+## How this week connects
+
+| | |
+| --- | --- |
+| **You need** | Nothing from earlier weeks. MongoDB is optional. |
+| **Ideas it builds on** | Week 1's data checks (duplicates, bad values), now on messages<br>Week 2's cursor pages and HTTP 429, now in `step2_documents.py` |
+| **Leads to** | Week 4's crawler finds the orders you land in step 3<br>Week 7 sends the same 4,635 order messages through Kafka |
+
+**Connect the weeks (optional).** Open `fetch_rivalmart()` in `step2_documents.py`. Which lines handle the two problems you met in Week 2 step 3?
+
+The whole route is in [the learning path](../../docs/LEARNING-PATH.md).
+
 ## How the lab fits together
 
 ```mermaid
@@ -48,6 +60,7 @@ Open the `is459_labs` folder in Terminal (macOS) or PowerShell (Windows). The la
 | Step 1 | `./lab.sh step 3 1` | `.\lab.ps1 step 3 1` |
 | Step 2 | `./lab.sh step 3 2` | `.\lab.ps1 step 3 2` |
 | Step 3 | `./lab.sh step 3 3` | `.\lab.ps1 step 3 3` |
+| All steps in order | `./lab.sh week 3` | `.\lab.ps1 week 3` |
 | Something wrong? | `./lab.sh doctor` | `.\lab.ps1 doctor` |
 
 The longer `docker compose exec lab python labs/...` commands below do exactly the same thing and also work in both shells. If PowerShell blocks the script, see [Windows: scripts are disabled](../../docs/TROUBLESHOOTING.md#windows-running-scripts-is-disabled).

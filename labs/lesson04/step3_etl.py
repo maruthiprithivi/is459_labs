@@ -16,11 +16,14 @@ from pathlib import Path
 
 import duckdb
 
+from labs.needs import need
+
 RAW = "data/lake/loading"
 CUR = Path("data/lake/curated")
 
 
 def main():
+    need(f"{RAW}/source=shop_orders", 4, 1)
     CUR.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect()
     con.sql(f"""CREATE TABLE orders AS

@@ -29,7 +29,7 @@ quickstart.bat
 **Windows (PowerShell):**
 
 ```powershell
-.\quickstart.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\quickstart.ps1
 ```
 
 **Or use Docker Compose directly (any platform):**
@@ -40,6 +40,14 @@ docker compose up --build -d
 
 Then open <http://localhost:3001> and click **Start Collection** when the broker shows connected.
 
+**Check that everything works** (about 1 minute; run it once before class):
+
+| macOS / Linux | Windows (PowerShell) |
+|---|---|
+| `./verify.sh` | `powershell -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1` |
+
+It sends a test event through Kafka into ClickHouse, then checks each live stream and tells you which ones your network can reach.
+
 ---
 
 ## Architecture
@@ -48,7 +56,7 @@ Then open <http://localhost:3001> and click **Start Collection** when the broker
 graph TB
     subgraph Sources["Public Data Sources — no auth required"]
         S1["Solana RPC\n~2.5 slots/sec\nprotocol: HTTP RPC polling"]
-        S2["Bluesky Jetstream\n~20–30 posts/sec\nprotocol: WebSocket"]
+        S2["Bluesky Jetstream\ntens of posts/sec\nprotocol: WebSocket"]
         S3["Wikipedia SSE\n~0.3 edits/sec\nprotocol: Server-Sent Events"]
     end
 
@@ -58,14 +66,14 @@ graph TB
             META["/kafka-meta\n/clickhouse-stats\n/clickhouse-storage"]
         end
 
-        K["Kafka 4.1.0\nKRaft — no ZooKeeper\n:9092"]
+        K["Kafka 4.4.0\nKRaft — no ZooKeeper\n:9092"]
         KUI["Kafka UI\n:8080"]
 
         subgraph ConsumerSvc["Consumer (clickhouse-sink group)"]
             C[Kafka Consumer\nmicro-batch INSERT]
         end
 
-        CH["ClickHouse 26.2\nvelocity_lab.events\n:8123"]
+        CH["ClickHouse 26.8 LTS\nvelocity_lab.events\n:8123"]
         DASH["Dashboard\nnginx + vanilla JS\n:3001"]
     end
 
@@ -103,7 +111,7 @@ graph TB
 The three sources each use a different protocol — HTTP RPC polling (Solana), WebSocket (Bluesky), SSE (Wikipedia). Notice how each is implemented in `collector/main.py`.
 
 ### 2. Observe consumer lag
-Open Kafka UI → Consumer Groups → `clickhouse-sink`. Click Start Collection and watch the lag metric: it shows how many messages the consumer is behind the producer.
+Open Kafka UI → Consumers → `clickhouse-sink`. Click Start Collection and watch the lag metric: it shows how many messages the consumer is behind the producer. Then run `docker compose stop clickhouse`, watch the lag grow, and run `docker compose start clickhouse`: the consumer catches up and no events are lost.
 
 ### 3. Stop one source
 Use the **Student Lab** panel on the dashboard → Per-Source Stream Controls. Stop Bluesky and watch the velocity bars and Relative Velocity ratio update in real time.
@@ -112,7 +120,7 @@ Use the **Student Lab** panel on the dashboard → Per-Source Stream Controls. S
 Open the **Query Lab** panel and click any pre-built query. Results come directly from ClickHouse via its HTTP interface — no driver needed.
 
 ### 5. Velocity ratio
-The Relative Velocity panel shows a log-scale bar chart. Observe that Bluesky (~20/s) is ~30× faster than Wikipedia (~0.7/s), and ~8× faster than Solana (~2.5/s), illustrating why log scale is necessary for comparing streams of different orders of magnitude.
+The Relative Velocity panel shows a log-scale bar chart. Compare Bluesky with Wikipedia and with Solana. Your numbers depend on the time of day. On a linear scale the slowest stream would be almost invisible, which is why this chart uses a log scale.
 
 ---
 
@@ -121,7 +129,7 @@ The Relative Velocity panel shows a log-scale bar chart. Observe that Bluesky (~
 **macOS / Linux:**
 
 ```bash
-./cleanup.sh    # stops containers, deletes ClickHouse volume, removes built images
+./cleanup.sh    # stops containers, deletes the collected data and this project's built images
 ```
 
 **Windows (CMD):**
@@ -143,7 +151,7 @@ docker compose down --volumes --remove-orphans
 docker compose down --rmi local
 ```
 
-> **Storage guard:** Collection auto-pauses if ClickHouse disk usage exceeds 5 GB (configurable via `STORAGE_LIMIT_GB` env var in `.env`).
+> **Storage guard:** Collection auto-pauses if ClickHouse disk usage exceeds 5 GB (configurable via `STORAGE_LIMIT_GB` env var in `.env`). ClickHouse also deletes events after 4 hours (the `TTL` in `clickhouse-init/01-schema.sql`).
 
 ---
 
@@ -165,9 +173,9 @@ More help for Docker itself: [docs/TROUBLESHOOTING.md](../../docs/TROUBLESHOOTIN
 
 | Platform | Status | Script |
 |---|---|---|
-| macOS | Tested | `./quickstart.sh` / `./cleanup.sh` |
-| Windows (CMD) | Tested | `quickstart.bat` / `cleanup.bat` |
-| Windows (PowerShell) | Tested | `.\quickstart.ps1` / `.\cleanup.ps1` |
+| macOS | Supported | `./quickstart.sh` / `./cleanup.sh` |
+| Windows (CMD) | Supported | `quickstart.bat` / `cleanup.bat` |
+| Windows (PowerShell 5.1 and 7) | Supported | `.\quickstart.ps1` / `.\cleanup.ps1` |
 | Linux | Supported | `./quickstart.sh` / `./cleanup.sh` |
 
 All application code runs inside Docker containers and is fully platform-independent. The helper scripts simply wrap `docker compose` commands for convenience.
