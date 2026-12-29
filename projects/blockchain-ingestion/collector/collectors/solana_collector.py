@@ -243,14 +243,16 @@ class SolanaCollector:
                     # rewards: Include staking rewards in response (we skip for simplicity)
                     #
                     # maxSupportedTransactionVersion: Solana has versioned transactions
-                    #   - Version 0: Original transaction format
-                    #   - Version 1+: Support address lookup tables (more accounts per tx)
-                    #   Setting to 0 ensures we can parse all transaction versions
+                    #   - "legacy": the original transaction format
+                    #   - Version 0: adds address lookup tables (more accounts per tx)
+                    #   - Version 1: a newer format, now in use on the network
+                    #   The node refuses a whole block (error -32015) if it holds one transaction
+                    #   newer than the number we send. If Solana adds a version 2, raise this.
                     slot, block = await self.next_block(session, latest_slot, {
                         "encoding": "json",
                         "transactionDetails": "full",
                         "rewards": False,
-                        "maxSupportedTransactionVersion": 0
+                        "maxSupportedTransactionVersion": 1
                     })
 
                     if block:

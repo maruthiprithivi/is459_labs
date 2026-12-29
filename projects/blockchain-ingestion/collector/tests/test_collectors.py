@@ -49,7 +49,9 @@ class FakeChains:
             return answer(error={"code": self.error, "message": "fake error"})
         if body["method"] == "getSlot":
             return answer(result=self.latest)
-        slot = body["params"][0]
+        slot, options = body["params"]
+        if options["maxSupportedTransactionVersion"] < 1:      # what the real network answers
+            return answer(error={"code": -32015, "message": "Transaction version (1) is not supported by the requesting client"})
         if slot in self.skipped:
             return answer(error={"code": -32007, "message": f"Slot {slot} was skipped"})
         txs = [{"meta": {"fee": 5000, "err": None}, "transaction": {"signatures": [f"{slot}-{i}".ljust(88, "x")]}}
