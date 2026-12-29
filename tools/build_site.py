@@ -7,6 +7,7 @@
 Nothing is written twice: lab pages come from each labs/lessonNN/README.md and the step scripts'
 docstrings, the guides from docs/, the sample output from site/output/ (tools/site_output.py) and the
 diagrams from site/diagrams/ (tools/site_diagrams.mjs). A new labs/lessonNN/ gets a page by itself.
+Concept pages, company pages and the study plan come from site/content/*.json, the film from site/film/.
 The look is the IS459 design system, unmodified, in site/design/. Additions to it are in site/site.css.
 
 The build stops if a link is broken, a step has no sample output, a diagram is out of date or a page
@@ -261,8 +262,8 @@ def flow(src, steps):
 MARK = ('<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><rect x="1" y="3" width="8" height="7" rx="1.6"/><rect x="11" y="3" width="8" height="7" rx="1.6"/>'
         '<rect x="1" y="12.5" width="8" height="7" rx="1.6"/><rect x="11" y="12.5" width="8" height="7" rx="1.6"/><rect x="21" y="12.5" width="8" height="7" rx="1.6"/>'
         '<rect x="1" y="22" width="8" height="7" rx="1.6"/><path d="M21.6 24.8V23.8a1.2 1.2 0 0 1 1.2-1.2H24M26 22.6h1.2a1.2 1.2 0 0 1 1.2 1.2v1M28.4 26.2v1a1.2 1.2 0 0 1-1.2 1.2H26M24 28.4h-1.2a1.2 1.2 0 0 1-1.2-1.2v-1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>')
-NAV = [("Labs", "index.html#labs", "labs"), ("Learning path", "learning-path.html", "path"), ("Concepts", "concepts/partitions-and-keys.html", "concepts"),
-       ("Case studies", "cases/flash-sale.html", "cases"), ("Set up", "setup.html", "setup"), ("Fix a problem", "fix.html", "fix")]
+NAV = [("Labs", "index.html#labs", "labs"), ("Learning path", "learning-path.html", "path"), ("Exercises", "playground/index.html", "play"),
+       ("Concepts", "concepts/index.html", "concepts"), ("Case studies", "cases/index.html", "cases"), ("Set up", "setup.html", "setup"), ("Fix a problem", "fix.html", "fix")]
 SWITCH = ('<div class="seg" role="group" aria-label="Your laptop"><button data-set-os="mac" aria-pressed="false">macOS</button>'
           '<button data-set-os="win" aria-pressed="false">Windows</button></div>')
 # Runs before the page paints, so the right commands show from the start. Without JavaScript both show.
@@ -270,23 +271,35 @@ EARLY = ("<script>(function(){var o;try{o=JSON.parse(localStorage.getItem('is459
          "document.documentElement.dataset.os=o==='mac'||o==='win'?o:/Win/.test(navigator.userAgent)?'win':'mac'})()</script>")
 
 
+def head_links(up):
+    return (f'<link rel="icon" href="{up}site/design/logo/favicon.svg" type="image/svg+xml">\n'
+            f'<link rel="stylesheet" href="{up}site/design/fonts/fonts.css"><link rel="stylesheet" href="{up}site/design/tokens/tokens.css">\n'
+            f'<link rel="stylesheet" href="{up}site/design/web/is459.css"><link rel="stylesheet" href="{up}site/site.css">')
+
+
+def top(up, here):
+    nav = "".join(f'<a href="{up}{href}"{" aria-current=page" if key == here else ""}>{name}</a>' for name, href, key in NAV)
+    return f'<header class="top"><div class="wrap"><a class="brand" href="{up}index.html" aria-label="IS459, home">{MARK}IS459</a><nav aria-label="Main">{nav}</nav></div></header>'
+
+
+def foot(up):
+    return f"""<footer class="night"><div class="wrap"><div><p class="brand">IS459, the companion site</p><p class="small">An independent, personal site by Maruthi Prithivirajan, made for his students. It is not an official page of any university.</p></div>
+<nav aria-label="More"><a href="{up}film.html">Film</a><a href="{up}study-plan.html">Study plan</a><a href="{up}projects.html">Projects</a><a href="{REPO}">Labs on GitHub</a></nav></div></footer>"""
+
+
 def write(path, title, body, here="", scripts=(), home=False, about=""):
     up = "../" * path.count("/")
-    nav = "".join(f'<a href="{up}{href}"{" aria-current=page" if key == here else ""}>{name}</a>' for name, href, key in NAV)
     js = "".join(f'<script src="{up}site/js/{s}.js"></script>' for s in ("site", *scripts))
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{esc(title)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{esc(about or title)}">
-<link rel="icon" href="{up}site/design/logo/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{up}site/design/fonts/fonts.css"><link rel="stylesheet" href="{up}site/design/tokens/tokens.css">
-<link rel="stylesheet" href="{up}site/design/web/is459.css"><link rel="stylesheet" href="{up}site/site.css">{EARLY}</head>
+{head_links(up)}{EARLY}</head>
 <body{' class="at-home"' if home else ''}><a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><a class="brand" href="{up}index.html" aria-label="IS459, home">{MARK}IS459</a><nav aria-label="Main">{nav}</nav></div></header>
+{top(up, here)}
 <main id="main">
 {body}
 </main>
-<footer class="night"><div class="wrap"><div><p class="brand">IS459, the companion site</p><p class="small">An independent, personal site by Maruthi Prithivirajan, made for his students. It is not an official page of any university.</p></div>
-<nav aria-label="More"><a href="{up}projects.html">Projects</a><a href="{REPO}">Labs on GitHub</a></nav></div></footer>
+{foot(up)}
 {js}</body></html>
 """
     dest = OUT / path
@@ -296,6 +309,20 @@ def write(path, title, body, here="", scripts=(), home=False, about=""):
 
 def opening(crumb, title, lead):
     return f'<div class="wrap open"><p class="crumb muted">{crumb}</p><h1>{title}</h1><div class="lead muted">{lead}</div>'
+
+
+def figure(name):
+    """A moving figure from site/js/figures.js, with Play, a time bar and chapters. Hidden without JavaScript."""
+    if f"\n'{name}':[" not in read("site/js/figures.js"):
+        return ""
+    return (f'<section class="player moving" data-figure="{name}" aria-label="Moving figure"><div class="wrap"><canvas></canvas><p class="say-now"></p>'
+            '<div class="vbar"><button class="btn go" type="button">Play</button><input type="range" min="0" step="0.05" value="0" aria-label="Time in the figure"><span class="clock"></span></div>'
+            '<div class="chap" role="group" aria-label="Chapters"></div></div></section>')
+
+
+def film_link(n, up="../"):
+    at = {1: ("The flash sale", 3.9), 6: ("Three copies, and a machine that stops", 7.9), 7: ("Same key, same partition", 16.6)}.get(n)
+    return f'<p class="small muted wrap filmlink"><a href="{up}film.html#t={at[1]}">Watch this part of the film: {at[0].lower()}</a></p>' if at else ""
 
 
 # ---- Lab pages ---------------------------------------------------------------------------------
@@ -418,6 +445,7 @@ def lab_page(w, everyone, play):
             f'<div><b>No cloud account</b>Docker on your laptop</div><div><b>{same[0]}</b>{same[1]}</div></div></div>',
             f'<div class="tint"><div class="wrap bar">{SWITCH}<div class="prog" data-prog="{n}" data-all="{json.dumps(w["need"])}" role="status"></div></div></div>']
 
+    body.append(figure(f"week-{n}") + film_link(n))
     rows = re.findall(r"^\| \*\*(.+?)\*\* \| (.+?) \|$", secs.get("How this week connects", ""), re.M)
     links = "".join(f"<div><dt>{k}</dt><dd>" + "".join(f"<p>{inline(x, src, 1)}</p>" for x in v.split("<br>")) + "</dd></div>" for k, v in rows)
     start = "./lab.sh start 3" if n == 3 else "./lab.sh start"
@@ -458,15 +486,18 @@ def lab_page(w, everyone, play):
     near = {x["n"]: x for x in everyone}
     nav = "".join(f'<a class="btn" href="week-{k}.html">Week {k}: {esc(near[k]["title"])}</a>' for k in (n - 1, n + 1) if k in near)
     body.append(f'<nav class="wrap row nextprev" aria-label="Other weeks">{nav}</nav>')
-    write(f"labs/week-{n}.html", f"Week {n}: {w['title']} | IS459", "\n".join(body), "labs", about=w["story"] or story)
+    write(f"labs/week-{n}.html", f"Week {n}: {w['title']} | IS459", "\n".join(body), "labs", ["figures"], about=w["story"] or story)
 
 
 # ---- Guides ------------------------------------------------------------------------------------
 
+PLAN = '<p>The labs cover part of the ground. The <a href="study-plan.html">study plan</a> covers the rest, in the order that makes each piece easier.</p>'
+
+
 def guide(path, src, crumb, title, lead, text, here, between="", toc=None):
     names = toc or [h for h in re.findall(r"^## (.+)$", text, re.M)]
     contents = "".join(f'<a href="#{slug(h)}">{esc(re.sub("`", "", h))}</a>' for h in names)
-    body = md(text, src).replace("<ul>", '<ul class="b">')
+    body = md(text, src).replace("<ul>", '<ul class="b">').replace("<p>@@PLAN@@</p>", PLAN)
     write(path, f"{title} | IS459", f'{opening(crumb, title, lead)}</div><div class="tint"><div class="wrap bar">{SWITCH}</div></div>{between}'
           f'<div class="wrap doc guide"><nav class="toc" aria-label="On this page">{contents}</nav><article class="prose">{body}</article></div>', here, about=re.sub("<.*?>", "", lead))
 
@@ -521,7 +552,8 @@ def path_page(ws):
     names, edges = graph(text)
     log = f'<div class="log"><div class="lane"><h3>{icon("lab")}Labs</h3><div class="cells">{lane(ws)[0]}</div><div class="reader" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M10 0 20 16H0z"/></svg></div></div></div>'
     body = "".join(f"## {k}\n\n{v}\n\n" for k, v in secs.items() if k)
-    between = (f'<section class="wrap band-s">{log}</section><section class="tint band-s wide-only"><div class="wrap"><div class="scroll pathmap" role="img" aria-label="How the seven weeks and three projects connect. The table below says the same in words.">{svg("learning-path", text)}</div></div></section>')
+    between = (f'<section class="wrap band-s">{log}</section><section class="tint band-s wide-only"><div class="wrap"><div class="scroll pathmap" role="img" aria-label="How the {["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][len(ws)]} weeks and three projects connect. The table below says the same in words.">{svg("learning-path", text)}</div></div></section>')
+    body += "## After the course\n\n@@PLAN@@\n"
     guide("learning-path.html", src, "All the weeks", "The learning path", inline(lead.split("Solid arrows")[0].strip(), src, 0)
           + '<span class="wide-only"> In the map, solid arrows are files or messages used again, and dotted arrows are ideas used again.</span>', body, "path", between)
 
@@ -535,24 +567,146 @@ def projects_page():
     guide("projects.html", src, "After the weekly labs", "Projects", inline(lead, src, 0), f"## Three projects\n\n{table}\n\n{body}", "")
 
 
-def home_page(ws, play):
-    cells, count = lane(ws)
-    page = read("site/pages/home.html").replace("{{LABS}}", cells)
-    dashed = lambda a, b: "".join(f"<span><i>{i}</i>Planned</span>" for i in range(a, b))
-    last = count
-    page = page.replace("{{CONCEPTS}}", dashed(1, 7) + '<a href="concepts/partitions-and-keys.html"><i>7</i>Partitions and keys</a>' + dashed(8, last) + f"<span><i>{last}</i>Next</span>")
-    page = page.replace("{{CASES}}", '<a href="cases/flash-sale.html"><i>1</i>Restock a flash sale</a>' + dashed(2, last) + f"<span><i>{last}</i>Next</span>")
+# ---- Concepts, companies, the study plan and the film: site/content and site/film ----------------
+
+def content(name):
+    return json.loads(read(f"site/content/{name}.json"))
+
+
+def bullets(items):
+    return '<ul class="b">' + "".join(f"<li>{esc(x)}</li>" for x in items) + "</ul>"
+
+
+def grid(t):
+    heads = t["heads"]
+    return ('<table class="tabl stack"><thead><tr>' + "".join(f'<th scope="col">{esc(h)}</th>' for h in heads) + "</tr></thead><tbody>"
+            + "".join(f'<tr><th scope="row">{esc(r[0])}</th>' + "".join(f'<td data-l="{esc(h)}">{esc(c)}</td>' for h, c in zip(heads[1:], r[1:])) + "</tr>" for r in t["rows"])
+            + "</tbody></table>")
+
+
+def concept_page(c, everyone, companies, titles):
+    parts = "".join(f"<div><dt>{esc(a)}</dt><dd>{esc(b)}</dd></div>" for a, b in c["parts"])
+    tables = ""
+    if "tables" in c:
+        one = lambda t, main="": f'<div class="tbl{main}"><b>{esc(t[0])}</b><ul>' + "".join(f"<li><code>{esc(x)}</code></li>" for x in t[1]) + "</ul></div>"
+        tables = ('<section class="tint band-s"><div class="wrap"><div class="head"><h2 class="h-small">The tables</h2><p class="muted">A column that ends in _key points at a row in another table.</p></div>'
+                  f'<div class="tbls">{one(c["tables"]["fact"], " fact")}{"".join(one(t) for t in c["tables"]["dims"])}</div></div></section>')
+    labs = "".join(f'<li><a href="../labs/week-{n}.html">Week {n}: {esc(titles[n])}</a><span>{esc(why)}</span></li>' for n, why in c["labs"])
+    used = [x for x in companies if x["concept"][0] == c["slug"]]
+    who = f'<div><h3>Who uses it</h3><ul class="plainlist">{"".join(f"""<li><a href="../cases/index.html#{slug(x["name"])}">{esc(x["name"])}</a></li>""" for x in used)}</ul></div>' if used else ""
+    i = everyone.index(c)
+    near = "".join(f'<a class="btn" href="{x["slug"]}.html">{esc(x["name"])}</a>' for x in everyone[max(0, i - 1):i] + everyone[i + 1:i + 2])
+    body = (opening('<a href="index.html">Concepts</a>', esc(c["name"]), esc(c["lead"])) + "</div>" + figure(c["slug"])
+            + '<div class="wrap doc"><nav class="toc" aria-label="On this page"><a href="#how">How it works</a><a href="#parts">The parts</a><a href="#choose">When to choose it</a><a href="#labs">Try it</a></nav>'
+            f'<article class="prose"><h2 id="how">How it works</h2>{"".join(f"<p>{esc(p)}</p>" for p in c["how"])}'
+            f'<h2 id="parts">The parts</h2><dl class="links">{parts}</dl>'
+            f'<h2 id="choose">When to choose it</h2><h3>Good for</h3>{bullets(c["good"])}<h3>What you pay</h3>{bullets(c["pay"])}<h3>Watch out for</h3>{bullets(c["watch"])}'
+            f'<h2 id="labs">Try it</h2><ul class="plainlist big">{labs}</ul></article>'
+            f'<aside class="aside small">{who}<div><h3>Read more</h3><ul class="plainlist">{"".join(f"""<li><a href="{esc(u)}">{esc(t)}</a></li>""" for t, u in c["read"])}</ul></div></aside></div>'
+            f'{tables}<nav class="wrap row nextprev band-s" aria-label="Other concepts">{near}</nav>')
+    write(f'concepts/{c["slug"]}.html', f'{c["name"]} | IS459', body, "concepts", ["figures"], about=c["lead"])
+
+
+def concepts_index(cs):
+    ref = content("reference")
+    designs = [c for c in cs if c["slug"] in ("batch", "streaming", "lambda", "kappa")]
+    keys = {"slug": "partitions-and-keys", "name": "Partitions and keys", "lead": "The key you give an event decides which partition it goes to, and so what stays in order."}
+    groups = [("Designs", designs), ("Tables", [c for c in cs if c["slug"].endswith("schema")]), ("Engines and logs", [c for c in cs if c["slug"] in ("mapreduce", "spark")] + [keys])]
+    lists = "".join(f'<section><h2 class="h-small">{g}</h2><ul class="plainlist big">' + "".join(f'<li><a href="{c["slug"]}.html">{esc(c["name"])}</a><span>{esc(c["lead"])}</span></li>' for c in items) + "</ul></section>" for g, items in groups)
+    ends = json.dumps({c["slug"]: [c["name"], c["lead"]] for c in designs}, ensure_ascii=False)
+    words = "".join(f'<div id="{slug(a)}"><dt>{esc(a)}</dt><dd>{esc(b)} <a href="../labs/week-{n}.html">See it in week {n}</a></dd></div>' for a, b, n in ref["glossary"])
+    write("concepts/index.html", "Concepts | IS459", opening("Reference", "Concepts", "The ideas behind the labs, each on one page with a figure you can play, pause and step through.")
+          + f'</div><div class="wrap three">{lists}</div>'
+          '<section class="field band-s" aria-labelledby="which"><div class="wrap choose"><div><h2 id="which">Which design fits?</h2><p class="lead">Answer up to three questions about your own case. Start from the decision, not from the tool.</p></div>'
+          f'<div aria-live="polite"><div id="choose"></div><div id="chosen"></div><noscript><p>This needs JavaScript. The table below says the same.</p></noscript></div></div><script type="application/json" id="ends">{ends}</script></section>'
+          f'<section class="wrap band"><div class="head"><h2>Four designs side by side</h2><p class="muted">Same events, different answers to when and how.</p></div>{grid(ref["compare"])}</section>'
+          f'<section class="tint band"><div class="wrap"><div class="head"><h2>MapReduce and Spark</h2><p class="muted">Both split the work and bring equal keys together.</p></div>{grid(ref["engines"])}</div></section>'
+          f'<section class="wrap band"><div class="head"><h2>Words you will meet</h2><p class="muted">Each in one or two sentences.</p></div><dl class="links words">{words}</dl></section>', "concepts", ["choose"],
+          about="Batch, streaming, Lambda, Kappa, star and snowflake schemas, MapReduce and Spark, explained with moving figures.")
+
+
+def cases_index(companies, titles):
+    rows = "".join(
+        f'<article id="{slug(c["name"])}"><h3>{esc(c["name"])}</h3><div><p><b>The problem</b>{esc(c["need"])}</p><p><b>What they did</b>{esc(c["did"])}</p><p><b>Worth copying</b>{esc(c["copy"])}</p></div>'
+        f'<ul class="plainlist small"><li><a href="../concepts/{c["concept"][0]}.html">{esc(c["concept"][1])}</a></li><li><a href="../labs/week-{c["week"]}.html">Try it in week {c["week"]}</a></li>'
+        f'<li><a href="{esc(c["url"])}">Source: {esc(c["title"])}</a></li></ul></article>' for c in companies)
+    write("cases/index.html", "Case studies | IS459", opening("Reference", "Case studies", "One fictional shop you can take apart, then eight companies that met the same problems and wrote about it.")
+          + '</div><section class="field band-s"><div class="wrap head"><div><h2>One hour to restock a flash sale</h2><p class="lead">Move the clock through the sale and see which of four designs can answer in time.</p></div><a class="btn main" href="flash-sale.html">Open the case</a></div></section>'
+          f'<section class="wrap band"><div class="head"><h2>How companies solved it</h2><p class="muted">Each links to the company’s own account. Systems change, so read the date on the source.</p></div><div class="firms">{rows}</div></section>', "cases",
+          about="A flash sale to work through, and eight companies with the source for each.")
+
+
+def plan_page(titles):
+    def level(x):
+        week = f'<p class="small"><a href="labs/week-{x["week"]}.html">Start with the week {x["week"]} lab: {esc(titles[x["week"]])}</a></p>' if "week" in x else ""
+        return (f'<li id="level-{x["id"]}"><div><h3>{esc(x["name"])}</h3><p>{esc(x["what"])}</p>{week}</div><div><p><b>Build this</b>{esc(x["task"])}</p>'
+                f'<p class="small"><a href="{esc(x["read"][1])}">{esc(x["read"][0])}</a></p></div><button class="btn" type="button" data-plan="{x["id"]}" aria-pressed="false" aria-label="{esc(x["name"])}, finished">Mark as finished</button></li>')
+    phases = content("roadmap")
+    stages = "".join(f'<section><div class="head"><h2 class="h-small">{esc(p["name"])}</h2><p class="muted">{esc(p["goal"])}</p></div><ol class="levels">{"".join(level(x) for x in p["levels"])}</ol></section>' for p in phases)
+    count = sum(len(p["levels"]) for p in phases)
+    write("study-plan.html", "Study plan | IS459", opening('<a href="learning-path.html">After the weekly labs</a>', "Study plan", f"{count} steps from the first drawing to a live stream. Each has one thing to understand and one small thing to build. Go in order, or start where you are.")
+          + f'</div><div class="tint"><div class="wrap bar"><div class="prog" data-plan-all="{count}" role="status"></div><p class="small muted">Saved in this browser only.</p></div></div><div class="wrap stages">{stages}</div>', "path",
+          about="A study plan for data engineering: what to learn, in which order, and something small to build at each step.")
+
+
+CHAPTERS = [[0, "One event"], [3.9, "A flash sale"], [7.9, "Three copies"], [11.4, "A machine stops"], [16.6, "Same key"], [20.1, "Two readers"]]
+POSTER = '<yt-film src="{up}site/film/is459-motion.mp4" poster="{up}site/film/motion-poster.jpg" label="the film: one sale, from the first event to two readers"></yt-film>'
+
+
+def film_page():
+    words = []
+    for block in read("site/film/is459-motion.srt").strip().split("\n\n"):
+        _, when, *lines = block.splitlines()
+        h, m, s = when.split(" --> ")[0].replace(",", ".").split(":")
+        words.append([round(int(h) * 3600 + int(m) * 60 + float(s), 1), " ".join(lines)])
+    data = json.dumps({"chapters": CHAPTERS, "transcript": words}, ensure_ascii=False)
+    links = "".join(f'<li><a href="{u}">{t}</a></li>' for t, u in (("The flash sale: week 1", "labs/week-1.html"), ("Blocks and copies: week 6", "labs/week-6.html"), ("Keys and readers: week 7", "labs/week-7.html"), ("Partitions and keys", "concepts/partitions-and-keys.html")))
+    write("film.html", "The film | IS459", opening("Half a minute", "One sale, from the first event", "The same squares the whole way through: they arrive, get copied, lose a machine, find their partition and are read twice.")
+          + f'</div><section class="player filmed"><div class="wrap">{POSTER.format(up="")}<div class="chap" role="group" aria-label="Chapters"></div></div></section>'
+          f'<div class="wrap two band-s"><section><h2 class="h-small">The words</h2><p class="muted small">Press a line to go there. The same words are shown in the film.</p><ul class="tran">'
+          f'</ul><noscript><ul>{"".join(f"<li>{esc(t)}</li>" for _, t in words)}</ul></noscript></section><section><h2 class="h-small">Do it yourself</h2><ul class="plainlist big">{links}</ul></section></div>'
+          f'<script type="application/json" id="film-data">{data}</script>', "", ["yt-film", "film"], about="A film of about 30 seconds: events, blocks, copies, partitions and readers, all drawn with the same squares.")
+
+
+def exercises():
+    """playground/ works by itself. On the site it gets this site's header, footer and design files."""
+    shutil.copytree(ROOT / "playground", OUT / "playground", ignore=shutil.ignore_patterns("ds", "README.md"))
+    for f in EXERCISE_FILES:
+        (OUT / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / f, OUT / f)
+    for p in (OUT / "playground").glob("*.html"):
+        s = p.read_text(encoding="utf-8")
+        s, a = re.subn(r'<link rel="icon".*?(?=<link rel="stylesheet" href="playground\.css">)', lambda _: head_links("../") + "\n", s, flags=re.S)
+        s, b = re.subn(r"<header class=\"top\">.*?</header>", lambda _: top("../", "play"), s, flags=re.S)
+        s, c = re.subn(r"<footer.*?</footer>", lambda _: foot("../"), s, flags=re.S)
+        if (a, b, c) != (1, 1, 1):
+            sys.exit(f"playground/{p.name} changed shape: exercises() in tools/build_site.py can't find its links, header or footer.")
+        s = re.sub(re.escape(REPO) + r"/tree/main/labs/lesson0?(\d+)", r"../labs/week-\1.html", s)
+        s = s.replace('<p class="crumb">Week', '<p class="crumb"><a href="index.html">Exercises</a>, week')
+        p.write_text(s, encoding="utf-8")
+
+
+def home_page(ws, play, cs, companies):
+    page = read("site/pages/home.html").replace("{{LABS}}", lane(ws)[0])
+    cell = lambda i, href, name, more="": f'<a href="{href}"{more}><i>{i}</i>{esc(name)}</a>'
+    concepts = [(f'concepts/{c["slug"]}.html', re.sub(" architecture$", "", c["short"])) for c in cs] + [("concepts/partitions-and-keys.html", "Partitions and keys")]
+    cases = [("cases/flash-sale.html", "Restock a flash sale")] + [(f'cases/index.html#{slug(c["name"])}', c["name"]) for c in companies]
+    line = lambda items: "".join(cell(i, *x) for i, x in enumerate(items, 1))
+    names = {6: ("hdfs", 4, "Lose a machine, keep the file"), 7: ("kafka", 5, "Keys, readers, a stopped broker")}
+    tries = "".join(f'<a href="playground/{names[w["n"]][0]}.html" data-play="{names[w["n"]][0]}" data-steps="{names[w["n"]][1]}"><i>{w["n"]}</i><span class="name">{names[w["n"]][2]}<small class="state"></small></span></a>' if w["n"] in names and play
+                    else '<span class="gap" aria-hidden="true"></span>' for w in ws + [{"n": 0}])
+    page = page.replace("{{CONCEPTS}}", line(concepts)).replace("{{CASES}}", line(cases)).replace("{{EXERCISES}}", tries).replace("{{FILM}}", POSTER.format(up=""))
     page = re.sub(r"\{\{icon:([\w-]+)\}\}", lambda m: icon(m[1]), page)
     more = '<a class="btn" href="playground/hdfs.html">Open the full exercise</a>' if play else ""
-    write("index.html", "IS459: learn big data by running it", page.replace("{{EXERCISE}}", more), scripts=["home"], home=True,
-          about="Weekly labs, concepts and a case study for IS459 students. Everything runs on your own laptop.")
+    write("index.html", "IS459: learn big data by running it", page.replace("{{EXERCISE}}", more), scripts=["figures", "yt-film", "home"], home=True,
+          about="Weekly labs, browser exercises, concepts and case studies for IS459 students. Everything runs on your own laptop.")
 
 
 # ---- Check -------------------------------------------------------------------------------------
 
 def check():
     bad, ids = [], {}
-    pages = sorted(p for p in OUT.rglob("*.html") if "playground" not in p.relative_to(OUT).parts)
+    pages = sorted(OUT.rglob("*.html"))
     for p in pages:
         ids[p] = set(re.findall(r'\bid="([^"]+)"', p.read_text(encoding="utf-8")))
     for p in pages:
@@ -565,7 +719,7 @@ def check():
             dest = (p.parent / path).resolve() if path else p
             if not dest.exists():
                 bad.append(f"{name}: broken link {ref}")
-            elif anchor and dest in ids and anchor not in ids[dest]:
+            elif anchor and not anchor.startswith("t=") and dest in ids and anchor not in ids[dest]:
                 bad.append(f"{name}: no #{anchor} in {dest.relative_to(OUT)}")
         words = re.sub(r"<(style|script|svg).*?</\1>|<[^>]+>", " ", s, flags=re.S)
         if re.search(r"\bSMU\b|Singapore Management|\bRestricted\b", words):
@@ -574,7 +728,7 @@ def check():
         for pattern in [p for rules in WITHHOLD.values() for p, _ in rules]:
             if re.search(pattern.replace("`", ""), plain):
                 bad.append(f"{name}: gives away an answer that site/withhold.json hides (redraw with tools/site_diagrams.mjs?)")
-        if re.search(r"[\ue000-\ue002]|\{\{|```", s):
+        if re.search(r"[\ue000-\ue002]|\{\{|```|@@", s):
             bad.append(f"{name}: unfinished template text")
         if words.count("./lab.sh") != words.count(".\\lab.ps1") and "Bypass" not in words:
             bad.append(f"{name}: a macOS command without its Windows version")
@@ -588,17 +742,21 @@ def check():
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)                                  # only ever the generated folder
-    for part in ("design", "js"):
+    for part in ("design", "js", "film"):
         shutil.copytree(SITE / part, OUT / "site" / part)
     shutil.copy(SITE / "site.css", OUT / "site/site.css")
     play = (ROOT / "playground").is_dir()
     if play:
-        shutil.copytree(ROOT / "playground", OUT / "playground")
-        for f in EXERCISE_FILES:
-            (OUT / f).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(ROOT / f, OUT / f)
+        exercises()
     ws = weeks()
-    home_page(ws, play)
+    cs, companies, titles = content("concepts"), content("companies"), {w["n"]: w["title"] for w in ws}
+    home_page(ws, play, cs, companies)
+    for c in cs:
+        concept_page(c, cs, companies, titles)
+    concepts_index(cs)
+    cases_index(companies, titles)
+    plan_page(titles)
+    film_page()
     for w in ws:
         lab_page(w, ws, play)
     setup_page()

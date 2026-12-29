@@ -1,0 +1,26 @@
+{"compare":{"heads":["","Batch","Streaming","Lambda","Kappa"],"rows":[
+["The answer is ready","After the next run","Within seconds","A fast one now, an exact one later","Within seconds"],
+["Programs to look after","One","One","Two, with the same logic in both","One"],
+["Running all night","No. It starts, finishes and stops","Yes","Yes","Yes"],
+["History it can use","Everything in the lake","The windows it still holds","Everything","As far back as the log goes"],
+["Fixing a mistake","Run the job again","Hard, unless you kept the events","Run the batch layer again","Read the log again from the start"],
+["Choose it when","The decision can wait for the next run","The decision can’t wait, and recent events are enough","You need both, and the two sides must stay separate","You need both, and one program can do it"]]},
+"engines":{"heads":["","MapReduce","Spark"],"rows":[
+["You write","A map function and a reduce function","A query or a chain of table operations"],
+["One job is","One map and one reduce. Longer work means several jobs","As many stages as the plan needs"],
+["Between the steps","Results go to disk, and the next job reads them again","Results stay in memory where they fit. Moving data between stages still uses disk"],
+["When a machine fails","Its tasks run again on another one","Its lost partitions are worked out again from the plan"],
+["Meet it when","You look after an older Hadoop cluster, or want to see the idea at its simplest","You process more than one machine can handle comfortably"]]},
+"glossary":[
+["Backpressure","What a system does when events arrive faster than it can handle them: slow the sender, hold them in a queue or drop some.",7],
+["Columnar storage","Values of one column are kept together on disk. A query that needs two columns reads only those two.",4],
+["Data lake","Cheap file storage that takes any format. You decide the shape when you read it, not when you write it.",4],
+["ETL","Extract, transform, load: take data from a source, clean it, then store it where people query it. ELT stores it first and cleans it after.",4],
+["Event log","A list of events in the order they were written. New ones go on the end and old ones don’t change.",7],
+["MapReduce","A way to process data on many machines. Map turns records into keys and values, and reduce combines the values of each key.",6],
+["Materialised view","The saved result of a query, updated on a schedule or as data arrives, so that reading it is quick.",5],
+["OLAP","A database built for questions that read many rows and add them up. It often stores data by column.",4],
+["OLTP","A database built for many small reads and writes at once, such as placing an order. It often stores data by row.",3],
+["Partitioning","Splitting data by a rule, such as the day or a key, so that work can be shared and queries can skip parts.",5],
+["Stateful processing","A stream program that remembers something between events, such as a running count. That memory must survive a crash.",7],
+["Windowing","Cutting a stream into periods, such as one minute, so that totals have a start and an end.",1]]}

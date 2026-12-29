@@ -73,3 +73,4 @@
 @media(max-width:760px){.pg-bar{position:static}.pg-steps{grid-auto-columns:168px;overflow-x:auto;margin-inline:calc(-1*var(--gut));padding-inline:var(--gut)}.pg-choose{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.pg-pic{padding:14px;margin-inline:calc(6px - var(--gut))}.pg-nodes>li{padding:6px;min-height:270px;font-size:15px}.pg-machines li{padding:6px 8px}.pg-edit>*{font-size:14px}}
 .pg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pg-say .note{overflow-wrap:anywhere}.pg-say .note>*{min-width:0}

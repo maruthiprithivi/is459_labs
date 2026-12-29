@@ -1,5 +1,6 @@
 /* Shared by every page: storage, laptop switch, copy, progress, notes, search and canvas stages.
-   Storage lives in this browser only. Keys: is459-os, is459-steps ({"7":[1,2]}), is459-notes ({"7":{"1":"text"}}). */
+   Storage lives in this browser only. Keys: is459-os, is459-steps ({"7":[1,2]}), is459-notes ({"7":{"1":"text"}}),
+   is459-plan (["1.1"]) and, written by the exercises, is459-play-hdfs and is459-play-kafka. */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('is459-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('is459-'+k,JSON.stringify(v))}catch{}}};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=t=>1-Math.pow(1-clamp(t,0,1),4),nf=n=>Math.round(n).toLocaleString('en-US');
@@ -39,6 +40,13 @@ function drawProgress(){
 $$('[data-step]').forEach(b=>{b.onclick=()=>{const [w,n]=b.dataset.step.split('-').map(Number),l=steps[w]||[];
   steps[w]=l.includes(n)?l.filter(x=>x!==n):[...l,n].sort();store.set('steps',steps);drawProgress()}});
 drawProgress();
+$$('.cells [data-play]').forEach(a=>{const n=store.get('play-'+a.dataset.play,{})?.done?.length||0,all=+a.dataset.steps;a.classList.toggle('done',n>=all);a.querySelector('.state').textContent=n>=all?'Finished':n?`${n} of ${all} steps`:''});
+
+/* Study plan */
+const plan=new Set(store.get('plan',[])||[]);
+function drawPlan(){$$('[data-plan]').forEach(b=>{const d=plan.has(b.dataset.plan);b.textContent=d?'Finished. Undo':'Mark as finished';b.classList.toggle('main',!d);b.setAttribute('aria-pressed',d)});
+  $$('[data-plan-all]').forEach(p=>{const all=$$('[data-plan]');p.innerHTML=`<span>${all.filter(b=>plan.has(b.dataset.plan)).length} of ${all.length} finished</span>`+all.map(b=>`<i class="${plan.has(b.dataset.plan)?'on':''}"></i>`).join('')})}
+$$('[data-plan]').forEach(b=>{b.onclick=()=>{const k=b.dataset.plan;plan.has(k)?plan.delete(k):plan.add(k);store.set('plan',[...plan]);drawPlan()}});drawPlan();
 
 /* Answers to the discussion questions: kept in this browser, copied as text */
 const notes=store.get('notes',{})||{};

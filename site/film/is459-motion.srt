@@ -1,0 +1,32 @@
+1
+00:00:00,866 --> 00:00:02,900
+One square is one event.
+
+2
+00:00:03,933 --> 00:00:07,133
+A flash sale opens.
+Busiest in the first minutes.
+
+3
+00:00:07,933 --> 00:00:11,066
+Every block is kept three times.
+Across four machines.
+
+4
+00:00:11,466 --> 00:00:14,466
+One machine stops.
+Its blocks are copied again.
+
+5
+00:00:16,600 --> 00:00:20,066
+Same key, same partition.
+The white squares are one shopper.
+
+6
+00:00:20,166 --> 00:00:23,866
+Every team keeps its own place.
+Each step is a commit.
+
+7
+00:00:26,266 --> 00:00:29,133
+IS459. Learn big data by running it.

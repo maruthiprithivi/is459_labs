@@ -20,9 +20,12 @@ The build stops when a link is broken, a diagram is out of date, a macOS command
 | Setup, fix a problem, learning path, projects | `docs/SETUP.md`, `docs/TROUBLESHOOTING.md`, `docs/LEARNING-PATH.md`, `projects/README.md` |
 | Diagrams | `diagrams/*.svg`, drawn by `tools/site_diagrams.mjs` from the Mermaid in the Markdown |
 | Sample output | `output/weekN-stepM.txt`, recorded by `tools/site_output.py`, which runs the real steps |
-| Home, concept page, case study | `pages/*.html` and `js/` |
+| Home, partitions and keys, flash sale | `pages/*.html` and `js/` |
+| Other concept pages, companies, study plan, comparison tables and glossary | `content/*.json`. Every company entry links to the source it was written from |
+| Moving figures on lab and concept pages | `js/figures.js`: one list of chapters for each page, drawn from the time so it can be paused and scrubbed |
+| The film | `film/`, played by `js/yt-film.js`. To use YouTube, change `src="…"` to `video="ID"` in `POSTER` in `tools/build_site.py` |
 | Screenshots for the pull request and this folder | `screenshots/`, not used by the site |
-| Browser exercises | `playground/`, linked from Weeks 6 and 7 when that folder exists |
+| Browser exercises | `playground/`, unchanged except for this site's header, footer and design files |
 | Colours, type, components, icons | `design/`: the IS459 design system 1.0.0, copied without changes. Additions go in `site.css` |
 
 ## Rules
@@ -31,7 +34,7 @@ The build stops when a link is broken, a diagram is out of date, a macOS command
 - **No institution name, logo or label**, and no company logos. The website is independent.
 - **No invented numbers.** Figures come from the labs or are worked out in the page.
 - **Do not edit `design/`.** Replace it with a newer copy of the design system instead.
-- **Nothing leaves the browser.** Finished steps, notes and the macOS or Windows choice stay in `localStorage` (`is459-steps`, `is459-notes`, `is459-os`).
+- **Nothing leaves the browser.** Finished steps, notes and the macOS or Windows choice stay in `localStorage` (`is459-steps`, `is459-notes`, `is459-os`, `is459-plan`, `is459-play-hdfs`, `is459-play-kafka`).
 
 ## After a change
 
