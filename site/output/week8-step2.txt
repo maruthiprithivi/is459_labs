@@ -1,0 +1,10 @@
+1. The same report, before and after one change:
+                                   Step 1              Step 2
+   Join                     ▒▒▒▒▒           ▒▒▒▒▒
+   Stages                           ▒▒▒▒▒               ▒▒▒▒▒
+   Shuffled                      ▒▒▒▒▒ MB            ▒▒▒▒▒ MB
+   Spilled to disk                ▒▒▒▒▒                     ▒▒▒▒▒
+   Job time                       ▒▒▒▒▒ s             ▒▒▒▒▒ s
+2. Same answer? ▒▒▒▒▒ (▒▒▒▒▒ report rows compared)
+3. The new plan (read it from the bottom up; Exchange means a shuffle):
+...

@@ -1,0 +1,10 @@
+Checked ▒▒▒▒▒ events
+
+  Duplicate events (same event_id)              ▒▒▒▒▒  (▒▒▒▒▒)
+  Missing user_id                               ▒▒▒▒▒  (▒▒▒▒▒)
+  Negative price                                ▒▒▒▒▒  (▒▒▒▒▒)
+  Timestamp in the future (after the sale)      ▒▒▒▒▒  (▒▒▒▒▒)
+  Unknown product_id (not in catalogue)         ▒▒▒▒▒  (▒▒▒▒▒)
+
+▒▒▒▒▒ problems found. Decide for each: drop it, fix it, or flag it?
+Wrote ▒▒▒▒▒ clean events -> data/lesson01/events_clean.parquet

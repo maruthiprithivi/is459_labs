@@ -1,0 +1,18 @@
+Local file: data/lesson06/clicks_1212.csv ▒▒▒▒▒ MB, ▒▒▒▒▒ click events
+
+Cluster: 4 DataNodes (dn1-dn4), block size 16 MB (real HDFS: 128 MB), replication 3
+
+1. Blocks: ▒▒▒▒▒
+      ▒▒▒▒▒           ▒▒▒▒▒ MB  on ▒▒▒▒▒
+      ...
+   The last block is ▒▒▒▒▒ MB: ▒▒▒▒▒
+
+2. Bytes stored across the cluster: ▒▒▒▒▒ MB for a ▒▒▒▒▒ MB file (▒▒▒▒▒)
+      dn1   ▒▒▒▒▒ MB
+      dn2   ▒▒▒▒▒ MB
+      dn3   ▒▒▒▒▒ MB
+      dn4   ▒▒▒▒▒ MB
+
+   Replicas per DataNode: ▒▒▒▒▒
+
+The NameNode's metadata is in data/lesson06/hdfs/namenode/fsimage.json. Open it: it is small.

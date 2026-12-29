@@ -1,0 +1,40 @@
+/* Generated from tokens/tokens.json by tools/build_tokens.py. Do not edit. */
+:root{color-scheme:light dark;
+  --paper:light-dark(#ffffff,#10131a);
+  --tint:light-dark(#f5f6f8,#1a1f2a);
+  --rule:light-dark(#d9dde3,#323a49);
+  --edge:light-dark(#6b7483,#8a94a6);
+  --ink:light-dark(#14171f,#f2f4f7);
+  --soft:light-dark(#4b5362,#b9c1ce);
+  --blue:light-dark(#1f5ae0,#7ba3ff);
+  --link:light-dark(#1746b8,#9dbbff);
+  --pale:light-dark(#e8effd,#1b2b50);
+  --field:light-dark(#1f5ae0,#173f9e);
+  --fault:light-dark(#b8321a,#ff9478);
+  --heat:light-dark(#ff8a6b,#e0694a);
+  --night:light-dark(#14171f,#090b10);
+  --on-field:light-dark(#ffffff,#ffffff);
+  --field-soft:light-dark(#dbe6ff,#dbe6ff);
+  --on-heat:light-dark(#14171f,#14171f);
+  --code:light-dark(#14171f,#14171f);
+  --code-text:light-dark(#f2f4f7,#f2f4f7);
+  --code-soft:light-dark(#c3c9d3,#c3c9d3);
+  --code-key:light-dark(#9dbbff,#9dbbff);
+  --event:light-dark(#8fb0ff,#8fb0ff);
+  --event-soft:light-dark(#a9c2ff,#a9c2ff);
+  --cell:4px;
+  --node:10px;
+  --card:16px;
+  --gut:clamp(16px,4vw,48px);
+  --fast:140ms;
+  --append:600ms;
+  --commit:320ms;
+  --fail:320ms;
+  --rearrange:900ms;
+  --out:cubic-bezier(0.16,1,0.3,1);
+  --font:"DM Sans",Arial,sans-serif;
+  --font-code:"JetBrains Mono","Courier New",monospace;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -1,0 +1,15 @@
+The funnel, first 15 minutes:
+ event_type  events
+       view   ▒▒▒▒▒
+add_to_cart   ▒▒▒▒▒
+   purchase   ▒▒▒▒▒
+
+Restock now: at the pace of the first 15 minutes, these sell out soonest
+            name  stock  sold_in_15_min  sells_out_at_minute
+           ▒▒▒▒▒  ▒▒▒▒▒           ▒▒▒▒▒                ▒▒▒▒▒
+           ▒▒▒▒▒  ▒▒▒▒▒           ▒▒▒▒▒                ▒▒▒▒▒
+           ▒▒▒▒▒  ▒▒▒▒▒           ▒▒▒▒▒                ▒▒▒▒▒
+           ▒▒▒▒▒  ▒▒▒▒▒           ▒▒▒▒▒                ▒▒▒▒▒
+           ▒▒▒▒▒  ▒▒▒▒▒           ▒▒▒▒▒                ▒▒▒▒▒
+
+Your turn: would you restock all five? What else would you want to know first?

@@ -1,0 +1,12 @@
+▒▒▒▒▒ candles, ▒▒▒▒▒ coins, ▒▒▒▒▒ Nov ▒▒▒▒▒ to ▒▒▒▒▒ Nov ▒▒▒▒▒ Singapore time
+
+   coin      biggest 15-min move   when           on a US$100 basket   windows over 0.5%
+   BTC-USD   ▒▒▒▒▒                 ▒▒▒▒▒            ▒▒▒▒▒          ▒▒▒▒▒ of ▒▒▒▒▒
+   ETH-USD   ▒▒▒▒▒                 ▒▒▒▒▒            ▒▒▒▒▒           ▒▒▒▒▒ of ▒▒▒▒▒
+   SOL-USD   ▒▒▒▒▒                 ▒▒▒▒▒            ▒▒▒▒▒           ▒▒▒▒▒ of ▒▒▒▒▒
+
+   Steadiest: ▒▒▒▒▒ (worst move ▒▒▒▒▒). Most volatile: ▒▒▒▒▒ (worst move ▒▒▒▒▒).
+   Coins that stayed inside 0.5% in every 15-minute window: ▒▒▒▒▒.
+
+   Decide: does ShopLah shorten the hold, add a margin to the price, or refresh the quote more often?
+   Each choice changes how often you must call the API.

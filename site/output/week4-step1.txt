@@ -1,0 +1,5 @@
+   data/lake/loading/source=shop_orders/dt=2026-12-12/orders.csv     ▒▒▒▒▒ rows
+   data/lake/loading/source=shop_orders/dt=2026-12-13/orders.csv     ▒▒▒▒▒ rows
+   ...
+
+Landed ▒▒▒▒▒ orders, ▒▒▒▒▒ customers and ▒▒▒▒▒ products in data/lake/loading

@@ -24,10 +24,11 @@ Every lab follows one concrete case so students have something to hold on to:
 | 5 | The data is outgrowing one machine: test the Spark job locally before paying for EMR |
 | 6 | The click log is too big for one disk: store it in HDFS, lose a DataNode, run MapReduce |
 | 7 | At midnight on 12.12 five teams need every order: Kafka carries them, then a consumer and a broker fail |
+| 8 | The nightly 12.12 sales report finishes too late: read Spark's own numbers, change one thing, measure again |
 
 ## Rules for lab code
 
-- **Deterministic.** Every generator takes a fixed seed, so every laptop prints the same numbers and answers can be checked. Week 2 step 1 (live prices) and Week 5 timings are the only exceptions, and the README says so.
+- **Deterministic.** Every generator takes a fixed seed, so every laptop prints the same numbers and answers can be checked. Week 2 step 1 (live prices) and the timings in Weeks 5 and 8 are the only exceptions, and the README says so.
 - **Offline by default.** The only network call is Week 2's Coinbase public API (no key, 10 requests a second per IP, shared by the whole class behind one campus IP, so some students may get the replay). Every live call has a recorded replay in `sim/` (`/cb`), used automatically when the network fails and for all discussion numbers. CoinGecko's keyless tier (about 5 calls a minute per IP) is not usable in class.
 - **Fictional data.** Shops, products, users and shop prices are invented. Don't use real people or companies except for public reference data like Week 2's prices.
 - **One step, one idea.** Each `stepN_*.py` starts with a docstring: what it teaches, how to run it, which earlier step's files it reads. It writes only under `data/lessonNN/`.

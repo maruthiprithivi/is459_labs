@@ -1,0 +1,8 @@
+   Report by       no cache     cache()
+   segment          ▒▒▒▒▒ s     ▒▒▒▒▒ s
+   region           ▒▒▒▒▒ s     ▒▒▒▒▒ s
+   hour             ▒▒▒▒▒ s     ▒▒▒▒▒ s
+   all three        ▒▒▒▒▒ s     ▒▒▒▒▒ s
+
+The cache holds ▒▒▒▒▒ MB in memory and nothing on disk.
+The first cached report also fills the cache: compare it with the first report without one.

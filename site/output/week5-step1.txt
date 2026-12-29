@@ -1,0 +1,8 @@
+1. Partitions Spark made from the files: ▒▒▒▒▒
+   Cores Spark may use (local[*]):    ▒▒▒▒▒
+2. filter + select took  ▒▒▒▒▒ ms   (▒▒▒▒▒)
+   count() took          ▒▒▒▒▒ ms   (▒▒▒▒▒) -> ▒▒▒▒▒ purchases
+3. After cache(), two more counts took ▒▒▒▒▒ ms in total
+4. The physical plan Spark will run:
+== Physical Plan ==
+...

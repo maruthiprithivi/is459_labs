@@ -1,0 +1,8 @@
+1. Job finished in ▒▒▒▒▒
+2. Output: ▒▒▒▒▒ time-slot folders, ▒▒▒▒▒ Parquet files in data/lesson05/revenue_by_slot
+3. Top ▒▒▒▒▒ time slot x category by revenue:
+      ▒▒▒▒▒                    ▒▒▒▒▒   ▒▒▒▒▒ orders
+      ▒▒▒▒▒                    ▒▒▒▒▒   ▒▒▒▒▒ orders
+      ...
+4. Revenue by 10-minute slot:
+      ▒▒▒▒▒

@@ -1,0 +1,16 @@
+1. A polite client: ▒▒▒▒▒ BTC-USD trades, 100 a page, a short pause between calls
+   page 1: ▒▒▒▒▒ trades, header CB-AFTER = ▒▒▒▒▒ (ask for trades older than this id)
+   ▒▒▒▒▒ trades in ▒▒▒▒▒ calls, ▒▒▒▒▒ s, no errors
+   one trade: {'trade_id': ▒▒▒▒▒, 'side': 'sell', 'size': '▒▒▒▒▒', 'price': '▒▒▒▒▒', 'time': '▒▒▒▒▒'}
+   price arrived as ▒▒▒▒▒, size as ▒▒▒▒▒
+   saved → data/lesson02/trades.parquet (▒▒▒▒▒ to ▒▒▒▒▒ UTC)
+
+2. An impatient client: 30 calls with no pause
+   ▒▒▒▒▒
+ ▒▒▒▒▒ answered, ▒▒▒▒▒ refused. The first 429 was request number ▒▒▒▒▒.
+   the 429 said: ▒▒▒▒▒
+
+3. Back off and try again
+   waiting ▒▒▒▒▒ s, as the server asked ...
+   status 200: the server answers again.
+   The real API has ▒▒▒▒▒

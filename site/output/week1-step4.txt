@@ -1,0 +1,16 @@
+Same data on disk:  CSV ▒▒▒▒▒ MB   Parquet ▒▒▒▒▒ MB   (▒▒▒▒▒ smaller)
+
+A. pandas + CSV                      ▒▒▒▒▒
+B. DuckDB + Parquet                  ▒▒▒▒▒
+
+▒▒▒▒▒ was ▒▒▒▒▒ faster on this laptop.
+
+Top ▒▒▒▒▒ products, first 10 minutes:
+product_id  units
+      ▒▒▒▒▒ ▒▒▒▒▒
+      ▒▒▒▒▒ ▒▒▒▒▒
+      ▒▒▒▒▒ ▒▒▒▒▒
+      ▒▒▒▒▒ ▒▒▒▒▒
+      ▒▒▒▒▒ ▒▒▒▒▒
+
+Peak memory of this script: ▒▒▒▒▒ MB (most of it is pandas holding the CSV)

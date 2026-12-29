@@ -224,6 +224,37 @@ flowchart LR
   s1 -. "real_kafka.py" .-> real
 ```
 
+## Week 8: Tuning a slow Spark job
+
+Steps and questions: [labs/lesson08](../labs/lesson08/README.md)
+
+```mermaid
+flowchart LR
+  subgraph data["data/lesson08/ (made by the first step you run)"]
+    o[("orders/<br/>4 million rows")]
+    c[("customers/<br/>small lookup")]
+    g[("clicks.csv.gz<br/>one gzip file")]
+  end
+  subgraph spark["lab container · Spark with 4 task slots"]
+    s1["1 · Find the slow stage"]
+    s2["2 · Broadcast the lookup"]
+    s3["3 · Idle cores<br/>runs A and B"]
+    s4["4 · One hot key<br/>AQE off, then on"]
+    hw["5 to 7 · Homework<br/>files, cache, Python functions"]
+  end
+  ui["Spark UI + REST API<br/>localhost:4040"]
+  r1[("report_slow/")]
+  r2[("report_fast/")]
+  r3[("clicks_A/ · clicks_B/")]
+  o & c --> s1 --> r1
+  o & c --> s2 --> r2
+  r1 -- "before and after" --> s2
+  g --> s3 --> r3
+  o & c --> s4 --> t(["rows per task, on screen"])
+  o & c --> hw
+  spark -. "stages, tasks, shuffle, spill" .-> ui
+```
+
 ## Standalone projects
 
 | Project | Diagram |

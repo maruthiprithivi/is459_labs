@@ -1,0 +1,13 @@
+1. Group 'warehouse', 2 consumers. Partition assignment:
+      packer-1: partitions ▒▒▒▒▒
+      packer-2: partitions ▒▒▒▒▒
+   Messages read: packer-1: ▒▒▒▒▒, packer-2: ▒▒▒▒▒  (total ▒▒▒▒▒)
+
+2. Group 'analytics', 1 consumer: read ▒▒▒▒▒ messages, ▒▒▒▒▒
+
+3. The warehouse adds packer-3 and packer-4. After the rebalance:
+      packer-1: partitions ▒▒▒▒▒
+      packer-2: partitions ▒▒▒▒▒
+      packer-3: partitions ▒▒▒▒▒
+      packer-4: partitions ▒▒▒▒▒
+   New messages read after the rebalance: ▒▒▒▒▒ (▒▒▒▒▒)
