@@ -1,0 +1,341 @@
+{
+"grid": 48,
+"usage": "Inline as <svg width=N height=N viewBox='0 0 48 48' aria-label=LABEL> + inner, replacing TINT and INK with hex colors from the icon color pairs in the README.",
+"icons": {
+"producer": {
+"label": "Producer",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"5\" y=\"13\" width=\"22\" height=\"22\" rx=\"3\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"13\" width=\"22\" height=\"22\" rx=\"3\"/><path d=\"M11 20h10M11 28h6\"/><path d=\"M27 24h15M36 18l6 6-6 6\"/></g>"
+},
+"consumer": {
+"label": "Consumer",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"21\" y=\"13\" width=\"22\" height=\"22\" rx=\"3\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"21\" y=\"13\" width=\"22\" height=\"22\" rx=\"3\"/><path d=\"M27 20h10M27 28h6\"/><path d=\"M5 24h15M14 18l6 6-6 6\"/></g>"
+},
+"broker": {
+"label": "Broker",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"11\" y=\"6\" width=\"26\" height=\"36\" rx=\"4\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"11\" y=\"6\" width=\"26\" height=\"36\" rx=\"4\"/><path d=\"M11 18h26M11 30h26\"/><circle cx=\"17\" cy=\"12\" r=\"0.6\"/><circle cx=\"17\" cy=\"24\" r=\"0.6\"/><circle cx=\"17\" cy=\"36\" r=\"0.6\"/><path d=\"M4 24h7M37 24h7\"/></g>"
+},
+"queue": {
+"label": "Queue",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"4\" y=\"14\" width=\"40\" height=\"20\" rx=\"10\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"14\" width=\"40\" height=\"20\" rx=\"10\"/><rect x=\"11\" y=\"20\" width=\"7\" height=\"8\" rx=\"1.5\"/><rect x=\"21\" y=\"20\" width=\"7\" height=\"8\" rx=\"1.5\"/><rect x=\"31\" y=\"20\" width=\"7\" height=\"8\" rx=\"1.5\"/></g>"
+},
+"topic": {
+"label": "Topic",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"24\" cy=\"24\" r=\"19\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"24\" cy=\"24\" r=\"19\"/><path d=\"M20 15l-2 18M30 15l-2 18M15 20.5h19M14 27.5h19\"/></g>"
+},
+"partition": {
+"label": "Partition",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"5\" y=\"7\" width=\"38\" height=\"9\" rx=\"2\"/><rect x=\"5\" y=\"31\" width=\"38\" height=\"9\" rx=\"2\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"7\" width=\"38\" height=\"9\" rx=\"2\"/><rect x=\"5\" y=\"19\" width=\"38\" height=\"9\" rx=\"2\"/><rect x=\"5\" y=\"31\" width=\"38\" height=\"9\" rx=\"2\"/><path d=\"M15 7v9M25 19v9M33 19v9M19 31v9M31 7v9\"/></g>"
+},
+"log": {
+"label": "Append-only log",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"4\" y=\"16\" width=\"10\" height=\"16\" rx=\"2\"/><rect x=\"14\" y=\"16\" width=\"10\" height=\"16\" rx=\"2\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"16\" width=\"30\" height=\"16\" rx=\"2\"/><path d=\"M14 16v16M24 16v16\"/><path d=\"M34 24h9M38 19l5 5-5 5\"/></g>"
+},
+"offset": {
+"label": "Offset",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"16\" y=\"24\" width=\"10\" height=\"14\" rx=\"1\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"24\" width=\"38\" height=\"14\" rx=\"2\"/><path d=\"M16 24v14M26 24v14M35 24v14\"/><path d=\"M21 8v10M16 13l5 5 5-5\"/></g>"
+},
+"replica": {
+"label": "Replica",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"17\" y=\"16\" width=\"25\" height=\"25\" rx=\"3\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"7\" width=\"25\" height=\"25\" rx=\"3\"/><rect x=\"17\" y=\"16\" width=\"25\" height=\"25\" rx=\"3\"/><path d=\"M24 28.5h11M31 24.5l4 4-4 4\"/></g>"
+},
+"event": {
+"label": "Event",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M27 4 11 27h11l-2 17 17-24H25z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M27 4 11 27h11l-2 17 17-24H25z\"/></g>"
+},
+"stream": {
+"label": "Stream",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"4\" y=\"10\" width=\"40\" height=\"28\" rx=\"5\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 15c6-5 10-5 16 0s10 5 16 0 6-3 8-3M4 25c6-5 10-5 16 0s10 5 16 0 6-3 8-3M4 35c6-5 10-5 16 0s10 5 16 0 6-3 8-3\"/></g>"
+},
+"batch": {
+"label": "Batch",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M24 6 42 15 24 24 6 15z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 6 42 15 24 24 6 15zM6 24l18 9 18-9M6 33l18 9 18-9\"/></g>"
+},
+"message": {
+"label": "Message",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"5\" y=\"10\" width=\"38\" height=\"28\" rx=\"3\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"38\" height=\"28\" rx=\"3\"/><path d=\"M6 13l18 13 18-13\"/></g>"
+},
+"dead-letter": {
+"label": "Dead-letter queue",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"5\" y=\"8\" width=\"30\" height=\"24\" rx=\"3\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"8\" width=\"30\" height=\"24\" rx=\"3\"/><path d=\"M6 11l14 11 14-11\"/><circle cx=\"35\" cy=\"35\" r=\"8\"/><path d=\"M32 32l6 6M38 32l-6 6\"/></g>"
+},
+"retry": {
+"label": "Retry",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"24\" cy=\"24\" r=\"17\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M40 24a16 16 0 1 1-5-11.5\"/><path d=\"M36 5v8h-8\"/></g>"
+},
+"schema": {
+"label": "Schema",
+"group": "Messaging",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"16\" y=\"6\" width=\"16\" height=\"10\" rx=\"2\"/><rect x=\"4\" y=\"32\" width=\"16\" height=\"10\" rx=\"2\"/><rect x=\"28\" y=\"32\" width=\"16\" height=\"10\" rx=\"2\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"16\" y=\"6\" width=\"16\" height=\"10\" rx=\"2\"/><rect x=\"4\" y=\"32\" width=\"16\" height=\"10\" rx=\"2\"/><rect x=\"28\" y=\"32\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M24 16v8M12 32v-8h24v8\"/></g>"
+},
+"database": {
+"label": "Database",
+"group": "Storage",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M8 11c0-4 7-6 16-6s16 2 16 6-7 6-16 6-16-2-16-6z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 11c0-4 7-6 16-6s16 2 16 6-7 6-16 6-16-2-16-6z\"/><path d=\"M8 11v26c0 4 7 6 16 6s16-2 16-6V11\"/><path d=\"M8 24c0 4 7 6 16 6s16-2 16-6\"/></g>"
+},
+"warehouse": {
+"label": "Data warehouse",
+"group": "Storage",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M5 19 24 7l19 12v23H5z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19 24 7l19 12v23H5z\"/><path d=\"M13 42V25h22v17M13 31h22M13 37h22\"/></g>"
+},
+"lake": {
+"label": "Data lake",
+"group": "Storage",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M4 28c5-4 10-4 15 0s10 4 15 0 7-4 10-3v17H4z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 28c5-4 10-4 15 0s10 4 15 0 7-4 10-3M4 37c5-4 10-4 15 0s10 4 15 0 7-4 10-3\"/><path d=\"M24 5c5 6 7 9 7 12a7 7 0 0 1-14 0c0-3 2-6 7-12z\"/></g>"
+},
+"table": {
+"label": "Table",
+"group": "Storage",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"5\" y=\"8\" width=\"38\" height=\"9\" rx=\"2\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"8\" width=\"38\" height=\"32\" rx=\"3\"/><path d=\"M5 17h38M5 28h38M18 17v23M31 17v23\"/></g>"
+},
+"columnar": {
+"label": "Columnar storage",
+"group": "Storage",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"6\" y=\"8\" width=\"10\" height=\"32\" rx=\"2\"/><rect x=\"32\" y=\"8\" width=\"10\" height=\"32\" rx=\"2\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"8\" width=\"10\" height=\"32\" rx=\"2\"/><rect x=\"19\" y=\"8\" width=\"10\" height=\"32\" rx=\"2\"/><rect x=\"32\" y=\"8\" width=\"10\" height=\"32\" rx=\"2\"/><path d=\"M6 19h10M6 29h10M19 19h10M19 29h10M32 19h10M32 29h10\"/></g>"
+},
+"file": {
+"label": "File",
+"group": "Storage",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M11 5h17l10 10v28H11z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 5h17l10 10v28H11z\"/><path d=\"M28 5v10h10M17 25h15M17 33h15\"/></g>"
+},
+"block": {
+"label": "Data block",
+"group": "Storage",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M24 5 41 14v20l-17 9-17-9V14z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 5 41 14v20l-17 9-17-9V14z\"/><path d=\"M7 14l17 9 17-9M24 23v20\"/></g>"
+},
+"cache": {
+"label": "Cache",
+"group": "Storage",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"9\" y=\"9\" width=\"30\" height=\"30\" rx=\"4\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"9\" width=\"30\" height=\"30\" rx=\"4\"/><path d=\"M16 4v5M24 4v5M32 4v5M16 39v5M24 39v5M32 39v5M4 16h5M4 24h5M4 32h5M39 16h5M39 24h5M39 32h5\"/><path d=\"M26 15l-7 10h6l-2 8 7-10h-6z\"/></g>"
+},
+"cluster": {
+"label": "Cluster",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"24\" cy=\"10\" r=\"6\"/><circle cx=\"9\" cy=\"36\" r=\"6\"/><circle cx=\"39\" cy=\"36\" r=\"6\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"24\" cy=\"10\" r=\"6\"/><circle cx=\"9\" cy=\"36\" r=\"6\"/><circle cx=\"39\" cy=\"36\" r=\"6\"/><path d=\"M21 15 12 31M27 15l9 16M15 36h18\"/></g>"
+},
+"node": {
+"label": "Node",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M24 5 41 15v18l-17 10L7 33V15z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 5 41 15v18l-17 10L7 33V15z\"/><circle cx=\"24\" cy=\"24\" r=\"5\"/></g>"
+},
+"server": {
+"label": "Server",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"6\" y=\"8\" width=\"36\" height=\"14\" rx=\"3\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"8\" width=\"36\" height=\"14\" rx=\"3\"/><rect x=\"6\" y=\"26\" width=\"36\" height=\"14\" rx=\"3\"/><path d=\"M13 15h.1M13 33h.1M21 15h14M21 33h14\"/></g>"
+},
+"cpu": {
+"label": "Compute",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"14\" y=\"14\" width=\"20\" height=\"20\" rx=\"2\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"9\" width=\"30\" height=\"30\" rx=\"4\"/><rect x=\"17\" y=\"17\" width=\"14\" height=\"14\" rx=\"1\"/><path d=\"M16 4v5M24 4v5M32 4v5M16 39v5M24 39v5M32 39v5M4 16h5M4 24h5M4 32h5M39 16h5M39 24h5M39 32h5\"/></g>"
+},
+"container": {
+"label": "Container",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"5\" y=\"13\" width=\"38\" height=\"24\" rx=\"2\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"13\" width=\"38\" height=\"24\" rx=\"2\"/><path d=\"M14 19v12M21 19v12M28 19v12M35 19v12\"/></g>"
+},
+"cloud": {
+"label": "Cloud",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M14 38a9 9 0 0 1-1-18 12 12 0 0 1 23-2 10 10 0 0 1-1 20z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 38a9 9 0 0 1-1-18 12 12 0 0 1 23-2 10 10 0 0 1-1 20z\"/></g>"
+},
+"network": {
+"label": "Network",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"24\" cy=\"24\" r=\"7\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"24\" cy=\"24\" r=\"7\"/><circle cx=\"8\" cy=\"9\" r=\"4\"/><circle cx=\"40\" cy=\"9\" r=\"4\"/><circle cx=\"8\" cy=\"39\" r=\"4\"/><circle cx=\"40\" cy=\"39\" r=\"4\"/><path d=\"M11 12l8 7M37 12l-8 7M11 36l8-7M37 36l-8-7\"/></g>"
+},
+"load-balancer": {
+"label": "Load balancer",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"4\" y=\"17\" width=\"14\" height=\"14\" rx=\"3\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"17\" width=\"14\" height=\"14\" rx=\"3\"/><path d=\"M18 24h6M24 9v30M24 9h9M24 24h9M24 39h9\"/><rect x=\"33\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><rect x=\"33\" y=\"20\" width=\"10\" height=\"8\" rx=\"2\"/><rect x=\"33\" y=\"35\" width=\"10\" height=\"8\" rx=\"2\"/></g>"
+},
+"gateway": {
+"label": "Gateway",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M8 42V18a16 13 0 0 1 32 0v24z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 42V18a16 13 0 0 1 32 0v24z\"/><path d=\"M15 42V24a9 8 0 0 1 18 0v18\"/><path d=\"M3 42h42\"/></g>"
+},
+"api": {
+"label": "API",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"5\" y=\"9\" width=\"38\" height=\"30\" rx=\"4\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 15c-4 0-4 2-4 5s0 4-3 4c3 0 3 1 3 4s0 5 4 5M29 15c4 0 4 2 4 5s0 4 3 4c-3 0-3 1-3 4s0 5-4 5\"/><rect x=\"5\" y=\"9\" width=\"38\" height=\"30\" rx=\"4\"/></g>"
+},
+"shard": {
+"label": "Shard",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M24 24V5a19 19 0 0 1 16.5 28.5z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"24\" cy=\"24\" r=\"19\"/><path d=\"M24 5v19l16.5 9.5M24 24 7.5 33.5\"/></g>"
+},
+"mapreduce": {
+"label": "MapReduce",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"24\" cy=\"24\" r=\"6\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 9h8l6 10M5 24h13M5 39h8l6-10\"/><circle cx=\"24\" cy=\"24\" r=\"6\"/><path d=\"M30 24h13M37 18l6 6-6 6\"/></g>"
+},
+"pipeline": {
+"label": "Pipeline",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"4\" y=\"17\" width=\"12\" height=\"14\" rx=\"3\"/><rect x=\"32\" y=\"17\" width=\"12\" height=\"14\" rx=\"3\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"17\" width=\"12\" height=\"14\" rx=\"3\"/><rect x=\"32\" y=\"17\" width=\"12\" height=\"14\" rx=\"3\"/><path d=\"M16 24h16M26 19l6 5-6 5\"/></g>"
+},
+"dag": {
+"label": "Workflow DAG",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"10\" cy=\"24\" r=\"5\"/><circle cx=\"38\" cy=\"10\" r=\"5\"/><circle cx=\"38\" cy=\"38\" r=\"5\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"10\" cy=\"24\" r=\"5\"/><circle cx=\"24\" cy=\"10\" r=\"5\"/><circle cx=\"24\" cy=\"38\" r=\"5\"/><circle cx=\"38\" cy=\"10\" r=\"5\"/><circle cx=\"38\" cy=\"38\" r=\"5\"/><path d=\"M14 21l6-8M14 27l6 8M29 10h4M29 38h4\"/></g>"
+},
+"scheduler": {
+"label": "Scheduler",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"6\" y=\"9\" width=\"36\" height=\"33\" rx=\"4\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"9\" width=\"36\" height=\"33\" rx=\"4\"/><path d=\"M6 19h36M15 5v8M33 5v8\"/><path d=\"M16 30l6 5 11-10\"/></g>"
+},
+"funnel": {
+"label": "Transform",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M5 7h38L28 25v15l-8 4V25z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 7h38L28 25v15l-8 4V25z\"/></g>"
+},
+"layers": {
+"label": "Architecture layers",
+"group": "Infrastructure",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M24 5 44 16 24 27 4 16z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 5 44 16 24 27 4 16z\"/><path d=\"M9 25 4 28l20 11 20-11-5-3\"/></g>"
+},
+"key": {
+"label": "Key",
+"group": "Security",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"15\" cy=\"33\" r=\"10\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"15\" cy=\"33\" r=\"10\"/><path d=\"M22 26 42 6M34 14l6 6M28 20l5 5\"/></g>"
+},
+"lock": {
+"label": "Lock",
+"group": "Security",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"8\" y=\"21\" width=\"32\" height=\"22\" rx=\"3\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"8\" y=\"21\" width=\"32\" height=\"22\" rx=\"3\"/><path d=\"M15 21v-7a9 9 0 0 1 18 0v7M24 29v6\"/></g>"
+},
+"shield": {
+"label": "Shield",
+"group": "Security",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M24 4 41 11v12c0 10-7 17-17 21C14 40 7 33 7 23V11z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 4 41 11v12c0 10-7 17-17 21C14 40 7 33 7 23V11z\"/><path d=\"M16 23l6 6 11-12\"/></g>"
+},
+"observe": {
+"label": "Observability",
+"group": "Security",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M3 24c5-9 12-14 21-14s16 5 21 14c-5 9-12 14-21 14S8 33 3 24z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 24c5-9 12-14 21-14s16 5 21 14c-5 9-12 14-21 14S8 33 3 24z\"/><circle cx=\"24\" cy=\"24\" r=\"6\"/></g>"
+},
+"dashboard": {
+"label": "Dashboard",
+"group": "Security",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"5\" y=\"7\" width=\"38\" height=\"34\" rx=\"3\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"7\" width=\"38\" height=\"34\" rx=\"3\"/><path d=\"M5 16h38M13 34v-8M22 34V22M31 34v-5\"/></g>"
+},
+"chart": {
+"label": "Chart",
+"group": "Security",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"25\" y=\"16\" width=\"8\" height=\"26\" rx=\"1\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 6v36h36\"/><rect x=\"13\" y=\"26\" width=\"8\" height=\"16\" rx=\"1\"/><rect x=\"25\" y=\"16\" width=\"8\" height=\"26\" rx=\"1\"/><rect x=\"37\" y=\"8\" width=\"5\" height=\"34\" rx=\"1\"/></g>"
+},
+"gauge": {
+"label": "Throughput",
+"group": "Security",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M6 34a18 18 0 1 1 36 0z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 34a18 18 0 1 1 36 0z\"/><path d=\"M24 34l9-13\"/></g>"
+},
+"clock": {
+"label": "Latency",
+"group": "Security",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"24\" cy=\"24\" r=\"19\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"24\" cy=\"24\" r=\"19\"/><path d=\"M24 12v12l8 5\"/></g>"
+},
+"warning": {
+"label": "Warning",
+"group": "Security",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M24 6 45 41H3z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 6 45 41H3z\"/><path d=\"M24 19v11M24 35.5h.1\"/></g>"
+},
+"user": {
+"label": "User",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"24\" cy=\"15\" r=\"9\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"24\" cy=\"15\" r=\"9\"/><path d=\"M6 43c2-10 9-15 18-15s16 5 18 15\"/></g>"
+},
+"users": {
+"label": "Team",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"18\" cy=\"16\" r=\"8\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"18\" cy=\"16\" r=\"8\"/><path d=\"M3 41c1-9 7-14 15-14s14 5 15 14M31 8a8 8 0 0 1 0 16M36 28c5 2 8 6 9 13\"/></g>"
+},
+"laptop": {
+"label": "Laptop",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"9\" y=\"9\" width=\"30\" height=\"23\" rx=\"2\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"9\" width=\"30\" height=\"23\" rx=\"2\"/><path d=\"M3 39h42l-5-7H8z\"/></g>"
+},
+"terminal": {
+"label": "Terminal",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"4\" y=\"8\" width=\"40\" height=\"32\" rx=\"3\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"8\" width=\"40\" height=\"32\" rx=\"3\"/><path d=\"M12 18l7 6-7 6M23 31h12\"/></g>"
+},
+"code": {
+"label": "Code",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"5\" y=\"8\" width=\"38\" height=\"32\" rx=\"4\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 16l-8 8 8 8M30 16l8 8-8 8M26 13l-4 22\"/></g>"
+},
+"git": {
+"label": "Repository",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"12\" cy=\"10\" r=\"5\"/><circle cx=\"12\" cy=\"38\" r=\"5\"/><circle cx=\"36\" cy=\"18\" r=\"5\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"10\" r=\"5\"/><circle cx=\"12\" cy=\"38\" r=\"5\"/><circle cx=\"36\" cy=\"18\" r=\"5\"/><path d=\"M12 15v18M36 23c0 8-10 9-24 10\"/></g>"
+},
+"search": {
+"label": "Search",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"21\" cy=\"21\" r=\"15\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"21\" cy=\"21\" r=\"15\"/><path d=\"M32 32l12 12\"/></g>"
+},
+"check": {
+"label": "Done",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"24\" cy=\"24\" r=\"19\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"24\" cy=\"24\" r=\"19\"/><path d=\"M14 25l7 7 13-15\"/></g>"
+},
+"cross": {
+"label": "Failed",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"24\" cy=\"24\" r=\"19\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"24\" cy=\"24\" r=\"19\"/><path d=\"M16 16l16 16M32 16 16 32\"/></g>"
+},
+"lightbulb": {
+"label": "Key idea",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M24 4a15 15 0 0 1 9 27v5H15v-5A15 15 0 0 1 24 4z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 4a15 15 0 0 1 9 27v5H15v-5A15 15 0 0 1 24 4zM17 43h14\"/></g>"
+},
+"discuss": {
+"label": "Discussion",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M5 7h28v20H17l-8 8v-8H5z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 7h28v20H17l-8 8v-8H5z\"/><path d=\"M38 18h5v17h-4v7l-7-7H21v-3\"/></g>"
+},
+"quiz": {
+"label": "Quiz",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"24\" cy=\"24\" r=\"19\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"24\" cy=\"24\" r=\"19\"/><path d=\"M18 18c0-4 3-6 6-6s6 2 6 6c0 5-6 5-6 11M24 35.5h.1\"/></g>"
+},
+"lab": {
+"label": "Hands-on lab",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M13 31h22l6 12H7z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 5h12M20 5v14L7 43h34L28 19V5M13 31h22\"/></g>"
+},
+"book": {
+"label": "Reading",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><path d=\"M24 11c-6-4-12-5-19-4v32c7-1 13 0 19 4z\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 11c-6-4-12-5-19-4v32c7-1 13 0 19 4 6-4 12-5 19-4V7c-7-1-13 0-19 4zM24 11v32\"/></g>"
+},
+"link": {
+"label": "Link",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><rect x=\"5\" y=\"16\" width=\"22\" height=\"16\" rx=\"8\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 16h-8a8 8 0 0 0 0 16h8M27 16h8a8 8 0 0 1 0 16h-8M16 24h16\"/></g>"
+},
+"target": {
+"label": "Use case",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"24\" cy=\"24\" r=\"19\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"24\" cy=\"24\" r=\"19\"/><circle cx=\"24\" cy=\"24\" r=\"11\"/><circle cx=\"24\" cy=\"24\" r=\"3\"/></g>"
+},
+"route": {
+"label": "Roadmap",
+"group": "Teaching",
+"inner": "<g fill=\"TINT\" stroke=\"none\"><circle cx=\"10\" cy=\"38\" r=\"6\"/><circle cx=\"38\" cy=\"10\" r=\"6\"/></g><g fill=\"none\" stroke=\"INK\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"10\" cy=\"38\" r=\"6\"/><circle cx=\"38\" cy=\"10\" r=\"6\"/><path d=\"M16 38h17a7 7 0 0 0 0-14H15a7 7 0 0 1 0-14h17\"/></g>"
+}
+}
+}

@@ -1,0 +1,12 @@
+/* Partitions and keys, from the design system's preview page. */
+/* CONCEPT: Kafka's murmur2 */
+function murmur2(str){const d=new TextEncoder().encode(str),m=0x5bd1e995,n=d.length;let h=(0x9747b28c^n)|0,i=0;for(;i+4<=n;i+=4){let k=d[i]|d[i+1]<<8|d[i+2]<<16|d[i+3]<<24;k=Math.imul(k,m);k^=k>>>24;k=Math.imul(k,m);h=Math.imul(h,m)^k}const r=n-i;if(r>=3)h^=d[i+2]<<16;if(r>=2)h^=d[i+1]<<8;if(r>=1){h^=d[i];h=Math.imul(h,m)}h^=h>>>13;h=Math.imul(h,m);h^=h>>>15;return h|0}
+window.murmur2=murmur2;
+let logs=[[],[],[]],lastKey=null,rr=0;const cap=20;
+$('#parts').innerHTML=[0,1,2].map(p=>`<div class="part"><span>Partition ${p}</span><div class="slots" data-p="${p}"></div></div>`).join('');
+function drawParts(){logs.forEach((l,p)=>{const from=Math.max(0,l.length-cap+1);$(`[data-p="${p}"]`).innerHTML=Array.from({length:cap},(_,i)=>{const o=from+i,k=l[o];return o<l.length?`<i class="on ${k!==null&&k===lastKey?'same':''}">${o}</i>`:'<i></i>'}).join('')})}
+function send(key,quiet){const p=key===null?rr++%3:(murmur2(key)&0x7fffffff)%3;logs[p].push(key);if(key!==null)lastKey=key;drawParts();const c=$('#calc');c.textContent='';if(key!==null){const b=document.createElement('b');b.textContent='partition '+p;c.append(`murmur2("${key}") = ${murmur2(key)&0x7fffffff}, divided by 3 leaves ${p}, so `,b)}else c.textContent='No key, so the events are dealt out in turn.';
+  if(!quiet&&!still){const f=$('#key').getBoundingClientRect(),on=$$(`[data-p="${p}"] .on`).pop(),b=on.getBoundingClientRect(),e=document.createElement('div');e.className='fly';e.style.width=e.style.height=b.width+'px';document.body.append(e);on.style.opacity=0;e.animate([{transform:`translate(${f.left}px,${f.bottom-b.width}px)`},{transform:`translate(${b.left}px,${b.top}px)`}],{duration:600,easing:'cubic-bezier(.16,1,.3,1)'}).onfinish=()=>{e.remove();on.style.opacity=''}}}
+['order-1041','order-1043','order-1044','order-1041','order-1047','order-1050','order-1043','order-1042','order-1051','order-1042'].forEach(k=>send(k,1));
+$$('.term').forEach(b=>b.onclick=()=>{const d=document.getElementById(b.getAttribute('aria-controls'));d.hidden=!d.hidden;b.setAttribute('aria-expanded',!d.hidden)});
+$$('#quiz button').forEach(b=>b.onclick=()=>{const ok=b.dataset.a==='1';$$('#quiz button').forEach(x=>x.className='');b.className=ok?'ok':'no';$('#quiz output').textContent=ok?'Yes. One key always goes to one partition, so the biggest country fills one of them.':'Not quite. Every event with the same key goes to the same partition. Which country has the most?'});

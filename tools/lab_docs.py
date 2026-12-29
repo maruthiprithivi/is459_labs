@@ -141,9 +141,34 @@ D[7] = """flowchart LR
   t1 -- "poll + commit offsets" --> s2
   s3 -- "produce, then stop broker 1" --> t2
   s1 -. "real_kafka.py" .-> real"""
+D[8] = """flowchart LR
+  subgraph data["data/lesson08/ (made by the first step you run)"]
+    o[("orders/<br/>4 million rows")]
+    c[("customers/<br/>small lookup")]
+    g[("clicks.csv.gz<br/>one gzip file")]
+  end
+  subgraph spark["lab container · Spark with 4 task slots"]
+    s1["1 · Find the slow stage"]
+    s2["2 · Broadcast the lookup"]
+    s3["3 · Idle cores<br/>runs A and B"]
+    s4["4 · One hot key<br/>AQE off, then on"]
+    hw["5 to 7 · Homework<br/>files, cache, Python functions"]
+  end
+  ui["Spark UI + REST API<br/>localhost:4040"]
+  r1[("report_slow/")]
+  r2[("report_fast/")]
+  r3[("clicks_A/ · clicks_B/")]
+  o & c --> s1 --> r1
+  o & c --> s2 --> r2
+  r1 -- "before and after" --> s2
+  g --> s3 --> r3
+  o & c --> s4 --> t(["rows per task, on screen"])
+  o & c --> hw
+  spark -. "stages, tasks, shuffle, spill" .-> ui"""
 
 TITLES = {1: 'The 5Vs of a flash sale', 2: 'Collecting data from a real API', 3: 'Queues, documents and a landing zone',
-          4: 'From a data lake to a star schema', 5: 'Spark on your laptop', 6: 'HDFS and MapReduce', 7: 'Kafka topics, groups and failures'}
+          4: 'From a data lake to a star schema', 5: 'Spark on your laptop', 6: 'HDFS and MapReduce', 7: 'Kafka topics, groups and failures',
+          8: 'Tuning a slow Spark job'}
 
 # How the weeks build on each other. "data" is a real file link, "idea" is a concept used again.
 # "connect" is an optional exercise that needs both weeks. Never put an answer here.
@@ -167,7 +192,7 @@ BUILDS = {
             connect="Look for `shoplah_orders` in the output of step 2. Which lab and step put it in the lake? If it is missing, run `week 3` with the launcher and crawl again."),
     5: dict(needs="Week 1 step 1. If you skipped it, step 1 here makes the data for you.",
             data=["Week 1's `events.parquet` and `products.csv`"], ideas=["Week 1's CSV and Parquet race, now with Spark in it", "Week 4's partitioned folders"],
-            leads=["Week 6 does the shuffle from step 2 by hand"],
+            leads=["Week 6 does the shuffle from step 2 by hand", "Week 8 finds out why a Spark job is slow"],
             connect="Week 1 step 4 ranks products by units sold in the first 10 minutes. Step 3 here ranks them by revenue over the whole hour. Is the winner the same? Why could it differ?"),
     6: dict(needs="Week 1 step 1. If you skipped it, step 1 here makes the data for you.",
             data=["Week 1's `events.parquet`, written out as a CSV click log"], ideas=["Week 5's partitions and shuffle, now as HDFS blocks and a sort you can see"],
@@ -177,6 +202,10 @@ BUILDS = {
             data=["The same order log as Week 3 (`sim/orders.py`)"], ideas=["Week 3's queue and offsets", "Week 6's replication and failures", "Week 2's polling"],
             leads=["The velocity-showdown project runs a real Kafka broker with three live streams"],
             connect="Step 1 says some messages had no order_id. Find the same number in the output of Week 3 step 1. What did Week 3 do with those messages, and what happens to them here?"),
+    8: dict(needs="Nothing. The first step you run makes the data. Do Week 5 first if Spark is new to you.",
+            data=[], ideas=["Week 5's partitions and shuffle, now with Spark's own numbers", "Week 6's two reducers"],
+            leads=["Your own jobs: read the numbers, change one thing, measure again"],
+            connect="Compare step 4 with the two reducers in Week 6 step 3. What do the two cases have in common?"),
 }
 
 
@@ -214,7 +243,7 @@ def arch_block(n):
     return f"## How the lab fits together\n\n```mermaid\n{D[n]}\n```\n"
 
 START = '<!-- generated:arch -->'; END = '<!-- /generated:arch -->'
-for n in range(1, 8):
+for n in range(1, 9):
     p = ROOT / f'labs/lesson{n:02d}/README.md'
     s = p.read_text()
     s = s.replace('is459-labs', 'is459_labs')
@@ -268,7 +297,7 @@ out = ["# How the labs fit together",
        "| `/robots.txt`, `/rival/catalogue`, `/rival/product/...` | lecture demo | A small shop website for crawling examples |",
        "| `/kafka/...` | 7 | A three-broker mini Kafka cluster |",
        ""]
-for n in range(1, 8):
+for n in range(1, 9):
     out += [f"## Week {n}: {TITLES[n]}", "", f"Steps and questions: [labs/lesson{n:02d}](../labs/lesson{n:02d}/README.md)", "",
             "```mermaid", D[n], "```", ""]
 out += ["## Standalone projects", "",
@@ -293,6 +322,7 @@ path = ["# The learning path: how the labs build on each other",
   w5["Week 5 · Spark<br/>partitions and shuffle"]
   w6["Week 6 · HDFS and MapReduce<br/>blocks, replicas, sort"]
   w7["Week 7 · Kafka<br/>topics, groups, failures"]
+  w8["Week 8 · Tuning Spark<br/>stages, skew, broadcast"]
   pb(["Project: blockchain-ingestion"])
   pc(["Project: campusstream-agent-lab"])
   pv(["Project: velocity-showdown"])
@@ -306,6 +336,8 @@ path = ["# The learning path: how the labs build on each other",
   w4 -. "partitioned folders" .-> w5
   w5 -. "shuffle" .-> w6
   w6 -. "replication" .-> w7
+  w5 -. "stages, tasks" .-> w8
+  w6 -. "two reducers" .-> w8
   w2 -. "polling an API" .-> pb
   w4 -. "SQL on columns" .-> pc
   w7 -. "a real broker" .-> pv""",
@@ -314,7 +346,7 @@ path = ["# The learning path: how the labs build on each other",
         "## Week by week",
         "",
         "| Week | You need | Data it reuses | Leads to |", "| --- | --- | --- | --- |"]
-for n in range(1, 8):
+for n in sorted(BUILDS):
     b = BUILDS[n]
     path.append(f"| {n} · [{TITLES[n]}](../labs/lesson{n:02d}/README.md) | {b['needs']} | {'<br>'.join(b['data']) or 'none'} | {'<br>'.join(b['leads'])} |")
 path += ["",
@@ -330,7 +362,7 @@ path += ["",
          "",
          "One optional exercise per week. Each one links two labs.",
          ""]
-path += [f"{n}. **Week {n}.** {BUILDS[n]['connect']}" for n in range(1, 8)]
+path += [f"{n}. **Week {n}.** {BUILDS[n]['connect']}" for n in sorted(BUILDS)]
 path += ["",
          "## After the weekly labs: the projects",
          "",

@@ -1,0 +1,10 @@
+Making the ▒▒▒▒▒ data in data/lesson08: ▒▒▒▒▒ orders (once, about 20 seconds)...
+1. The nightly job took ▒▒▒▒▒ s. What each stage did:
+   Stage                                Time  Tasks      Input  Shuffle in  Shuffle out  Spill (disk)
+ ▒▒▒▒▒ read customers                   ▒▒▒▒▒  ▒▒▒▒▒   ▒▒▒▒▒ MB           -     ▒▒▒▒▒ MB             -
+ ▒▒▒▒▒ read orders, keep paid           ▒▒▒▒▒  ▒▒▒▒▒   ▒▒▒▒▒ MB           -     ▒▒▒▒▒ MB             -
+ ▒▒▒▒▒ join, start the totals           ▒▒▒▒▒  ▒▒▒▒▒          -    ▒▒▒▒▒ MB     ▒▒▒▒▒ MB      ▒▒▒▒▒ MB
+ ▒▒▒▒▒ finish the totals, write         ▒▒▒▒▒  ▒▒▒▒▒          -    ▒▒▒▒▒ MB            -             -
+2. Longest stage: ▒▒▒▒▒
+3. Join Spark used: ▒▒▒▒▒
+4. Shuffle partitions asked for: ▒▒▒▒▒. Tasks in the join stage: ▒▒▒▒▒

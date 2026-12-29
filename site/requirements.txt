@@ -1,0 +1,3 @@
+# Only needed to build the website (tools/build_site.py)
+markdown-it-py==4.4.0
+mdurl==0.1.2

@@ -1,0 +1,8 @@
+Question: purchases with a positive price, revenue per product, top 5
+
+   pandas   ▒▒▒▒▒ s
+   DuckDB   ▒▒▒▒▒ s
+   Spark    ▒▒▒▒▒ s
+   (Starting Spark itself took another ▒▒▒▒▒ s)
+
+Fastest here: ▒▒▒▒▒. Top product by revenue: ▒▒▒▒▒

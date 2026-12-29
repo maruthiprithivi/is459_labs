@@ -1,0 +1,10 @@
+Polling BTC-USD every 2 seconds, ▒▒▒▒▒ times (replay)
+   poll     at       price     trade_id  result
+      1     0s       ▒▒▒▒▒        ▒▒▒▒▒  ▒▒▒▒▒
+      2     2s       ▒▒▒▒▒        ▒▒▒▒▒  ▒▒▒▒▒
+      ...
+
+ ▒▒▒▒▒ polls: ▒▒▒▒▒ brought a new trade, ▒▒▒▒▒ brought nothing new.
+ ▒▒▒▒▒ trades happened in those 38 seconds. Polling saw ▒▒▒▒▒ of them and missed ▒▒▒▒▒.
+   Polling every 2 s for a day is ▒▒▒▒▒ calls for one coin.
+   Coinbase also offers a WebSocket feed, where the server pushes each trade to you as it happens.

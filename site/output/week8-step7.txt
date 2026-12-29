@@ -1,0 +1,6 @@
+   Voucher rule as       Time   Sales after vouchers
+   Python UDF         ▒▒▒▒▒ s              ▒▒▒▒▒
+   pandas UDF         ▒▒▒▒▒ s              ▒▒▒▒▒
+   built-in when()    ▒▒▒▒▒ s              ▒▒▒▒▒
+
+Same answer from all three? ▒▒▒▒▒

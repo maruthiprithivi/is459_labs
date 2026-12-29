@@ -22,6 +22,9 @@ This repository holds **code only**: lab scripts, the simulator, the Docker setu
 | `labs/needs.py` | `need(path, week, step)`: the "run that step first" message | Use it in every step that reads another step's file |
 | `docs/` | SETUP, LEARNING-PATH (generated), TROUBLESHOOTING, ARCHITECTURE, CONTAINER, TEACHING-GUIDE | |
 | `tools/lab_docs.py` | Regenerates the connections, diagram and command table in each lab README, `docs/ARCHITECTURE.md` and `docs/LEARNING-PATH.md` | Edit them there, not in the READMEs |
+| `playground/` | Week 6 and 7 exercises that run in the browser | Runs `sim/kafka.py`, `labs/lesson07/minikafka.py` and `labs/lesson06/minihdfs.py` unchanged. After changing any of them, run `python3 tools/test_playground.py` |
+| `site/`, `tools/build_site.py` | The student website, built from the lab READMEs and `docs/` into `_site/` (git-ignored) | Edit the Markdown, not the pages. See [site/README.md](site/README.md) |
+| `tools/site_output.py`, `tools/site_diagrams.mjs` | Refresh the sample output (values blanked) and the drawn diagrams on the website | Run after changing a step's output or a diagram |
 | `tools/test_launchers.py` | Tests `lab.sh` and `lab.ps1` with a fake `docker` | Run after changing either launcher |
 | `tools/check_links.py` | Checks every relative link in the Markdown files | Run before committing docs |
 | `tools/pin_packages.py` | Writes `constraints.txt` (exact versions of the indirect Python packages) next to each `requirements.txt` | Run after changing a `requirements.txt` |
@@ -87,6 +90,7 @@ Prefer fixes that don't touch files in the repo. If a student must edit `docker-
 python3 tools/check_links.py                                   # Markdown links resolve
 python3 tools/test_launchers.py                                # lab.sh and lab.ps1 (no Docker needed)
 python3 -m compileall -q labs sim tools                        # Python parses
+pip install -r site/requirements.txt && python3 tools/build_site.py   # the website builds and its links work
 python3 tools/pin_packages.py --check                          # indirect Python packages are pinned (needs uv)
 python3 tools/scan_images.py                                   # no fixable serious vulnerability in our images (needs Docker)
 docker compose config -q                                       # weekly compose file is valid
@@ -95,6 +99,6 @@ for d in projects/*/; do (cd "$d" && docker compose config -q); done
 python3 tools/lab_docs.py && git diff --stat                   # regenerated docs are committed
 ```
 
-Without Docker, the weekly steps also run natively: install `image/requirements.txt` (plus Java 21 for Week 5), start the simulator with `uvicorn sim.app:app --port 8000`, and run `SIM_URL=http://127.0.0.1:8000 python labs/selftest.py`.
+Without Docker, the weekly steps also run natively: install `image/requirements.txt` (plus Java 21 for Weeks 5 and 8), start the simulator with `uvicorn sim.app:app --port 8000`, and run `SIM_URL=http://127.0.0.1:8000 python labs/selftest.py`.
 
 CI runs on every pull request, on `main`, and every Monday. `.github/workflows/ci.yml` checks the files, tests the launchers on macOS and Windows, and builds, starts, verifies and scans the standalone projects. `.github/workflows/image.yml` builds the lab image on an Intel/AMD and an ARM machine, walks the student path in it (every step, Week 3 with MongoDB, a real Kafka broker) and scans it. Only `main` publishes to GHCR, and only when `image/` changed: each new image is an 800 MB download for every student.

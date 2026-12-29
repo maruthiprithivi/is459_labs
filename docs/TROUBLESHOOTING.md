@@ -124,7 +124,7 @@ The simulator isn't healthy yet, or crashed. `docker compose logs sim --tail 40`
 The container writes them as root. Take them over with `sudo chown -R $USER data`. macOS and Windows don't have this problem.
 
 **My numbers don't match my neighbour's**
-You may have made the data with a different `--events` value. Run Week 1 step 1 again without options. Every dataset is seeded, so the numbers should match, apart from Week 2 step 1 (live prices) and Week 5 timings (your CPU). Rerun the earlier steps of that week in order: later steps read files the earlier ones wrote in `data/`.
+You may have made the data with a different `--events` value. Run Week 1 step 1 again without options. Every dataset is seeded, so the numbers should match, apart from Week 2 step 1 (live prices) and the timings in Weeks 5 and 8 (your CPU). Rerun the earlier steps of that week in order: later steps read files the earlier ones wrote in `data/`.
 
 ## Week-specific
 
@@ -134,8 +134,8 @@ You may have made the data with a different `--events` value. Run Week 1 step 1 
 | 2 | Step 1 prints `live API not available` | The real Coinbase API wasn't reachable (Wi-Fi, firewall). The lab still works; your step 1 numbers come from the recording. |
 | 2 | `429 Too Many Requests` | Expected in step 3: it's the lesson. Elsewhere, wait a second and rerun. |
 | 3 | Step 2 prints `Could not reach MongoDB` | Start with `./lab.sh start 3` (Windows: `.\lab.ps1 start 3`). Without MongoDB the step uses an in-memory stand-in, which is fine for class. |
-| 5 | http://localhost:4040 (the Spark UI) doesn't open | It only exists while a Spark step runs. Run `./lab.sh step 5 1 --hold` (Windows: `.\lab.ps1 step 5 1 --hold`) and open it before you press Enter. |
-| 5 | `Java gateway process exited` | Not enough memory for Spark: give Docker 4 GB or more, close other apps, rerun. |
+| 5, 8 | http://localhost:4040 (the Spark UI) doesn't open | It only exists while a Spark step runs. Run `./lab.sh step 5 1 --hold` (Windows: `.\lab.ps1 step 5 1 --hold`) and open it before you press Enter. |
+| 5, 8 | `Java gateway process exited` | Not enough memory for Spark: give Docker 4 GB or more, close other apps, rerun. |
 | 6 | A DataNode stays dead | Step 2 kills one on purpose. Rerun step 1 to rebuild the cluster, or revive it: `docker compose exec lab python labs/lesson06/hdfs.py revive dn2` (use the name step 2 printed). |
 | 7 | `The mini cluster has no 'orders' topic yet` | The mini cluster lives in memory, so `stop`, a restart or `check` empties it. Run step 1 again. |
 | 7 | Results differ after rerunning step 2 or 3 | The mini cluster keeps state between runs. Run steps 1, 2 and 3 again in order: step 1 resets the cluster. |

@@ -65,7 +65,7 @@ jobs:
       - name: Check every step on small data
         run: ./lab.sh check
       - name: Run every week in full, in order
-        run: for w in 1 2 3 4 5 6 7; do ./lab.sh week $w | tee -a weeks.log; done
+        run: for w in 1 2 3 4 5 6 7 8; do ./lab.sh week $w | tee -a weeks.log; done
         shell: bash
       - name: Week 3 used the real MongoDB, and Week 4 found Week 3's orders
         run: grep "Connected to MongoDB" weeks.log && grep "Table shoplah_orders" weeks.log

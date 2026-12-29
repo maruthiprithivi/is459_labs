@@ -1,0 +1,17 @@
+Produced ▒▒▒▒▒ order messages to two topics with 3 partitions each.
+
+1. Topic 'orders' (key = order_id): messages per partition
+      partition 0: ▒▒▒▒▒
+      partition 1: ▒▒▒▒▒
+      partition 2: ▒▒▒▒▒
+2. Orders whose events landed in more than one partition: ▒▒▒▒▒ of ▒▒▒▒▒
+
+3. Topic 'orders_nokey' (no key, spread round-robin): p0: ▒▒▒▒▒, p1: ▒▒▒▒▒, p2: ▒▒▒▒▒
+   Orders whose events landed in more than one partition: ▒▒▒▒▒ of ▒▒▒▒▒
+
+   (▒▒▒▒▒)
+
+4. Where each partition lives (leader = the broker that takes reads and writes):
+      partition 0: leader broker ▒▒▒▒▒, replicas [▒▒▒▒▒, ▒▒▒▒▒, ▒▒▒▒▒], in sync [▒▒▒▒▒, ▒▒▒▒▒, ▒▒▒▒▒], end offset ▒▒▒▒▒
+      partition 1: leader broker ▒▒▒▒▒, replicas [▒▒▒▒▒, ▒▒▒▒▒, ▒▒▒▒▒], in sync [▒▒▒▒▒, ▒▒▒▒▒, ▒▒▒▒▒], end offset ▒▒▒▒▒
+      partition 2: leader broker ▒▒▒▒▒, replicas [▒▒▒▒▒, ▒▒▒▒▒, ▒▒▒▒▒], in sync [▒▒▒▒▒, ▒▒▒▒▒, ▒▒▒▒▒], end offset ▒▒▒▒▒

@@ -1,0 +1,14 @@
+Revenue by region, 13 December:
+   ▒▒▒▒▒                ▒▒▒▒▒
+   ▒▒▒▒▒                ▒▒▒▒▒
+   ▒▒▒▒▒                ▒▒▒▒▒
+   ▒▒▒▒▒                ▒▒▒▒▒
+   ▒▒▒▒▒                ▒▒▒▒▒
+
+Bytes scanned for that one question:
+   A. raw CSV                  ▒▒▒▒▒ MB   at 100,000x scale: US$    ▒▒▒▒▒ per query
+   B. Parquet, 2 columns       ▒▒▒▒▒ MB   at 100,000x scale: US$    ▒▒▒▒▒ per query
+   C. Parquet + partition      ▒▒▒▒▒ MB   at 100,000x scale: US$    ▒▒▒▒▒ per query
+
+C reads ▒▒▒▒▒ fewer bytes than A.
+Chart saved to data/lesson04/revenue_by_region.png (open it in JupyterLab)

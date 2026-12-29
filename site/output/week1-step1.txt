@@ -1,0 +1,6 @@
+Generated ▒▒▒▒▒ events in ▒▒▒▒▒ -> data/lesson01/
+  events.csv          ▒▒▒▒▒ MB
+  events.parquet      ▒▒▒▒▒ MB
+  reviews.jsonl       ▒▒▒▒▒ MB
+  app.log             ▒▒▒▒▒ MB
+  products.csv        ▒▒▒▒▒ MB

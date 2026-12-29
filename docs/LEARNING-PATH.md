@@ -11,6 +11,7 @@ flowchart TB
   w5["Week 5 · Spark<br/>partitions and shuffle"]
   w6["Week 6 · HDFS and MapReduce<br/>blocks, replicas, sort"]
   w7["Week 7 · Kafka<br/>topics, groups, failures"]
+  w8["Week 8 · Tuning Spark<br/>stages, skew, broadcast"]
   pb(["Project: blockchain-ingestion"])
   pc(["Project: campusstream-agent-lab"])
   pv(["Project: velocity-showdown"])
@@ -24,6 +25,8 @@ flowchart TB
   w4 -. "partitioned folders" .-> w5
   w5 -. "shuffle" .-> w6
   w6 -. "replication" .-> w7
+  w5 -. "stages, tasks" .-> w8
+  w6 -. "two reducers" .-> w8
   w2 -. "polling an API" .-> pb
   w4 -. "SQL on columns" .-> pc
   w7 -. "a real broker" .-> pv
@@ -37,9 +40,10 @@ flowchart TB
 | 2 · [Collecting data from a real API](../labs/lesson02/README.md) | Nothing from Week 1. The replay runs inside the lab. | none | Week 3 reads another API with pages, a key and a rate limit<br>Week 7 polls again, but from Kafka |
 | 3 · [Queues, documents and a landing zone](../labs/lesson03/README.md) | Nothing from earlier weeks. MongoDB is optional. | none | Week 4's crawler finds the orders you land in step 3<br>Week 7 sends the same 4,635 order messages through Kafka |
 | 4 · [From a data lake to a star schema](../labs/lesson04/README.md) | Nothing is required. With Week 3 step 3 done, your catalogue has one more table. | Week 3's `data/lake/loading/source=shoplah_orders/`, if it is there | Week 5 writes Parquet partitioned by time slot, like step 3 here<br>The campusstream project puts an AI agent on top of SQL like step 4 |
-| 5 · [Spark on your laptop](../labs/lesson05/README.md) | Week 1 step 1. If you skipped it, step 1 here makes the data for you. | Week 1's `events.parquet` and `products.csv` | Week 6 does the shuffle from step 2 by hand |
+| 5 · [Spark on your laptop](../labs/lesson05/README.md) | Week 1 step 1. If you skipped it, step 1 here makes the data for you. | Week 1's `events.parquet` and `products.csv` | Week 6 does the shuffle from step 2 by hand<br>Week 8 finds out why a Spark job is slow |
 | 6 · [HDFS and MapReduce](../labs/lesson06/README.md) | Week 1 step 1. If you skipped it, step 1 here makes the data for you. | Week 1's `events.parquet`, written out as a CSV click log | Week 7 has replicas, leaders and failures again, for messages instead of files |
 | 7 · [Kafka topics, groups and failures](../labs/lesson07/README.md) | Nothing. Step 1 creates the messages. | The same order log as Week 3 (`sim/orders.py`) | The velocity-showdown project runs a real Kafka broker with three live streams |
+| 8 · [Tuning a slow Spark job](../labs/lesson08/README.md) | Nothing. The first step you run makes the data. Do Week 5 first if Spark is new to you. | none | Your own jobs: read the numbers, change one thing, measure again |
 
 ## Missed a week?
 
@@ -62,6 +66,7 @@ One optional exercise per week. Each one links two labs.
 5. **Week 5.** Week 1 step 4 ranks products by units sold in the first 10 minutes. Step 3 here ranks them by revenue over the whole hour. Is the winner the same? Why could it differ?
 6. **Week 6.** Add up the revenue in step 3 and compare it with Week 5 step 2. They are close but not equal. Read the filters in both scripts: which rows does one count that the other leaves out?
 7. **Week 7.** Step 1 says some messages had no order_id. Find the same number in the output of Week 3 step 1. What did Week 3 do with those messages, and what happens to them here?
+8. **Week 8.** Compare step 4 with the two reducers in Week 6 step 3. What do the two cases have in common?
 
 ## After the weekly labs: the projects
 

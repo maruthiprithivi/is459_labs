@@ -1,0 +1,6 @@
+   How it was saved                Files   Average file     Save   Read back
+ ▒▒▒▒▒ partitions, not merged       ▒▒▒▒▒       ▒▒▒▒▒ KB  ▒▒▒▒▒ s     ▒▒▒▒▒ s
+   AQE merges small partitions     ▒▒▒▒▒       ▒▒▒▒▒ MB  ▒▒▒▒▒ s     ▒▒▒▒▒ s
+   repartition by hour first       ▒▒▒▒▒       ▒▒▒▒▒ MB  ▒▒▒▒▒ s     ▒▒▒▒▒ s
+
+Same rows each time. On S3, every file is at least one more request to list and open.

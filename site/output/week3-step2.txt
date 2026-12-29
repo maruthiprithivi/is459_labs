@@ -1,0 +1,10 @@
+1. Documents stored:         ▒▒▒▒▒
+2. Different document shapes: ▒▒▒▒▒
+    ▒▒▒▒▒ documents with ▒▒▒▒▒ fields  (has: ▒▒▒▒▒)
+       ...
+3. Products with no rating:  ▒▒▒▒▒   query: {'rating': {'$exists': False}}
+4. Undercutting ShopLah:     ▒▒▒▒▒   query: {'promo.flag': 'undercut'}
+5. Average RivalMart price by category (aggregation pipeline):
+      ▒▒▒▒▒  ▒▒▒▒▒ products        ▒▒▒▒▒
+      ▒▒▒▒▒  ▒▒▒▒▒ products        ▒▒▒▒▒
+      ...
