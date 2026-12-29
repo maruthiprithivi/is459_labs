@@ -12,7 +12,7 @@ Spark runs inside the lab container with four task slots and 1 GB of memory, lik
 | | |
 | --- | --- |
 | **You need** | Nothing. The first step you run makes the data. Do Week 5 first if Spark is new to you. |
-| **Ideas it builds on** | Week 5's partitions and shuffle, now with Spark's own numbers<br>Week 6's reducers, which did not get equal shares either |
+| **Ideas it builds on** | Week 5's partitions and shuffle, now with Spark's own numbers<br>Week 6's two reducers |
 | **Leads to** | Your own jobs: read the numbers, change one thing, measure again |
 
 **Connect the weeks (optional).** Compare step 4 with the two reducers in Week 6 step 3. What do the two cases have in common?

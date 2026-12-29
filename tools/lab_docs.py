@@ -203,7 +203,7 @@ BUILDS = {
             leads=["The velocity-showdown project runs a real Kafka broker with three live streams"],
             connect="Step 1 says some messages had no order_id. Find the same number in the output of Week 3 step 1. What did Week 3 do with those messages, and what happens to them here?"),
     8: dict(needs="Nothing. The first step you run makes the data. Do Week 5 first if Spark is new to you.",
-            data=[], ideas=["Week 5's partitions and shuffle, now with Spark's own numbers", "Week 6's reducers, which did not get equal shares either"],
+            data=[], ideas=["Week 5's partitions and shuffle, now with Spark's own numbers", "Week 6's two reducers"],
             leads=["Your own jobs: read the numbers, change one thing, measure again"],
             connect="Compare step 4 with the two reducers in Week 6 step 3. What do the two cases have in common?"),
 }
@@ -337,7 +337,7 @@ path = ["# The learning path: how the labs build on each other",
   w5 -. "shuffle" .-> w6
   w6 -. "replication" .-> w7
   w5 -. "stages, tasks" .-> w8
-  w6 -. "uneven reducers" .-> w8
+  w6 -. "two reducers" .-> w8
   w2 -. "polling an API" .-> pb
   w4 -. "SQL on columns" .-> pc
   w7 -. "a real broker" .-> pv""",

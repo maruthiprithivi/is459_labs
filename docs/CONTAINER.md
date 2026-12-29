@@ -22,7 +22,7 @@ What is inside (pinned in `image/requirements.txt`; the packages they need are p
 | Simulator | fastapi 0.162.2, uvicorn 0.54.0, sse-starlette 3.7.0 |
 | Documents (Week 3) | pymongo 4.19.0, mongomock 4.3.0 |
 | Charts (Week 4) | matplotlib 3.11.2 |
-| Spark (Week 5) | pyspark 4.3.0, with openjdk-21-jre-headless from apt |
+| Spark (Weeks 5 and 8) | pyspark 4.3.0, with openjdk-21-jre-headless from apt |
 | Kafka client (Week 7, optional real broker) | kafka-python 2.3.3 |
 | Linux tools | curl, less, nano, tree, jq, procps, tini |
 
@@ -34,7 +34,7 @@ What is inside (pinned in `image/requirements.txt`; the packages they need are p
 |---|---|---|
 | `lab` | JupyterLab with no token; students run step scripts here | 127.0.0.1:8888 |
 | `sim` | `uvicorn sim.app:app`: the ShopLah event stream and orders queue, the RivalMart website and API | 127.0.0.1:8000 |
-| `lab` (Spark UI) | Shown only while a Spark step runs (Week 5) | 127.0.0.1:4040 |
+| `lab` (Spark UI) | Shown only while a Spark step runs (Weeks 5 and 8) | 127.0.0.1:4040 |
 | `mongo` | `mongo:8.0`, profile `week03` only; data in the `mongo-data` volume | 127.0.0.1:27017 |
 | `kafka` | Apache Kafka 4.4.0 in KRaft mode, profile `week07` only (optional), built on first use from [`projects/velocity-showdown/kafka/`](../projects/velocity-showdown/kafka/Dockerfile); `kafka:9092` inside the network | 127.0.0.1:29092 |
 

@@ -55,7 +55,7 @@ def make_data(orders=N_ORDERS):
     def pick(values, n, p):
         return pa.DictionaryArray.from_arrays(rng.choice(len(values), n, p=p).astype("int32"), values).cast(pa.string())
 
-    # Customer 0 is a placeholder row for shoppers who check out without an account.
+    # The ids start at 0, not 1, on purpose. Step 4 shows why that matters.
     ids = np.arange(N_CUSTOMERS, dtype="int64")
     pq.write_table(pa.table({
         "customer_id": ids,

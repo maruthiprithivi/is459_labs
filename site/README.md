@@ -1,6 +1,6 @@
 # The student website
 
-A static website made from this repository: a page for every weekly lab, setup, fixing problems, the learning path and the projects, plus one concept page and one case study. The build reads the Markdown, so the labs are written once.
+A static website made from this repository: a page for every weekly lab, setup, fixing problems, the learning path and the projects, plus concept pages, case studies and a study plan. The build reads the Markdown, so the labs are written once.
 
 ## Build and look at it
 

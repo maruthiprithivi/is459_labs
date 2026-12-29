@@ -1,7 +1,7 @@
 """Step 3 · Idle cores (about 4 minutes)
 The web server ships its click log as one gzip file. Spark has four task slots here, but a
-gzip file can only be read from the start, by one task. Run A parses the log as it arrives.
-Run B reads it the same way, then deals the lines out to 8 partitions before the parsing.
+gzip file can only be read from the start, so Spark cannot split it. Run A parses the log as
+it arrives. Run B reads it the same way, then repartitions the lines before the parsing.
 
 Run:  python labs/lesson08/step3_cores.py
 Reads data/lesson08/clicks.csv.gz. Writes data/lesson08/clicks_A/ and clicks_B/.

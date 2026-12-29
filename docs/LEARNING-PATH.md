@@ -26,7 +26,7 @@ flowchart TB
   w5 -. "shuffle" .-> w6
   w6 -. "replication" .-> w7
   w5 -. "stages, tasks" .-> w8
-  w6 -. "uneven reducers" .-> w8
+  w6 -. "two reducers" .-> w8
   w2 -. "polling an API" .-> pb
   w4 -. "SQL on columns" .-> pc
   w7 -. "a real broker" .-> pv
