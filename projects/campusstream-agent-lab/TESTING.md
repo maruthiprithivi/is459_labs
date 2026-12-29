@@ -1,5 +1,11 @@
 # Verification record — 20 October 2026
 
+## Updated images — 29 December 2026
+
+The model server (llama.cpp build b13597), ClickHouse (26.8 LTS) and the Python base image moved to versions with current security fixes. The previous model server had a published vulnerability (CVE-2026-131837) in a sleep mode that this lab doesn't use. Build b12340 fixed it. GitHub Actions then ran setup and postflight with the real model and database on Linux AMD64 and ARM64 machines. All four investigations, plan validation, the denied database write, the cross-origin check and the dashboard export passed. The same run repeats on every pull request and every Monday.
+
+The receipts listed below come from the earlier images. Native Windows and Intel Mac hosts are still not tested.
+
 ## Interactive experiment UI — v1.1.0
 
 The lab now uses prediction tiles, metric radios, a watch-threshold slider, a grouping selector and a persistent chart. Architecture nodes report actual server execution boundaries through streamed NDJSON; the existing JSON API remains available. No new runtime dependencies or changes to model weights/container caps.

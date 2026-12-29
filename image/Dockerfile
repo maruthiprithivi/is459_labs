@@ -28,10 +28,12 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # requirements.txt lists what the labs use; constraints.txt pins everything those packages need.
-COPY requirements.txt constraints.txt /tmp/
+# slim_spark.py then removes the parts of Spark that no lab uses and patches the rest.
+COPY requirements.txt constraints.txt slim_spark.py spark-jars.txt /tmp/build/
 RUN pip install --upgrade pip==26.3.1 \
- && pip install -r /tmp/requirements.txt -c /tmp/constraints.txt \
- && rm /tmp/requirements.txt /tmp/constraints.txt
+ && pip install -r /tmp/build/requirements.txt -c /tmp/build/constraints.txt \
+ && python /tmp/build/slim_spark.py \
+ && rm -r /tmp/build
 
 WORKDIR /workspace
 EXPOSE 8888 8000 4040
